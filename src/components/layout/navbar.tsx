@@ -24,7 +24,7 @@ function NavLinks() {
             href={item.href}
             className={cn(
               'rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors',
-              isActive ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+              isActive ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             )}
           >
             {t(item.labelKey)}

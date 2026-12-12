@@ -22,8 +22,8 @@ export function RecentlyPublishedFeed() {
   const feedItems = items.slice(0, 6);
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-background shadow-xs">
-      <div className="flex items-center justify-between border-b border-border bg-(--surface) px-4 py-3">
+    <div className="overflow-hidden rounded-lg border border-border bg-card shadow-xs">
+      <div className="flex items-center justify-between border-b border-border bg-secondary px-4 py-3">
         <Heading level={2} className="border-b-0 pb-0 text-base font-semibold">
           {t('hero.recent.title')}
         </Heading>
@@ -63,8 +63,8 @@ export function RecentlyPublishedFeed() {
         </div>
       )}
 
-      <div className="border-t border-border bg-(--surface) px-4 py-2.5">
-        <Text variant="small" muted className="text-xs">
+      <div className="border-t border-border bg-secondary px-4 py-2.5">
+        <Text variant="small" muted className="text-sm">
           {t('hero.recent.note')}
         </Text>
       </div>

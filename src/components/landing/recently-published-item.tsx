@@ -24,7 +24,7 @@ export function RecentlyPublishedItem({ hit, approvedAt, approvalDelayMs, nowMs 
   const authorHref = `/user/${encodeURIComponent(hit.author)}`;
 
   return (
-    <div className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-(--surface)">
+    <div className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-muted">
       <div className="flex min-w-0 items-center gap-3">
         <a
           href={modrinthUrl}
@@ -57,7 +57,7 @@ export function RecentlyPublishedItem({ hit, approvedAt, approvalDelayMs, nowMs 
         </div>
       </div>
 
-      <Badge variant="outline" className="shrink-0 bg-(--surface) font-mono text-xs tabular-nums shadow-2xs">
+      <Badge variant="outline" className="shrink-0 bg-secondary font-mono text-xs tabular-nums shadow-2xs">
         {approvalDelayMs !== null ? t('hero.recent.publishedIn', { duration: formatDurationMs(approvalDelayMs) }) : '—'}
       </Badge>
     </div>

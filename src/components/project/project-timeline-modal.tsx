@@ -27,6 +27,7 @@ interface TimelineStep {
   info?: string;
   timestamp: string;
   connector: string | null;
+  connectorNote?: string | null;
 }
 
 function formatDateTime(iso?: string | null): string {
@@ -92,7 +93,7 @@ function TimelineSummaryCards({ emptyDraftMs, uploadToApprovalMs, totalAgeMs }: 
         </div>
       </div>
 
-      <div className="rounded-lg border border-foreground/15 bg-background/80 p-4">
+      <div className="rounded-lg border border-border bg-secondary p-4">
         <div className="text-xs font-medium text-muted-foreground">{t('timeline.metric.totalAge')}</div>
         <div className="mt-1.5 font-mono text-xl font-semibold whitespace-nowrap tabular-nums text-foreground">
           {formatDurationMs(totalAgeMs)}
@@ -108,7 +109,7 @@ interface TimelineStepperProps {
 
 function TimelineStepper({ steps }: TimelineStepperProps) {
   return (
-    <div className="rounded-lg border border-border bg-(--surface) p-4">
+    <div className="rounded-lg border border-border bg-secondary p-4">
       {steps.map((step, index) => {
         const Icon = step.icon;
         const isLast = index === steps.length - 1;
@@ -157,7 +158,17 @@ function TimelineStepper({ steps }: TimelineStepperProps) {
                   <Clock className="my-0.5 size-4 text-muted-foreground/75" aria-hidden="true" />
                   <div className="h-2.5 w-px bg-foreground/15" />
                 </div>
-                {step.connector && <span className="font-mono text-xs text-muted-foreground">{step.connector}</span>}
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-muted-foreground">
+                  {step.connector && <span>{step.connector}</span>}
+                  {step.connectorNote && (
+                    <>
+                      <span className="text-border" aria-hidden="true">
+                        |
+                      </span>
+                      <span>{step.connectorNote}</span>
+                    </>
+                  )}
+                </div>
               </div>
             )}
           </Fragment>
@@ -217,6 +228,14 @@ export function ProjectTimelineModal({ project, open, onOpenChange }: ProjectTim
         }).length
       : 0;
 
+    const moreVersionsBeforeQueue =
+      validQueued && hasEarliest
+        ? versions.filter((v) => {
+            const ms = new Date(v.date_published).getTime();
+            return !Number.isNaN(ms) && ms > earliestMs && ms <= queuedMs;
+          }).length
+        : 0;
+
     return {
       earliestVersion,
       deletedInitialVersion,
@@ -227,21 +246,24 @@ export function ProjectTimelineModal({ project, open, onOpenChange }: ProjectTim
       queueToApprovalMs,
       totalAgeMs,
       uploadsBeforeApproval,
+      moreVersionsBeforeQueue,
       versionCount: versions.length,
     };
   }, [versionsQuery.data, project.published, project.approved, project.queued]);
 
-  const uploadConnector =
-    timeline.uploadToApprovalMs !== null
-      ? timeline.uploadsBeforeApproval > 1
-        ? `+ ${t('timeline.connector.uploads', {
-            duration: formatDurationMs(timeline.uploadToApprovalMs),
-            count: timeline.uploadsBeforeApproval,
-          })}`
-        : timeline.uploadsBeforeApproval === 1
-          ? `+ ${t('timeline.connector.uploadSingle', { duration: formatDurationMs(timeline.uploadToApprovalMs) })}`
-          : `+ ${formatDurationMs(timeline.uploadToApprovalMs)}`
-      : null;
+  const uploadNote =
+    timeline.uploadsBeforeApproval > 1
+      ? t('timeline.connector.uploads', { count: timeline.uploadsBeforeApproval })
+      : timeline.uploadsBeforeApproval === 1
+        ? t('timeline.connector.uploadSingle')
+        : null;
+
+  const uploadToQueueNote =
+    timeline.moreVersionsBeforeQueue > 1
+      ? t('timeline.connector.moreVersions', { count: timeline.moreVersionsBeforeQueue })
+      : timeline.moreVersionsBeforeQueue === 1
+        ? t('timeline.connector.moreVersionSingle')
+        : null;
 
   const steps: TimelineStep[] = [
     {
@@ -272,7 +294,10 @@ export function ProjectTimelineModal({ project, open, onOpenChange }: ProjectTim
               ? timeline.uploadToQueueMs !== null
                 ? `+ ${formatDurationMs(timeline.uploadToQueueMs)}`
                 : null
-              : uploadConnector,
+              : timeline.uploadToApprovalMs !== null
+                ? `+ ${formatDurationMs(timeline.uploadToApprovalMs)}`
+                : null,
+            connectorNote: timeline.validQueued ? uploadToQueueNote : uploadNote,
           },
         ]
       : []),

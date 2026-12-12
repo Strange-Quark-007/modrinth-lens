@@ -69,7 +69,7 @@ export function HeroSection() {
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-md border border-border bg-(--surface) px-2.5 py-1 text-muted-foreground transition-colors hover:border-foreground/20 hover:text-foreground"
+              className="rounded-md border border-border bg-secondary px-2.5 py-1 text-muted-foreground transition-colors hover:border-foreground/20 hover:text-foreground"
             >
               {t(item.labelKey)}
             </Link>

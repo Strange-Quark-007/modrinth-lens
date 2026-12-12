@@ -95,7 +95,7 @@ function ProjectRowSummary({
         href={modrinthUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/80 bg-muted/60 shadow-sm"
+        className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/80 bg-muted shadow-sm"
       >
         {iconUrl ? (
           <Image
@@ -139,12 +139,12 @@ function ProjectRowSummary({
 
         <div className="flex flex-wrap items-center gap-1.5">
           {projectTypes.map((type) => (
-            <Badge key={type} variant="outline" className="h-6 border-border bg-foreground/[0.06] px-2.5 text-xs">
+            <Badge key={type} variant="outline" className="h-6 border-border bg-secondary px-2.5 text-xs">
               {getPlatformLabel(type)}
             </Badge>
           ))}
           {status && status !== 'approved' && (
-            <Badge variant="outline" className="h-6 bg-background/70 px-2.5 text-xs">
+            <Badge variant="outline" className="h-6 bg-secondary px-2.5 text-xs">
               {getPlatformLabel(status)}
             </Badge>
           )}
@@ -155,7 +155,7 @@ function ProjectRowSummary({
                 key={tag}
                 variant="outline"
                 style={color ? { color } : undefined}
-                className="h-6 gap-1.5 bg-background/70 px-2.5 text-xs [&>svg]:size-4!"
+                className="h-6 gap-1.5 bg-secondary px-2.5 text-xs [&>svg]:size-4!"
               >
                 <PlatformIcon tag={tag} className="size-4 shrink-0" />
                 {getPlatformLabel(tag)}
@@ -166,7 +166,7 @@ function ProjectRowSummary({
             <Tooltip>
               <TooltipTrigger
                 render={
-                  <Badge variant="outline" className="h-6 bg-background/70 px-2 text-xs text-muted-foreground">
+                  <Badge variant="outline" className="h-6 bg-secondary px-2 text-xs text-muted-foreground">
                     +{extraLoaderCount}
                   </Badge>
                 }
@@ -365,7 +365,7 @@ export function ProjectRow({
   const gameVersions = project?.game_versions?.length ? project.game_versions : (hit?.versions ?? []);
 
   return (
-    <div className="group grid grid-cols-1 gap-4 rounded-lg border border-border bg-(--surface) p-4 shadow-xs transition-all hover:border-foreground/25 hover:shadow-sm md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-5">
+    <div className="group grid grid-cols-1 gap-4 rounded-lg border border-border bg-card p-4 shadow-xs transition-all hover:border-foreground/25 hover:shadow-sm md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-5">
       <ProjectRowSummary
         modrinthUrl={modrinthUrl}
         iconUrl={hit?.icon_url ?? project?.icon_url}

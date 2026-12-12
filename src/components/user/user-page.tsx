@@ -119,7 +119,7 @@ export function UserPage() {
           ))}
         </div>
       ) : visibleProjects.length === 0 ? (
-        <div className="rounded-lg border border-border bg-(--surface) p-8 text-center">
+        <div className="rounded-lg border border-border bg-card p-8 text-center">
           <Text variant="small" muted>
             {t('user.empty')}
           </Text>

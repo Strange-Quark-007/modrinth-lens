@@ -40,7 +40,7 @@ export function UserStats({ stats, isLoading }: UserStatsProps) {
         isLoading={isLoading}
       />
 
-      <div className="rounded-lg border border-border bg-(--surface) p-4 shadow-xs">
+      <div className="rounded-lg border border-border bg-card p-4 shadow-xs">
         <dt className="text-sm font-medium text-muted-foreground">{t('user.stats.topShare.label')}</dt>
         <dd className="mt-1.5 flex items-baseline gap-2">
           {isLoading ? (

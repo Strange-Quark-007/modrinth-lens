@@ -12,7 +12,7 @@ interface EcosystemStatProps {
 
 export function EcosystemStat({ label, value, sublabel, meta, title, isLoading = false }: EcosystemStatProps) {
   return (
-    <div title={title} className="rounded-lg border border-border bg-(--surface) p-4 shadow-xs">
+    <div title={title} className="rounded-lg border border-border bg-card p-4 shadow-xs">
       <dt className="text-sm font-medium text-muted-foreground">{label}</dt>
       <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-foreground">
         {isLoading ? <Skeleton className="h-7 w-20" /> : value}
