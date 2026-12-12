@@ -1,7 +1,10 @@
-import { useApiQuery } from '@/hooks/useApi';
-import type { Project, SearchProjectsData, SearchResults } from '@/types/modrinth';
+import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
-export type ProjectTypeFilter = 'all' | 'mod' | 'modpack' | 'resourcepack' | 'shader';
+import { useApiQuery } from '@/hooks/useApi';
+import type { Project, ProjectResult, SearchProjectsData, SearchResults, Statistics } from '@/types/modrinth';
+
+export type ProjectTypeFilter = 'all' | 'mod' | 'modpack' | 'resourcepack' | 'shader' | 'plugin' | 'datapack';
 export type SearchSortIndex = NonNullable<NonNullable<SearchProjectsData['query']>['index']>;
 
 export interface ModrinthSearchParams {
@@ -50,4 +53,184 @@ export function useModrinthProjects(projectIds: string[]) {
   return useApiQuery<Project[]>(['modrinth-projects', sortedIds], `/v2/projects?${params.toString()}`, {
     enabled: sortedIds.length > 0,
   });
+}
+
+export function useModrinthStatistics() {
+  return useApiQuery<Statistics>(['modrinth-statistics'], '/v2/statistics', {
+    staleTime: 15 * 60 * 1000,
+  });
+}
+
+export interface RecentApprovalItem {
+  hit: ProjectResult;
+  project: Project | undefined;
+  approvalDelayMs: number | null;
+}
+
+function getPercentile(sorted: number[], p: number): number | null {
+  if (sorted.length === 0) {
+    return null;
+  }
+  const index = Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * p));
+  return sorted[index] ?? null;
+}
+
+export function useModrinthRecentApprovals(limit = 20) {
+  const searchQuery = useModrinthSearch({
+    query: '',
+    projectType: 'all',
+    index: 'newest',
+    offset: 0,
+    limit,
+  });
+
+  const hits = useMemo(() => searchQuery.data?.hits ?? [], [searchQuery.data]);
+  const projectIds = useMemo(() => hits.map((h) => h.project_id), [hits]);
+  const projectsQuery = useModrinthProjects(projectIds);
+
+  const computed = useMemo(() => {
+    const byId = new Map<string, Project>();
+    for (const p of projectsQuery.data ?? []) {
+      byId.set(p.id, p);
+    }
+
+    const items: RecentApprovalItem[] = hits.map((hit) => {
+      const project = byId.get(hit.project_id);
+      let approvalDelayMs: number | null = null;
+      if (project?.published && project?.approved) {
+        const diff = new Date(project.approved).getTime() - new Date(project.published).getTime();
+        if (!Number.isNaN(diff) && diff >= 0) {
+          approvalDelayMs = diff;
+        }
+      }
+      return { hit, project, approvalDelayMs };
+    });
+
+    const validDelays = items
+      .map((item) => item.approvalDelayMs)
+      .filter((ms): ms is number => ms !== null)
+      .sort((a, b) => a - b);
+
+    const sortedByApproved = [...items].sort((a, b) => {
+      const aTime = a.project?.approved ? new Date(a.project.approved).getTime() : 0;
+      const bTime = b.project?.approved ? new Date(b.project.approved).getTime() : 0;
+      return bTime - aTime;
+    });
+
+    return {
+      items: sortedByApproved,
+      medianMs: getPercentile(validDelays, 0.5),
+      p90Ms: getPercentile(validDelays, 0.9),
+      sampleSize: validDelays.length,
+    };
+  }, [hits, projectsQuery.data]);
+
+  const isLoading = searchQuery.isLoading || (projectIds.length > 0 && projectsQuery.isLoading);
+  const error = searchQuery.error ?? projectsQuery.error ?? null;
+  const dataUpdatedAt = Math.max(searchQuery.dataUpdatedAt, projectsQuery.dataUpdatedAt);
+
+  return {
+    ...computed,
+    isLoading,
+    error,
+    dataUpdatedAt,
+  };
+}
+
+interface LifecycleBuckets {
+  sevenDaysAgo: number;
+  fourteenDaysAgo: number;
+  thirtyDaysAgo: number;
+  oneYearAgo: number;
+}
+
+function getHourlyUnixBucket(nowMs: number, offsetSeconds: number): number {
+  const nowHours = Math.floor(nowMs / (1000 * 60 * 60));
+  return nowHours * 3600 - offsetSeconds;
+}
+
+function buildCountEndpoint(facets?: string[][]): string {
+  const params = new URLSearchParams({ limit: '0' });
+  if (facets) {
+    params.set('facets', JSON.stringify(facets));
+  }
+  return `/v2/search?${params.toString()}`;
+}
+
+export function useModrinthLifecycleCounts() {
+  const { data: buckets } = useQuery<LifecycleBuckets>({
+    queryKey: ['modrinth-lifecycle-buckets'],
+    queryFn: () => {
+      const now = Date.now();
+      return {
+        sevenDaysAgo: getHourlyUnixBucket(now, 7 * 24 * 3600),
+        fourteenDaysAgo: getHourlyUnixBucket(now, 14 * 24 * 3600),
+        thirtyDaysAgo: getHourlyUnixBucket(now, 30 * 24 * 3600),
+        oneYearAgo: getHourlyUnixBucket(now, 365 * 24 * 3600),
+      };
+    },
+    staleTime: 60 * 60 * 1000,
+  });
+
+  const enabled = Boolean(buckets);
+  const sevenDaysAgo = buckets?.sevenDaysAgo ?? 0;
+  const fourteenDaysAgo = buckets?.fourteenDaysAgo ?? 0;
+  const thirtyDaysAgo = buckets?.thirtyDaysAgo ?? 0;
+  const oneYearAgo = buckets?.oneYearAgo ?? 0;
+
+  const countQueryOptions = { staleTime: 15 * 60 * 1000, enabled };
+
+  const totalQuery = useApiQuery<SearchResults>(['modrinth-count', 'total'], buildCountEndpoint(), {
+    staleTime: 15 * 60 * 1000,
+  });
+
+  const weeklyQuery = useApiQuery<SearchResults>(
+    ['modrinth-count', 'weekly', sevenDaysAgo],
+    buildCountEndpoint([[`created_timestamp >= ${sevenDaysAgo}`]]),
+    countQueryOptions
+  );
+
+  const prevWeekQuery = useApiQuery<SearchResults>(
+    ['modrinth-count', 'prev-week', fourteenDaysAgo, sevenDaysAgo],
+    buildCountEndpoint([[`created_timestamp >= ${fourteenDaysAgo}`], [`created_timestamp < ${sevenDaysAgo}`]]),
+    countQueryOptions
+  );
+
+  const monthlyQuery = useApiQuery<SearchResults>(
+    ['modrinth-count', 'monthly', thirtyDaysAgo],
+    buildCountEndpoint([[`created_timestamp >= ${thirtyDaysAgo}`]]),
+    countQueryOptions
+  );
+
+  const inactiveQuery = useApiQuery<SearchResults>(
+    ['modrinth-count', 'inactive-1y', oneYearAgo],
+    buildCountEndpoint([[`modified_timestamp <= ${oneYearAgo}`]]),
+    countQueryOptions
+  );
+
+  const totalProjects = totalQuery.data?.total_hits ?? null;
+  const newThisWeek = weeklyQuery.data?.total_hits ?? null;
+  const newPrevWeek = prevWeekQuery.data?.total_hits ?? null;
+  const newThisMonth = monthlyQuery.data?.total_hits ?? null;
+  const inactiveOneYear = inactiveQuery.data?.total_hits ?? null;
+
+  const weeklyDelta = newThisWeek !== null && newPrevWeek !== null ? newThisWeek - newPrevWeek : null;
+  const inactivePercent = totalProjects && inactiveOneYear !== null ? (inactiveOneYear / totalProjects) * 100 : null;
+
+  const queries = [totalQuery, weeklyQuery, prevWeekQuery, monthlyQuery, inactiveQuery];
+  const isLoading = queries.some((q) => q.isLoading);
+  const error = queries.find((q) => q.error)?.error ?? null;
+  const dataUpdatedAt = Math.max(...queries.map((q) => q.dataUpdatedAt));
+
+  return {
+    totalProjects,
+    newThisWeek,
+    weeklyDelta,
+    newThisMonth,
+    inactiveOneYear,
+    inactivePercent,
+    isLoading,
+    error,
+    dataUpdatedAt,
+  };
 }

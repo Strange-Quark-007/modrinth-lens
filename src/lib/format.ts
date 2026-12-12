@@ -30,16 +30,10 @@ export function formatDate(iso?: string | null): string {
 }
 
 /**
- * Compute human-readable elapsed time between two ISO timestamps.
+ * Format an elapsed duration in milliseconds into a concise label.
  */
-export function formatDuration(startIso?: string | null, endIso?: string | null): string {
-  if (!startIso || !endIso) {
-    return '—';
-  }
-
-  const diffMs = new Date(endIso).getTime() - new Date(startIso).getTime();
-
-  if (Number.isNaN(diffMs)) {
+export function formatDurationMs(diffMs: number | null | undefined): string {
+  if (diffMs === null || diffMs === undefined || Number.isNaN(diffMs)) {
     return '—';
   }
 
@@ -53,5 +47,27 @@ export function formatDuration(startIso?: string | null, endIso?: string | null)
   if (absHours < 24) {
     return `${sign}${absHours.toFixed(1)}h`;
   }
-  return `${sign}${(absHours / 24).toFixed(1)}d`;
+
+  const absDays = absHours / 24;
+  if (absDays >= 30) {
+    const months = (absDays / 30.4375).toFixed(1);
+    return `${sign}${Math.round(absDays)}d (${months} mo)`;
+  }
+  if (absDays >= 10) {
+    return `${sign}${Math.round(absDays)}d`;
+  }
+
+  return `${sign}${absDays.toFixed(1)}d`;
+}
+
+/**
+ * Compute human-readable elapsed time between two ISO timestamps.
+ */
+export function formatDuration(startIso?: string | null, endIso?: string | null): string {
+  if (!startIso || !endIso) {
+    return '—';
+  }
+
+  const diffMs = new Date(endIso).getTime() - new Date(startIso).getTime();
+  return formatDurationMs(diffMs);
 }
