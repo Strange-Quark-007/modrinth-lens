@@ -1,0 +1,370 @@
+'use client';
+
+import { AlertTriangle, CheckCircle2, Clock, FilePlus2, Info, type LucideIcon, Upload } from 'lucide-react';
+import { Fragment, useMemo } from 'react';
+
+import { Text } from '@/components/typography/text';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useModrinthProjectVersions } from '@/hooks/useModrinth';
+import { useT } from '@/i18n/utils';
+import { formatDurationMs } from '@/lib/format';
+import type { Project, Version } from '@/types/modrinth';
+
+interface ProjectTimelineModalProps {
+  project: Project;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+interface TimelineStep {
+  key: string;
+  icon: LucideIcon;
+  iconClass: string;
+  iconOffsetClass?: string;
+  label: string;
+  info?: string;
+  timestamp: string;
+  connector: string | null;
+}
+
+function formatDateTime(iso?: string | null): string {
+  if (!iso) {
+    return '—';
+  }
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return '—';
+  }
+  return date.toLocaleString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'UTC',
+    timeZoneName: 'short',
+  });
+}
+
+function getEarliestVersion(versions: Version[]): Version | null {
+  let earliest: Version | null = null;
+  let earliestMs = Infinity;
+
+  for (const version of versions) {
+    const ms = new Date(version.date_published).getTime();
+    if (!Number.isNaN(ms) && ms < earliestMs) {
+      earliestMs = ms;
+      earliest = version;
+    }
+  }
+
+  return earliest;
+}
+
+interface TimelineSummaryCardsProps {
+  emptyDraftMs: number | null;
+  uploadToApprovalMs: number | null;
+  totalAgeMs: number | null;
+}
+
+function TimelineSummaryCards({ emptyDraftMs, uploadToApprovalMs, totalAgeMs }: TimelineSummaryCardsProps) {
+  const { t } = useT();
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-3">
+      <div className="rounded-lg border border-violet-500/45 bg-violet-500/12 p-4 dark:bg-violet-500/15">
+        <div className="text-xs font-medium text-violet-700 dark:text-violet-300">
+          {t('timeline.metric.emptyDraft')}
+        </div>
+        <div className="mt-1.5 font-mono text-xl font-semibold whitespace-nowrap tabular-nums text-foreground">
+          {formatDurationMs(emptyDraftMs)}
+        </div>
+      </div>
+
+      <div className="rounded-lg border border-green-500/60 bg-green-500/15 p-4 dark:border-green-400/50 dark:bg-green-500/18">
+        <div className="text-xs font-semibold text-green-700 dark:text-green-300">
+          {t('timeline.metric.uploadToApproval')}
+        </div>
+        <div className="mt-1.5 font-mono text-xl font-bold whitespace-nowrap tabular-nums text-foreground">
+          {formatDurationMs(uploadToApprovalMs)}
+        </div>
+      </div>
+
+      <div className="rounded-lg border border-foreground/15 bg-background/80 p-4">
+        <div className="text-xs font-medium text-muted-foreground">{t('timeline.metric.totalAge')}</div>
+        <div className="mt-1.5 font-mono text-xl font-semibold whitespace-nowrap tabular-nums text-foreground">
+          {formatDurationMs(totalAgeMs)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface TimelineStepperProps {
+  steps: TimelineStep[];
+}
+
+function TimelineStepper({ steps }: TimelineStepperProps) {
+  return (
+    <div className="rounded-lg border border-border bg-(--surface) p-4">
+      {steps.map((step, index) => {
+        const Icon = step.icon;
+        const isLast = index === steps.length - 1;
+        return (
+          <Fragment key={step.key}>
+            <div className="flex items-center gap-3.5">
+              <div
+                className={`relative flex size-9 shrink-0 items-center justify-center rounded-full border ${step.iconClass}`}
+              >
+                <Icon
+                  className={`absolute top-1/2 left-1/2 size-5 -translate-x-1/2 -translate-y-1/2 ${step.iconOffsetClass ?? ''}`}
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
+                  {step.label}
+                  {step.info && (
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <button
+                            type="button"
+                            aria-label={step.info}
+                            className="inline-flex cursor-help text-muted-foreground hover:text-foreground"
+                          >
+                            <Info className="size-3.5" aria-hidden="true" />
+                          </button>
+                        }
+                      />
+                      <TooltipContent className="max-w-xs">{step.info}</TooltipContent>
+                    </Tooltip>
+                  )}
+                </span>
+                <span className="font-mono text-sm tabular-nums text-muted-foreground">
+                  {formatDateTime(step.timestamp)}
+                </span>
+              </div>
+            </div>
+
+            {!isLast && (
+              <div className="flex items-center gap-3.5 py-0.5">
+                <div className="flex w-9 shrink-0 flex-col items-center">
+                  <div className="h-2.5 w-px bg-foreground/15" />
+                  <Clock className="my-0.5 size-4 text-muted-foreground/75" aria-hidden="true" />
+                  <div className="h-2.5 w-px bg-foreground/15" />
+                </div>
+                {step.connector && <span className="font-mono text-xs text-muted-foreground">{step.connector}</span>}
+              </div>
+            )}
+          </Fragment>
+        );
+      })}
+    </div>
+  );
+}
+
+function TimelineDisclaimer() {
+  const { t } = useT();
+
+  return (
+    <div className="flex items-start gap-2.5 rounded-lg border border-sky-500/35 bg-sky-500/8 p-3.5 text-sm leading-relaxed text-sky-900 dark:text-sky-200">
+      <Info className="mt-0.5 size-4 shrink-0 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+      <div className="space-y-1.5">
+        <div className="font-medium text-sky-950 dark:text-sky-100">{t('timeline.disclaimer.title')}</div>
+        <ul className="list-disc space-y-1 pl-4">
+          <li>{t('timeline.disclaimer.primary')}</li>
+          <li>{t('timeline.disclaimer.deleted')}</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+export function ProjectTimelineModal({ project, open, onOpenChange }: ProjectTimelineModalProps) {
+  const { t } = useT();
+  const versionsQuery = useModrinthProjectVersions(project.id, open);
+
+  const timeline = useMemo(() => {
+    const versions = versionsQuery.data ?? [];
+    const earliestVersion = getEarliestVersion(versions);
+
+    const publishedMs = project.published ? new Date(project.published).getTime() : NaN;
+    const approvedMs = project.approved ? new Date(project.approved).getTime() : NaN;
+    const queuedMs = project.queued ? new Date(project.queued).getTime() : NaN;
+    const earliestMs = earliestVersion ? new Date(earliestVersion.date_published).getTime() : NaN;
+
+    const hasPublished = !Number.isNaN(publishedMs);
+    const hasApproved = !Number.isNaN(approvedMs);
+    const hasQueued = !Number.isNaN(queuedMs);
+    const hasEarliest = !Number.isNaN(earliestMs);
+
+    const deletedInitialVersion = hasEarliest && hasApproved && earliestMs > approvedMs;
+    const emptyDraftMs = hasPublished && hasEarliest && earliestMs >= publishedMs ? earliestMs - publishedMs : null;
+    const uploadToApprovalMs = hasEarliest && hasApproved && !deletedInitialVersion ? approvedMs - earliestMs : null;
+    const validQueued = hasQueued && hasApproved && queuedMs <= approvedMs;
+    const uploadToQueueMs = validQueued && hasEarliest && queuedMs >= earliestMs ? queuedMs - earliestMs : null;
+    const queueToApprovalMs = validQueued ? approvedMs - queuedMs : null;
+    const totalAgeMs = hasPublished && hasApproved && approvedMs >= publishedMs ? approvedMs - publishedMs : null;
+
+    const uploadsBeforeApproval = hasApproved
+      ? versions.filter((v) => {
+          const ms = new Date(v.date_published).getTime();
+          return !Number.isNaN(ms) && ms <= approvedMs;
+        }).length
+      : 0;
+
+    return {
+      earliestVersion,
+      deletedInitialVersion,
+      emptyDraftMs,
+      uploadToQueueMs,
+      uploadToApprovalMs,
+      validQueued,
+      queueToApprovalMs,
+      totalAgeMs,
+      uploadsBeforeApproval,
+      versionCount: versions.length,
+    };
+  }, [versionsQuery.data, project.published, project.approved, project.queued]);
+
+  const uploadConnector =
+    timeline.uploadToApprovalMs !== null
+      ? timeline.uploadsBeforeApproval > 1
+        ? `+ ${t('timeline.connector.uploads', {
+            duration: formatDurationMs(timeline.uploadToApprovalMs),
+            count: timeline.uploadsBeforeApproval,
+          })}`
+        : timeline.uploadsBeforeApproval === 1
+          ? `+ ${t('timeline.connector.uploadSingle', { duration: formatDurationMs(timeline.uploadToApprovalMs) })}`
+          : `+ ${formatDurationMs(timeline.uploadToApprovalMs)}`
+      : null;
+
+  const steps: TimelineStep[] = [
+    {
+      key: 'created',
+      icon: FilePlus2,
+      iconClass:
+        'border-violet-500/60 bg-violet-500/20 text-violet-700 dark:border-violet-400/50 dark:bg-violet-500/25 dark:text-violet-300',
+      label: t('timeline.stage.created'),
+      timestamp: project.published,
+      connector:
+        timeline.emptyDraftMs !== null
+          ? `+ ${formatDurationMs(timeline.emptyDraftMs)} ${t('timeline.metric.emptyDraft').toLowerCase()}`
+          : null,
+    },
+    ...(timeline.earliestVersion
+      ? [
+          {
+            key: 'upload',
+            icon: Upload,
+            iconClass:
+              'border-sky-500/60 bg-sky-500/20 text-sky-700 dark:border-sky-400/50 dark:bg-sky-500/25 dark:text-sky-300',
+            label: t('timeline.stage.firstUpload', {
+              version:
+                timeline.earliestVersion.version_number || timeline.earliestVersion.name || timeline.earliestVersion.id,
+            }),
+            timestamp: timeline.earliestVersion.date_published,
+            connector: timeline.validQueued
+              ? timeline.uploadToQueueMs !== null
+                ? `+ ${formatDurationMs(timeline.uploadToQueueMs)}`
+                : null
+              : uploadConnector,
+          },
+        ]
+      : []),
+    ...(timeline.validQueued && project.queued
+      ? [
+          {
+            key: 'queued',
+            icon: Clock,
+            iconClass:
+              'border-amber-500/60 bg-amber-500/20 text-amber-700 dark:border-amber-400/50 dark:bg-amber-500/25 dark:text-amber-300',
+            label: t('timeline.stage.queued'),
+            info: t('timeline.stage.queuedInfo'),
+            timestamp: project.queued,
+            connector:
+              timeline.queueToApprovalMs !== null
+                ? `+ ${t('timeline.connector.latestCycle', { duration: formatDurationMs(timeline.queueToApprovalMs) })}`
+                : null,
+          },
+        ]
+      : []),
+    ...(project.approved
+      ? [
+          {
+            key: 'approved',
+            icon: CheckCircle2,
+            iconClass:
+              'border-green-500/70 bg-green-500/20 text-green-700 dark:border-green-400/60 dark:bg-green-500/25 dark:text-green-300',
+            label: t('timeline.stage.approved'),
+            timestamp: project.approved,
+            connector: null,
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-2xl p-6 sm:p-7">
+        <DialogHeader className="gap-1">
+          <DialogTitle className="text-lg font-semibold">{t('timeline.title', { title: project.title })}</DialogTitle>
+          <DialogDescription className="text-sm">{t('timeline.subtitle')}</DialogDescription>
+        </DialogHeader>
+
+        {versionsQuery.error && (
+          <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3.5 text-sm text-destructive">
+            {t('timeline.error', { message: versionsQuery.error.message })}
+          </div>
+        )}
+
+        {versionsQuery.isLoading ? (
+          <div className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-3">
+              {Array.from({ length: 3 }).map((_, idx) => (
+                <Skeleton key={idx} className="h-22 rounded-lg" />
+              ))}
+            </div>
+            <Skeleton className="h-44 w-full rounded-lg" />
+          </div>
+        ) : (
+          <div className="space-y-5">
+            <TimelineSummaryCards
+              emptyDraftMs={timeline.emptyDraftMs}
+              uploadToApprovalMs={timeline.uploadToApprovalMs}
+              totalAgeMs={timeline.totalAgeMs}
+            />
+
+            {timeline.deletedInitialVersion && timeline.earliestVersion && (
+              <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-700 dark:text-amber-300">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {t('timeline.deletedFirstNote', {
+                    version:
+                      timeline.earliestVersion.version_number ||
+                      timeline.earliestVersion.name ||
+                      timeline.earliestVersion.id,
+                  })}
+                </span>
+              </div>
+            )}
+
+            {!versionsQuery.error && timeline.versionCount === 0 && (
+              <Text variant="small" muted className="block text-sm">
+                {t('timeline.noVersions')}
+              </Text>
+            )}
+
+            <TimelineStepper steps={steps} />
+
+            <TimelineDisclaimer />
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

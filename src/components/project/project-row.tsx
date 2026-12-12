@@ -1,16 +1,22 @@
-import { Box, Download, Gamepad2, Heart, Info, Layers, RotateCcwClock } from 'lucide-react';
+'use client';
+
+import { Box, Download, Gamepad2, Heart, History, Layers, RotateCcwClock } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
 
 import { getPlatformColor, getPlatformLabel, PlatformIcon } from '@/components/icons/platform-icons';
 import { Text } from '@/components/typography/text';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { MODRINTH_URL } from '@/constants/constants';
 import { useT } from '@/i18n/utils';
-import { formatCompactNumber, formatDate, formatDuration, formatRelativeTime } from '@/lib/format';
-import type { Project, ProjectResult } from '@/types/modrinth';
+import { formatCompactNumber, formatDate, formatDurationMs, formatRelativeTime } from '@/lib/format';
+import type { Project, ProjectResult, Version } from '@/types/modrinth';
+
+import { ProjectTimelineModal } from './project-timeline-modal';
 
 function parseNumericVersion(version: string): number[] | null {
   if (!/^\d+\.\d+(?:\.\d+)?$/.test(version)) {
@@ -174,9 +180,86 @@ function ProjectRowSummary({
   );
 }
 
-interface ProjectRowMetricsProps {
+interface ProjectRowTimelineProps {
   project?: Project;
+  earliestVersion?: Version;
   isBatchLoading: boolean;
+  isEarliestVersionLoading: boolean;
+}
+
+function getPositiveDiffMs(startIso?: string | null, endIso?: string | null): number | null {
+  if (!startIso || !endIso) {
+    return null;
+  }
+  const diff = new Date(endIso).getTime() - new Date(startIso).getTime();
+  return !Number.isNaN(diff) && diff > 0 ? diff : null;
+}
+
+function ProjectRowTimeline({
+  project,
+  earliestVersion,
+  isBatchLoading,
+  isEarliestVersionLoading,
+}: ProjectRowTimelineProps) {
+  const { t } = useT();
+  const [timelineOpen, setTimelineOpen] = useState(false);
+
+  const isLoading = (isBatchLoading && !project) || isEarliestVersionLoading;
+  const uploadDiffMs = project ? getPositiveDiffMs(earliestVersion?.date_published, project.approved) : null;
+  const createdDiffMs = project ? getPositiveDiffMs(project.published, project.approved) : null;
+
+  return (
+    <div className="flex min-w-0 flex-col justify-center gap-1.5 border-t border-foreground/15 pt-3 font-mono text-xs tabular-nums md:border-t-0 md:border-l md:pt-0 md:pl-5">
+      {isLoading ? (
+        <div className="space-y-1.5">
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-4 w-36" />
+          <Skeleton className="h-6 w-24 rounded-full" />
+        </div>
+      ) : project ? (
+        <>
+          <div
+            title={t('explorer.row.uploadToApprovedTitle')}
+            className="flex items-center justify-between gap-3 whitespace-nowrap text-foreground"
+          >
+            <span className="font-sans text-xs text-muted-foreground">{t('explorer.row.uploadToApproved')}</span>
+            <span className="font-medium">
+              {uploadDiffMs !== null ? formatDurationMs(uploadDiffMs) : t('explorer.row.delayUnavailable')}
+            </span>
+          </div>
+
+          <div
+            title={t('explorer.row.createdToApprovedTitle')}
+            className="flex items-center justify-between gap-3 whitespace-nowrap text-muted-foreground"
+          >
+            <span className="font-sans text-xs">{t('explorer.row.createdToApproved')}</span>
+            <span>{createdDiffMs !== null ? formatDurationMs(createdDiffMs) : t('explorer.row.delayUnavailable')}</span>
+          </div>
+
+          <div className="pt-0.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              onClick={() => setTimelineOpen(true)}
+              className="rounded-full px-2.5 font-mono"
+            >
+              <History className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              {t('explorer.row.timelineButton')}
+            </Button>
+            <ProjectTimelineModal project={project} open={timelineOpen} onOpenChange={setTimelineOpen} />
+          </div>
+        </>
+      ) : (
+        <Badge variant="outline" className="w-fit border-border bg-background font-mono text-[11px] text-muted-foreground">
+          {t('explorer.row.pubDelayUnavailable')}
+        </Badge>
+      )}
+    </div>
+  );
+}
+
+interface ProjectRowMetricsProps {
   downloads: number;
   followers: number;
   versionCount?: number;
@@ -186,8 +269,6 @@ interface ProjectRowMetricsProps {
 }
 
 function ProjectRowMetrics({
-  project,
-  isBatchLoading,
   downloads,
   followers,
   versionCount,
@@ -196,28 +277,6 @@ function ProjectRowMetrics({
   nowMs,
 }: ProjectRowMetricsProps) {
   const { t } = useT();
-
-  let pubDelay: string | null = null;
-  let pubDelayReason: string | null = null;
-  let pubDelayReasonTitle: string | null = null;
-
-  if (project) {
-    if (!project.published || !project.approved) {
-      pubDelayReason = t('explorer.row.pubDelayMissingApproved');
-    } else {
-      const diffMs = new Date(project.approved).getTime() - new Date(project.published).getTime();
-      if (Number.isNaN(diffMs) || diffMs < 0) {
-        pubDelayReason = t('explorer.row.pubDelayInvalidOrder');
-      } else if (diffMs === 0) {
-        pubDelayReason = t('explorer.row.pubDelayLegacy');
-        pubDelayReasonTitle = t('explorer.row.pubDelayLegacyTitle');
-      } else {
-        pubDelay = formatDuration(project.published, project.approved);
-      }
-    }
-  } else if (!isBatchLoading) {
-    pubDelayReason = t('explorer.row.pubDelayUnavailable');
-  }
 
   const latestGameVersion = getLatestGameVersion(gameVersions);
   const extraGameVersions = Math.max(0, gameVersions.length - 1);
@@ -229,52 +288,7 @@ function ProjectRowMetrics({
       : recentGameVersions.join(', ');
 
   return (
-    <div className="flex shrink-0 flex-col items-start gap-1.5 font-mono text-xs tabular-nums text-muted-foreground sm:items-end">
-      <div>
-        {isBatchLoading && !project ? (
-          <Skeleton className="h-5 w-24" />
-        ) : pubDelay ? (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Badge
-                  variant="outline"
-                  className="border-border bg-background font-mono text-xs text-foreground shadow-2xs"
-                >
-                  {t('explorer.row.pubDelay', { duration: pubDelay })}
-                </Badge>
-              }
-            />
-            <TooltipContent>{t('explorer.row.pubDelayTitle')}</TooltipContent>
-          </Tooltip>
-        ) : (
-          pubDelayReason &&
-          (pubDelayReasonTitle ? (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Badge
-                    variant="outline"
-                    className="gap-1.5 border-border bg-background font-mono text-[11px] text-muted-foreground"
-                  >
-                    {pubDelayReason}
-                    <Info className="size-3.5 shrink-0" aria-hidden="true" />
-                  </Badge>
-                }
-              />
-              <TooltipContent>{pubDelayReasonTitle}</TooltipContent>
-            </Tooltip>
-          ) : (
-            <Badge
-              variant="outline"
-              className="border-border bg-background font-mono text-[11px] text-muted-foreground"
-            >
-              {pubDelayReason}
-            </Badge>
-          ))
-        )}
-      </div>
-
+    <div className="flex min-w-0 flex-col items-start gap-1.5 border-t border-foreground/15 pt-3 font-mono text-xs tabular-nums text-muted-foreground md:items-end md:border-t-0 md:border-l md:pt-0 md:pl-5">
       <div className="flex items-center gap-4 text-foreground/90">
         <span title={t('explorer.row.downloadsTitle')} className="inline-flex items-center gap-1.5">
           <Download className="size-3.5 text-muted-foreground" aria-hidden="true" />
@@ -329,19 +343,29 @@ function ProjectRowMetrics({
 interface ProjectRowProps {
   hit?: ProjectResult;
   project?: Project;
+  earliestVersion?: Version;
   isBatchLoading?: boolean;
+  isEarliestVersionLoading?: boolean;
   nowMs?: number;
   showAuthor?: boolean;
 }
 
-export function ProjectRow({ hit, project, isBatchLoading = false, nowMs, showAuthor = true }: ProjectRowProps) {
+export function ProjectRow({
+  hit,
+  project,
+  earliestVersion,
+  isBatchLoading = false,
+  isEarliestVersionLoading = false,
+  nowMs,
+  showAuthor = true,
+}: ProjectRowProps) {
   const projectType = hit?.project_type ?? project?.project_type ?? 'mod';
   const slug = hit?.slug ?? project?.slug ?? project?.id ?? '';
   const modrinthUrl = `${MODRINTH_URL}/${projectType}/${slug}`;
   const gameVersions = project?.game_versions?.length ? project.game_versions : (hit?.versions ?? []);
 
   return (
-    <div className="group flex flex-col gap-3 rounded-lg border border-border bg-(--surface) p-4 shadow-xs transition-all hover:border-foreground/25 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between">
+    <div className="group grid grid-cols-1 gap-4 rounded-lg border border-border bg-(--surface) p-4 shadow-xs transition-all hover:border-foreground/25 hover:shadow-sm md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-5">
       <ProjectRowSummary
         modrinthUrl={modrinthUrl}
         iconUrl={hit?.icon_url ?? project?.icon_url}
@@ -354,9 +378,14 @@ export function ProjectRow({ hit, project, isBatchLoading = false, nowMs, showAu
         loaders={project?.loaders ?? []}
       />
 
-      <ProjectRowMetrics
+      <ProjectRowTimeline
         project={project}
+        earliestVersion={earliestVersion}
         isBatchLoading={isBatchLoading}
+        isEarliestVersionLoading={isEarliestVersionLoading}
+      />
+
+      <ProjectRowMetrics
         downloads={hit?.downloads ?? project?.downloads ?? 0}
         followers={hit?.follows ?? project?.followers ?? 0}
         versionCount={project?.versions.length}

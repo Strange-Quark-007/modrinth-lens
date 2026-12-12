@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { ProjectRow } from '@/components/project/project-row';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
-import { isProjectInactive, useModrinthUserPortfolio } from '@/hooks/useModrinth';
+import { isProjectInactive, useModrinthEarliestVersions, useModrinthUserPortfolio } from '@/hooks/useModrinth';
 import { useT } from '@/i18n/utils';
 import type { Project } from '@/types/modrinth';
 
@@ -62,6 +62,7 @@ export function UserPage() {
   const username = params.username ? decodeURIComponent(params.username) : '';
   const { t } = useT();
   const { user, projects, stats, isUserLoading, isProjectsLoading, error } = useModrinthUserPortfolio(username);
+  const earliestVersionsQuery = useModrinthEarliestVersions(projects);
   const [selectedType, setSelectedType] = useState<string>('all');
   const [lifecycleFilter, setLifecycleFilter] = useState<LifecycleFilter>('all');
   const [sortBy, setSortBy] = useState<UserProjectSort>('downloads');
@@ -126,7 +127,14 @@ export function UserPage() {
       ) : (
         <div className="space-y-3">
           {visibleProjects.map((project) => (
-            <ProjectRow key={project.id} project={project} nowMs={nowMs} showAuthor={false} />
+            <ProjectRow
+              key={project.id}
+              project={project}
+              earliestVersion={earliestVersionsQuery.earliestByProjectId.get(project.id)}
+              isEarliestVersionLoading={earliestVersionsQuery.isLoading}
+              nowMs={nowMs}
+              showAuthor={false}
+            />
           ))}
         </div>
       )}

@@ -9,7 +9,7 @@ import { BASE_URL } from '@/constants/constants';
  * @param options - Fetch options (method, headers, etc.)
  * @returns Parsed JSON or null
  */
-async function fetcher<T>(endpoint: string, options?: RequestInit): Promise<T | null> {
+export async function fetcher<T>(endpoint: string, options?: RequestInit): Promise<T | null> {
   const { method = 'GET', ...rest } = options || {};
   const res = await fetch(`${BASE_URL}${endpoint}`, { method, ...rest });
   if (!res.ok) {

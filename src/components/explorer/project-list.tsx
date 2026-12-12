@@ -7,7 +7,7 @@ import { ProjectRow } from '@/components/project/project-row';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useModrinthProjects, useModrinthSearch } from '@/hooks/useModrinth';
+import { useModrinthEarliestVersions, useModrinthProjects, useModrinthSearch } from '@/hooks/useModrinth';
 import { useT } from '@/i18n/utils';
 import type { Project } from '@/types/modrinth';
 
@@ -40,14 +40,16 @@ export function ProjectList({ filters, page, onPageChange }: ProjectListProps) {
 
   const projectIds = useMemo(() => hits.map((h) => h.project_id), [hits]);
   const batchQuery = useModrinthProjects(projectIds);
+  const batchProjects = useMemo(() => batchQuery.data ?? [], [batchQuery.data]);
+  const earliestVersionsQuery = useModrinthEarliestVersions(batchProjects);
 
   const projectsById = useMemo(() => {
     const map = new Map<string, Project>();
-    for (const project of batchQuery.data ?? []) {
+    for (const project of batchProjects) {
       map.set(project.id, project);
     }
     return map;
-  }, [batchQuery.data]);
+  }, [batchProjects]);
 
   if (searchQuery.error) {
     return (
@@ -135,7 +137,9 @@ export function ProjectList({ filters, page, onPageChange }: ProjectListProps) {
               key={hit.project_id}
               hit={hit}
               project={projectsById.get(hit.project_id)}
+              earliestVersion={earliestVersionsQuery.earliestByProjectId.get(hit.project_id)}
               isBatchLoading={batchQuery.isLoading}
+              isEarliestVersionLoading={earliestVersionsQuery.isLoading}
               nowMs={nowMs}
             />
           ))

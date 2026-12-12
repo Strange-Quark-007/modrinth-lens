@@ -4,6 +4,7 @@ import { cn } from 'cn';
 import { useMemo } from 'react';
 
 import { getPlatformLabel } from '@/components/icons/platform-icons';
+import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { UserPortfolioStats } from '@/hooks/useModrinth';
 import { useT } from '@/i18n/utils';
@@ -81,22 +82,19 @@ export function UserProjectFilters({
           const labelKey = TYPE_LABEL_KEYS[type];
           const label = labelKey ? t(labelKey) : getPlatformLabel(type);
           return (
-            <button
+            <Button
               key={type}
               type="button"
+              variant={isActive ? 'default' : 'outline'}
+              size="xs"
               onClick={() => onTypeChange(type)}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                isActive
-                  ? 'border-foreground/30 bg-foreground text-background'
-                  : 'border-border bg-(--surface) text-muted-foreground hover:border-foreground/20 hover:text-foreground'
-              )}
+              className="rounded-full px-3"
             >
               <span>{label}</span>
-              <span className={cn('font-mono', isActive ? 'text-background/80' : 'text-muted-foreground')}>
+              <span className={cn('font-mono', isActive ? 'text-primary-foreground/80' : 'text-muted-foreground')}>
                 {count}
               </span>
-            </button>
+            </Button>
           );
         })}
 
@@ -106,22 +104,19 @@ export function UserProjectFilters({
             {lifecyclePills.map(({ key, label, count }) => {
               const isActive = lifecycleFilter === key;
               return (
-                <button
+                <Button
                   key={key}
                   type="button"
+                  variant={isActive ? 'default' : 'outline'}
+                  size="xs"
                   onClick={() => onLifecycleChange(isActive ? 'all' : key)}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                    isActive
-                      ? 'border-foreground/30 bg-foreground text-background'
-                      : 'border-border bg-(--surface) text-muted-foreground hover:border-foreground/20 hover:text-foreground'
-                  )}
+                  className="rounded-full px-3"
                 >
                   <span>{label}</span>
-                  <span className={cn('font-mono', isActive ? 'text-background/80' : 'text-muted-foreground')}>
+                  <span className={cn('font-mono', isActive ? 'text-primary-foreground/80' : 'text-muted-foreground')}>
                     {count}
                   </span>
-                </button>
+                </Button>
               );
             })}
           </>
