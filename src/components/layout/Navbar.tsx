@@ -7,10 +7,7 @@ import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme/toggle-theme';
 import { useT } from '@/i18n/utils';
 
-const NAV_ITEMS = [
-  { href: '/approvals', labelKey: 'nav.approvals' },
-  { href: '/explorer', labelKey: 'nav.explorer' },
-] as const;
+const NAV_ITEMS = [{ href: '/explorer', labelKey: 'nav.explorer' }] as const;
 
 export function Navbar() {
   const pathname = usePathname();

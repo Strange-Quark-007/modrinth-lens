@@ -44,12 +44,9 @@ export function HeroSection() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Button render={<Link href="/approvals" />} nativeButton={false}>
-            {t('hero.cta.primary')}
-            <ArrowRight className="size-4" />
-          </Button>
-          <Button variant="outline" render={<Link href="/explorer" />} nativeButton={false}>
+          <Button render={<Link href="/explorer" />} nativeButton={false}>
             {t('hero.cta.secondary')}
+            <ArrowRight className="size-4" />
           </Button>
         </div>
 
@@ -72,7 +69,7 @@ export function HeroSection() {
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-md border border-border px-2.5 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="rounded-md border border-border bg-(--surface) px-2.5 py-1 text-muted-foreground transition-colors hover:border-foreground/20 hover:text-foreground"
             >
               {t(item.labelKey)}
             </Link>

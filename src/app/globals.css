@@ -50,6 +50,7 @@
 
 :root {
   --background: oklch(1 0 0);
+  --surface: oklch(0.97 0.002 260);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -81,10 +82,28 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --color-platform-fabric: #8f5c38;
+  --color-platform-quilt: #7e3af2;
+  --color-platform-forge: #434fd6;
+  --color-platform-neoforge: #c85418;
+  --color-platform-liteloader: #2563eb;
+  --color-platform-bukkit: #b85814;
+  --color-platform-bungeecord: #8b7214;
+  --color-platform-folia: #2d8a22;
+  --color-platform-paper: #b84444;
+  --color-platform-purpur: #6d48d1;
+  --color-platform-spigot: #9b6c12;
+  --color-platform-velocity: #0d7a9c;
+  --color-platform-waterfall: #2558d9;
+  --color-platform-sponge: #947a08;
+  --color-platform-ornithe: #1d6fc2;
+  --color-platform-bta-babric: #368018;
+  --color-platform-nilloader: #c21e63;
 }
 
 .dark {
   --background: oklch(0.175 0.006 260);
+  --surface: oklch(0.22 0.006 260);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.215 0.006 260);
   --card-foreground: oklch(0.985 0 0);
@@ -115,6 +134,23 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --color-platform-fabric: #dbb69b;
+  --color-platform-quilt: #c796f9;
+  --color-platform-forge: #959eef;
+  --color-platform-neoforge: #f99e6b;
+  --color-platform-liteloader: #7ab0ee;
+  --color-platform-bukkit: #f6af7b;
+  --color-platform-bungeecord: #d2c080;
+  --color-platform-folia: #a5e388;
+  --color-platform-paper: #eaa;
+  --color-platform-purpur: #c3abf7;
+  --color-platform-spigot: #f1cc84;
+  --color-platform-velocity: #83d5ef;
+  --color-platform-waterfall: #78a4fb;
+  --color-platform-sponge: #f9e580;
+  --color-platform-ornithe: #87c7ff;
+  --color-platform-bta-babric: #72cc4a;
+  --color-platform-nilloader: #f45e9a;
 }
 
 @layer base {

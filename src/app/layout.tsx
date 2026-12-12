@@ -9,6 +9,7 @@ import { Footer } from '@/components/layout/footer';
 import { Navbar } from '@/components/layout/navbar';
 import { QueryProvider } from '@/components/providers/query-provider';
 import { ThemeProvider } from '@/components/theme/theme-provider';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { getT } from '@/i18n/utils';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
@@ -44,9 +45,11 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
         <NextIntlClientProvider>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <QueryProvider>
-              <Navbar />
-              <main className="flex-1">{children}</main>
-              <Footer />
+              <TooltipProvider delay={200}>
+                <Navbar />
+                <main className="flex-1">{children}</main>
+                <Footer />
+              </TooltipProvider>
             </QueryProvider>
           </ThemeProvider>
         </NextIntlClientProvider>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 
 import { Heading } from '@/components/typography/heading';
@@ -13,20 +14,20 @@ import { RecentlyPublishedItem } from './recently-published-item';
 export function RecentlyPublishedFeed() {
   const { t } = useT();
   const { items, isLoading, error } = useModrinthRecentApprovals(100);
+  const { data: nowMs } = useQuery({
+    queryKey: ['client-now'],
+    queryFn: () => Date.now(),
+    staleTime: 60 * 1000,
+  });
   const feedItems = items.slice(0, 6);
 
   return (
-    <div className="rounded-md border border-border">
-      <div className="flex items-center justify-between border-b border-border px-4 py-3">
-        <div className="space-y-0.5">
-          <Heading level={2} className="border-b-0 pb-0 text-base font-semibold">
-            {t('hero.recent.title')}
-          </Heading>
-          <Text variant="small" muted>
-            {t('hero.recent.subtitle')}
-          </Text>
-        </div>
-        <Link href="/approvals" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+    <div className="overflow-hidden rounded-lg border border-border bg-background shadow-xs">
+      <div className="flex items-center justify-between border-b border-border bg-(--surface) px-4 py-3">
+        <Heading level={2} className="border-b-0 pb-0 text-base font-semibold">
+          {t('hero.recent.title')}
+        </Heading>
+        <Link href="/explorer" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
           {t('hero.recent.viewAll')}
         </Link>
       </div>
@@ -50,11 +51,23 @@ export function RecentlyPublishedFeed() {
                   <Skeleton className="h-5 w-20" />
                 </div>
               ))
-            : feedItems.map(({ hit, approvalDelayMs }) => (
-                <RecentlyPublishedItem key={hit.project_id} hit={hit} approvalDelayMs={approvalDelayMs} />
+            : feedItems.map(({ hit, project, approvalDelayMs }) => (
+                <RecentlyPublishedItem
+                  key={hit.project_id}
+                  hit={hit}
+                  approvedAt={project?.approved}
+                  approvalDelayMs={approvalDelayMs}
+                  nowMs={nowMs}
+                />
               ))}
         </div>
       )}
+
+      <div className="border-t border-border bg-(--surface) px-4 py-2.5">
+        <Text variant="small" muted className="text-xs">
+          {t('hero.recent.note')}
+        </Text>
+      </div>
     </div>
   );
 }

@@ -99,7 +99,7 @@ export function useModrinthRecentApprovals(limit = 20) {
       let approvalDelayMs: number | null = null;
       if (project?.published && project?.approved) {
         const diff = new Date(project.approved).getTime() - new Date(project.published).getTime();
-        if (!Number.isNaN(diff) && diff >= 0) {
+        if (!Number.isNaN(diff) && diff > 0) {
           approvalDelayMs = diff;
         }
       }

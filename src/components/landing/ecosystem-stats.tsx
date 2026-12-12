@@ -87,7 +87,7 @@ export function EcosystemStats() {
           {t('stats.error', { message: error.message })}
         </Text>
       ) : (
-        <dl className="grid grid-cols-2 divide-y divide-border rounded-md border border-border sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {stats.map((stat) => (
             <EcosystemStat
               key={stat.label}

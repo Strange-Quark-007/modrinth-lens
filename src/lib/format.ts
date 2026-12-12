@@ -42,7 +42,7 @@ export function formatDurationMs(diffMs: number | null | undefined): string {
 
   if (absHours < 1) {
     const mins = Math.round(absHours * 60);
-    return `${sign}${mins}m`;
+    return `${sign}${mins} min`;
   }
   if (absHours < 24) {
     return `${sign}${absHours.toFixed(1)}h`;
@@ -58,6 +58,43 @@ export function formatDurationMs(diffMs: number | null | undefined): string {
   }
 
   return `${sign}${absDays.toFixed(1)}d`;
+}
+
+/**
+ * Format an ISO timestamp relative to `nowMs` (e.g. "45 hours ago", "3 days ago").
+ */
+export function formatRelativeTime(iso?: string | null, nowMs?: number): string {
+  if (!iso) {
+    return '—';
+  }
+  if (!nowMs) {
+    return formatDate(iso);
+  }
+
+  const diffSeconds = Math.round((new Date(iso).getTime() - nowMs) / 1000);
+  if (Number.isNaN(diffSeconds)) {
+    return '—';
+  }
+
+  const rtf = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' });
+  const absSeconds = Math.abs(diffSeconds);
+
+  if (absSeconds < 60) {
+    return rtf.format(diffSeconds, 'second');
+  }
+  if (absSeconds < 3600) {
+    return rtf.format(Math.round(diffSeconds / 60), 'minute');
+  }
+  if (absSeconds < 172800) {
+    return rtf.format(Math.round(diffSeconds / 3600), 'hour');
+  }
+  if (absSeconds < 2592000) {
+    return rtf.format(Math.round(diffSeconds / 86400), 'day');
+  }
+  if (absSeconds < 31536000) {
+    return rtf.format(Math.round(diffSeconds / 2592000), 'month');
+  }
+  return rtf.format(Math.round(diffSeconds / 31536000), 'year');
 }
 
 /**

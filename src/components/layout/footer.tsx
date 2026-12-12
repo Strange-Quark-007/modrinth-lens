@@ -6,13 +6,10 @@ export async function Footer() {
   const { t } = await getT();
 
   return (
-    <footer className="border-t border-border bg-background">
+    <footer className="border-t border-border bg-(--surface)/60">
       <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
         <p>{t('footer.disclaimer')}</p>
         <div className="flex items-center gap-4">
-          <Link href="/approvals" className="transition-colors hover:text-foreground">
-            {t('nav.approvals')}
-          </Link>
           <Link href="/explorer" className="transition-colors hover:text-foreground">
             {t('nav.explorer')}
           </Link>
