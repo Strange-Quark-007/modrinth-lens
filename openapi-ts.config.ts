@@ -1,10 +1,10 @@
-import { defineConfig } from "@hey-api/openapi-ts";
+import { defineConfig } from '@hey-api/openapi-ts';
 
 export default defineConfig({
-  input: "https://docs.modrinth.com/openapi.yaml",
+  input: 'https://docs.modrinth.com/openapi.yaml',
   output: {
-    path: "src/types/modrinth",
-    postProcess: ["prettier"],
+    path: 'src/types/modrinth',
+    postProcess: ['prettier'],
   },
-  plugins: ["@hey-api/typescript"],
+  plugins: ['@hey-api/typescript'],
 });

@@ -1,4 +1,5 @@
-import { useQuery, useMutation, UseQueryOptions, UseMutationOptions, QueryKey } from '@tanstack/react-query';
+import { QueryKey, useMutation, UseMutationOptions, useQuery, UseQueryOptions } from '@tanstack/react-query';
+
 import { BASE_URL } from '@/constants/constants';
 
 /**

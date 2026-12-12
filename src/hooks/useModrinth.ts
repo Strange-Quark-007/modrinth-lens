@@ -1,5 +1,5 @@
-import type { Project, SearchProjectsData, SearchResults } from '@/types/modrinth';
 import { useApiQuery } from '@/hooks/useApi';
+import type { Project, SearchProjectsData, SearchResults } from '@/types/modrinth';
 
 export type ProjectTypeFilter = 'all' | 'mod' | 'modpack' | 'resourcepack' | 'shader';
 export type SearchSortIndex = NonNullable<NonNullable<SearchProjectsData['query']>['index']>;
