@@ -6,14 +6,14 @@ import Link from 'next/link';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useModrinthRecentApprovals } from '@/hooks/useModrinth';
+import { useModrinthPublicationTracker } from '@/hooks/useModrinth';
 import { useT } from '@/i18n/utils';
 
 import { RecentlyPublishedItem } from './recently-published-item';
 
 export function RecentlyPublishedFeed() {
   const { t } = useT();
-  const { items, isLoading, error } = useModrinthRecentApprovals(100);
+  const { items, isLoading, error } = useModrinthPublicationTracker(100);
   const { data: nowMs } = useQuery({
     queryKey: ['client-now'],
     queryFn: () => Date.now(),

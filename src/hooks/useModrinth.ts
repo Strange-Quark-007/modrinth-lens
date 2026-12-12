@@ -61,7 +61,7 @@ export function useModrinthStatistics() {
   });
 }
 
-export interface RecentApprovalItem {
+export interface PublicationTrackerItem {
   hit: ProjectResult;
   project: Project | undefined;
   approvalDelayMs: number | null;
@@ -75,7 +75,7 @@ function getPercentile(sorted: number[], p: number): number | null {
   return sorted[index] ?? null;
 }
 
-export function useModrinthRecentApprovals(limit = 20) {
+export function useModrinthPublicationTracker(limit = 20) {
   const searchQuery = useModrinthSearch({
     query: '',
     projectType: 'all',
@@ -94,7 +94,7 @@ export function useModrinthRecentApprovals(limit = 20) {
       byId.set(p.id, p);
     }
 
-    const items: RecentApprovalItem[] = hits.map((hit) => {
+    const items: PublicationTrackerItem[] = hits.map((hit) => {
       const project = byId.get(hit.project_id);
       let approvalDelayMs: number | null = null;
       if (project?.published && project?.approved) {

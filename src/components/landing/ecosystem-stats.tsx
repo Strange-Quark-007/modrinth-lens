@@ -2,7 +2,7 @@
 
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
-import { useModrinthLifecycleCounts, useModrinthRecentApprovals } from '@/hooks/useModrinth';
+import { useModrinthLifecycleCounts, useModrinthPublicationTracker } from '@/hooks/useModrinth';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber, formatDurationMs } from '@/lib/format';
 
@@ -10,29 +10,29 @@ import { EcosystemStat } from './ecosystem-stat';
 
 export function EcosystemStats() {
   const { t } = useT();
-  const approvals = useModrinthRecentApprovals(50);
+  const publicationTracker = useModrinthPublicationTracker(50);
   const counts = useModrinthLifecycleCounts();
 
-  const isLoading = approvals.isLoading || counts.isLoading;
-  const error = approvals.error ?? counts.error;
-  const updatedAt = Math.max(approvals.dataUpdatedAt, counts.dataUpdatedAt);
+  const isLoading = publicationTracker.isLoading || counts.isLoading;
+  const error = publicationTracker.error ?? counts.error;
+  const updatedAt = Math.max(publicationTracker.dataUpdatedAt, counts.dataUpdatedAt);
 
   const weeklyDeltaLabel =
     counts.weeklyDelta !== null
       ? t('stats.weekly.delta', { delta: `${counts.weeklyDelta >= 0 ? '+' : ''}${counts.weeklyDelta}` })
       : t('stats.weekly.fallback');
 
-  const sampleCount = approvals.sampleSize || 100;
+  const sampleCount = publicationTracker.sampleSize || 100;
 
   const stats = [
     {
       label: t('stats.median.label'),
-      value: formatDurationMs(approvals.medianMs),
+      value: formatDurationMs(publicationTracker.medianMs),
       sublabel:
-        approvals.p90Ms !== null
-          ? t('stats.median.p90', { duration: formatDurationMs(approvals.p90Ms) })
+        publicationTracker.p90Ms !== null
+          ? t('stats.median.p90', { duration: formatDurationMs(publicationTracker.p90Ms) })
           : t('stats.median.sample', { count: sampleCount }),
-      meta: approvals.p90Ms !== null ? t('stats.median.sample', { count: sampleCount }) : undefined,
+      meta: publicationTracker.p90Ms !== null ? t('stats.median.sample', { count: sampleCount }) : undefined,
       title: t('stats.median.title', { count: sampleCount }),
     },
     {

@@ -2,7 +2,7 @@
   "app.name": "Modrinth Observatory",
   "app.meta.title": "Modrinth Observatory",
   "app.meta.description": "Historical observability, analytics, and archival for the Modrinth ecosystem.",
-  "nav.approvals": "Publication Tracker",
+  "nav.publicationTracker": "Publication Tracker",
   "nav.explorer": "Explorer",
   "theme.toggleLabel": "Toggle color theme",
   "footer.disclaimer": "{appName} · Not affiliated with Modrinth. Live figures come directly from Modrinth's public API.",
