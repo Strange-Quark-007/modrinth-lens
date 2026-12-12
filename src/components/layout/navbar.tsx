@@ -3,14 +3,39 @@
 import { cn } from 'cn';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Suspense } from 'react';
 
 import { ThemeToggle } from '@/components/theme/toggle-theme';
 import { useT } from '@/i18n/utils';
 
 const NAV_ITEMS = [{ href: '/explorer', labelKey: 'nav.explorer' }] as const;
 
-export function Navbar() {
+function NavLinks() {
   const pathname = usePathname();
+  const { t } = useT();
+
+  return (
+    <nav aria-label="Primary" className="hidden items-center gap-1 sm:flex">
+      {NAV_ITEMS.map((item) => {
+        const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+              'rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors',
+              isActive ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+            )}
+          >
+            {t(item.labelKey)}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function Navbar() {
   const { t } = useT();
 
   return (
@@ -21,25 +46,9 @@ export function Navbar() {
             <span>{t('app.name')}</span>
           </Link>
 
-          <nav aria-label="Primary" className="hidden items-center gap-1 sm:flex">
-            {NAV_ITEMS.map((item) => {
-              const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    'rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors',
-                    isActive
-                      ? 'bg-muted text-foreground'
-                      : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
-                  )}
-                >
-                  {t(item.labelKey)}
-                </Link>
-              );
-            })}
-          </nav>
+          <Suspense fallback={null}>
+            <NavLinks />
+          </Suspense>
         </div>
 
         <ThemeToggle />

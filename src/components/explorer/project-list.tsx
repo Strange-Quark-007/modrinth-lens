@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { ProjectRow } from '@/components/project/project-row';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -10,7 +11,6 @@ import { useModrinthProjects, useModrinthSearch } from '@/hooks/useModrinth';
 import { useT } from '@/i18n/utils';
 import type { Project } from '@/types/modrinth';
 
-import { ProjectRow } from './project-row';
 import type { ExplorerFiltersState } from './search-filters';
 
 interface ProjectListProps {

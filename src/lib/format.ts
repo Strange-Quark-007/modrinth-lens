@@ -76,25 +76,27 @@ export function formatRelativeTime(iso?: string | null, nowMs?: number): string 
     return '—';
   }
 
-  const rtf = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' });
+  const rtf = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto', style: 'short' });
   const absSeconds = Math.abs(diffSeconds);
 
+  const formatUnit = (value: number, unit: Intl.RelativeTimeFormatUnit) => rtf.format(value, unit).replace(/\./g, '');
+
   if (absSeconds < 60) {
-    return rtf.format(diffSeconds, 'second');
+    return formatUnit(diffSeconds, 'second');
   }
   if (absSeconds < 3600) {
-    return rtf.format(Math.round(diffSeconds / 60), 'minute');
+    return formatUnit(Math.round(diffSeconds / 60), 'minute');
   }
   if (absSeconds < 172800) {
-    return rtf.format(Math.round(diffSeconds / 3600), 'hour');
+    return formatUnit(Math.round(diffSeconds / 3600), 'hour');
   }
   if (absSeconds < 2592000) {
-    return rtf.format(Math.round(diffSeconds / 86400), 'day');
+    return formatUnit(Math.round(diffSeconds / 86400), 'day');
   }
   if (absSeconds < 31536000) {
-    return rtf.format(Math.round(diffSeconds / 2592000), 'month');
+    return formatUnit(Math.round(diffSeconds / 2592000), 'month');
   }
-  return rtf.format(Math.round(diffSeconds / 31536000), 'year');
+  return formatUnit(Math.round(diffSeconds / 31536000), 'year');
 }
 
 /**

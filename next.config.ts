@@ -14,6 +14,11 @@ const nextConfig: NextConfig = {
         hostname: 'cdn.modrinth.com',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'avatars.githubusercontent.com',
+        pathname: '/**',
+      },
     ],
   },
   turbopack: {
