@@ -213,7 +213,10 @@ function TimelineDisclaimer() {
         </Text>
         <ul className="list-disc space-y-1 pl-4">
           <Text as="li" variant="inherit">
-            {t('timeline.disclaimer.primary')}
+            {t('timeline.disclaimer.measured')}
+          </Text>
+          <Text as="li" variant="inherit">
+            {t('timeline.disclaimer.included')}
           </Text>
           <Text as="li" variant="inherit">
             {t('timeline.disclaimer.deleted')}
