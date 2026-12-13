@@ -1,8 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { fetcher, useApiQuery } from '@/hooks/useApi';
+import { getLatestStableRelease, getRecentReleaseSeries, type LatestReleaseInfo } from '@/lib/version-support';
 import type {
+  GameVersionTag,
   Project,
   ProjectResult,
   SearchProjectsData,
@@ -328,6 +330,173 @@ export interface TopProjectShare {
   sharePercent: number;
 }
 
+const ONE_HOUR_MS = 60 * 60 * 1000;
+
+export function useModrinthLatestGameVersion() {
+  const query = useApiQuery<GameVersionTag[]>(['modrinth-game-versions'], '/v2/tag/game_version', {
+    staleTime: ONE_HOUR_MS,
+  });
+
+  const latestRelease = useMemo(() => getLatestStableRelease(query.data), [query.data]);
+
+  return {
+    latestRelease,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    error: query.error,
+    dataUpdatedAt: query.dataUpdatedAt,
+  };
+}
+
+export function useModrinthGlobalVersionSupport(
+  projectType: Exclude<ProjectTypeFilter, 'all'> = 'mod',
+  enabled = true
+) {
+  const {
+    latestRelease,
+    isLoading: isVersionLoading,
+    isError: isVersionError,
+    dataUpdatedAt: versionUpdatedAt,
+  } = useModrinthLatestGameVersion();
+
+  const seriesVersions = latestRelease?.seriesVersions ?? [];
+  const queriesEnabled = enabled && Boolean(latestRelease) && seriesVersions.length > 0;
+
+  const supportedQuery = useApiQuery<SearchResults>(
+    ['modrinth-version-support', projectType, 'supported', latestRelease?.series ?? '', seriesVersions],
+    buildCountEndpoint([[`project_type:${projectType}`], seriesVersions.map((v) => `versions:${v}`)]),
+    {
+      staleTime: ONE_HOUR_MS,
+      enabled: queriesEnabled,
+    }
+  );
+
+  const totalQuery = useApiQuery<SearchResults>(
+    ['modrinth-version-support', projectType, 'total'],
+    buildCountEndpoint([[`project_type:${projectType}`]]),
+    {
+      staleTime: ONE_HOUR_MS,
+      enabled: queriesEnabled,
+    }
+  );
+
+  const supportedCount = supportedQuery.data?.total_hits ?? null;
+  const totalCount = totalQuery.data?.total_hits ?? null;
+  const percent =
+    supportedCount !== null && totalCount !== null && totalCount > 0 ? (supportedCount / totalCount) * 100 : null;
+
+  const isLoading = isVersionLoading || (queriesEnabled && (supportedQuery.isLoading || totalQuery.isLoading));
+  const hasError = isVersionError || supportedQuery.isError || totalQuery.isError;
+  const dataUpdatedAt = Math.max(versionUpdatedAt, supportedQuery.dataUpdatedAt, totalQuery.dataUpdatedAt);
+
+  return {
+    latestRelease,
+    supportedCount,
+    totalCount,
+    percent,
+    isLoading,
+    isAvailable: !hasError && Boolean(latestRelease) && percent !== null,
+    dataUpdatedAt,
+  };
+}
+
+export interface RecentVersionSupportItem {
+  release: LatestReleaseInfo;
+  supportedCount: number | null;
+  totalCount: number | null;
+  percent: number | null;
+  isLoading: boolean;
+  isError: boolean;
+}
+
+export function useModrinthRecentVersionSupport(projectType: Exclude<ProjectTypeFilter, 'all'> = 'mod', count = 4) {
+  const tagsQuery = useApiQuery<GameVersionTag[]>(['modrinth-game-versions'], '/v2/tag/game_version', {
+    staleTime: ONE_HOUR_MS,
+  });
+
+  const recentSeries = useMemo(() => getRecentReleaseSeries(tagsQuery.data, count), [tagsQuery.data, count]);
+
+  const { data: oneYearAgo } = useQuery<number>({
+    queryKey: ['modrinth-active-1y-bucket'],
+    queryFn: () => getHourlyUnixBucket(Date.now(), 365 * 24 * 3600),
+    staleTime: ONE_HOUR_MS,
+  });
+
+  const queriesEnabled = Boolean(oneYearAgo) && recentSeries.length > 0;
+
+  const totalActiveQuery = useApiQuery<SearchResults>(
+    ['modrinth-version-support-active', projectType, 'total', oneYearAgo ?? 0],
+    buildCountEndpoint([[`project_type:${projectType}`], [`modified_timestamp >= ${oneYearAgo ?? 0}`]]),
+    {
+      staleTime: ONE_HOUR_MS,
+      enabled: queriesEnabled,
+    }
+  );
+
+  const supportedQueries = useQueries({
+    queries: recentSeries.map((release) => ({
+      queryKey: [
+        'modrinth-version-support-active',
+        projectType,
+        'supported',
+        oneYearAgo ?? 0,
+        release.series,
+        release.seriesVersions,
+      ],
+      queryFn: () =>
+        fetcher<SearchResults>(
+          buildCountEndpoint([
+            [`project_type:${projectType}`],
+            [`modified_timestamp >= ${oneYearAgo ?? 0}`],
+            release.seriesVersions.map((v) => `versions:${v}`),
+          ])
+        ),
+      staleTime: ONE_HOUR_MS,
+      enabled: queriesEnabled,
+    })),
+  });
+
+  const totalCount = totalActiveQuery.data?.total_hits ?? null;
+
+  const items = useMemo<RecentVersionSupportItem[]>(
+    () =>
+      recentSeries.map((release, idx) => {
+        const query = supportedQueries[idx];
+        const supportedCount = query?.data?.total_hits ?? null;
+        const percent =
+          supportedCount !== null && totalCount !== null && totalCount > 0 ? (supportedCount / totalCount) * 100 : null;
+
+        return {
+          release,
+          supportedCount,
+          totalCount,
+          percent,
+          isLoading: Boolean(query?.isLoading) || totalActiveQuery.isLoading,
+          isError: Boolean(query?.isError),
+        };
+      }),
+    [recentSeries, supportedQueries, totalCount, totalActiveQuery.isLoading]
+  );
+
+  const isLoading =
+    tagsQuery.isLoading ||
+    (queriesEnabled && (totalActiveQuery.isLoading || supportedQueries.some((q) => q.isLoading)));
+  const hasError = tagsQuery.isError || totalActiveQuery.isError;
+  const dataUpdatedAt = Math.max(
+    tagsQuery.dataUpdatedAt,
+    totalActiveQuery.dataUpdatedAt,
+    ...supportedQueries.map((q) => q.dataUpdatedAt)
+  );
+
+  return {
+    items,
+    totalCount,
+    isLoading,
+    isAvailable: !hasError && recentSeries.length > 0,
+    dataUpdatedAt,
+  };
+}
+
 export interface UserPortfolioStats {
   totalProjects: number;
   totalDownloads: number;
@@ -343,10 +512,6 @@ export interface UserPortfolioStats {
   openSourcePercent: number | null;
   topLicense: string | null;
   lastUpdatedAt: string | null;
-  medianPubDelayMs: number | null;
-  minPubDelayMs: number | null;
-  maxPubDelayMs: number | null;
-  pubDelaySampleSize: number;
   typeCounts: Record<string, number>;
 }
 
@@ -381,7 +546,6 @@ export function useModrinthUserPortfolio(idOrUsername: string) {
     let lastUpdatedMs = 0;
     let lastUpdatedAt: string | null = null;
 
-    const validDelays: number[] = [];
     const licenseCounts = new Map<string, number>();
     const typeCounts: Record<string, number> = {};
     const cutoffMs = (nowMs ?? 0) - ONE_YEAR_MS;
@@ -420,17 +584,8 @@ export function useModrinthUserPortfolio(idOrUsername: string) {
         }
       }
 
-      if (project.published && project.approved) {
-        const diff = new Date(project.approved).getTime() - new Date(project.published).getTime();
-        if (!Number.isNaN(diff) && diff > 0) {
-          validDelays.push(diff);
-        }
-      }
-
       typeCounts[project.project_type] = (typeCounts[project.project_type] ?? 0) + 1;
     }
-
-    validDelays.sort((a, b) => a - b);
 
     const topProjects: TopProjectShare[] =
       totalDownloads > 0
@@ -471,10 +626,6 @@ export function useModrinthUserPortfolio(idOrUsername: string) {
       openSourcePercent: totalProjects > 0 ? (openSourceCount / totalProjects) * 100 : null,
       topLicense,
       lastUpdatedAt,
-      medianPubDelayMs: getPercentile(validDelays, 0.5),
-      minPubDelayMs: validDelays.length > 0 ? validDelays[0] : null,
-      maxPubDelayMs: validDelays.length > 0 ? validDelays[validDelays.length - 1] : null,
-      pubDelaySampleSize: validDelays.length,
       typeCounts,
     };
   }, [projectsQuery.data, nowMs]);

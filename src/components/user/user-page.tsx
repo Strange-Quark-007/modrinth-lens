@@ -106,7 +106,7 @@ export function UserPage() {
         </Text>
       )}
       <UserHeader username={username} user={user} stats={stats} isLoading={isUserLoading} nowMs={nowMs} />
-      <UserStats stats={stats} isLoading={isLoading} />
+      <UserStats projects={projects} stats={stats} isLoading={isLoading} />
       <UserProjectFilters
         stats={stats}
         activeType={activeType}

@@ -1,42 +1,75 @@
 import { cn } from 'cn';
+import { useMemo } from 'react';
 
 import { EcosystemStat } from '@/components/landing/ecosystem-stat';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { UserPortfolioStats } from '@/hooks/useModrinth';
+import {
+  useModrinthGlobalVersionSupport,
+  useModrinthLatestGameVersion,
+  type UserPortfolioStats,
+} from '@/hooks/useModrinth';
 import { useT } from '@/i18n/utils';
-import { formatCompactNumber, formatDurationMs } from '@/lib/format';
+import { formatCompactNumber } from '@/lib/format';
+import { computeAuthorVersionSupport } from '@/lib/version-support';
+import type { Project } from '@/types/modrinth';
 
 const TOP_SHARE_COLORS = ['bg-emerald-500', 'bg-sky-500', 'bg-amber-500', 'bg-violet-500', 'bg-rose-500'] as const;
 
 interface UserStatsProps {
+  projects: Project[];
   stats: UserPortfolioStats;
   isLoading: boolean;
 }
 
-export function UserStats({ stats, isLoading }: UserStatsProps) {
+export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
   const { t } = useT();
+  const { latestRelease, isLoading: isVersionLoading, isError: isVersionError } = useModrinthLatestGameVersion();
 
-  const medianPubDelaySublabel =
-    stats.minPubDelayMs !== null && stats.maxPubDelayMs !== null
-      ? t('user.stats.pubDelay.range', {
-          min: formatDurationMs(stats.minPubDelayMs),
-          max: formatDurationMs(stats.maxPubDelayMs),
-        })
-      : t('user.stats.pubDelay.fallback');
+  const authorSupport = useMemo(() => {
+    if (!latestRelease) {
+      return null;
+    }
+    return computeAuthorVersionSupport(projects, latestRelease.series);
+  }, [projects, latestRelease]);
 
-  const medianPubDelayMeta =
-    stats.pubDelaySampleSize > 0 ? t('user.stats.pubDelay.measured', { count: stats.pubDelaySampleSize }) : undefined;
+  const shouldShowModBaseline = Boolean(
+    authorSupport && authorSupport.totalCount > 0 && authorSupport.uniformProjectType === 'mod'
+  );
+  const globalModSupport = useModrinthGlobalVersionSupport('mod', shouldShowModBaseline);
+
+  const showVersionSupport = isVersionLoading || (!isVersionError && Boolean(latestRelease));
+  const versionSupportLoading = isLoading || isVersionLoading;
+
+  const baselineSublabel =
+    shouldShowModBaseline && globalModSupport.isAvailable && globalModSupport.percent !== null
+      ? t('user.stats.versionSupport.baseline', { percent: globalModSupport.percent.toFixed(0) })
+      : undefined;
 
   return (
-    <dl className="grid gap-4 sm:grid-cols-2">
-      <EcosystemStat
-        label={t('user.stats.pubDelay.label')}
-        value={formatDurationMs(stats.medianPubDelayMs)}
-        sublabel={medianPubDelaySublabel}
-        meta={medianPubDelayMeta}
-        isLoading={isLoading}
-      />
+    <dl className={cn('grid gap-4', showVersionSupport ? 'sm:grid-cols-2' : 'grid-cols-1')}>
+      {showVersionSupport && (
+        <EcosystemStat
+          label={t('user.stats.versionSupport.label')}
+          value={
+            authorSupport && authorSupport.totalCount > 0
+              ? t('user.stats.versionSupport.value', {
+                  supported: authorSupport.supportedCount,
+                  total: authorSupport.totalCount,
+                })
+              : '—'
+          }
+          valueCaption={
+            latestRelease && authorSupport && authorSupport.totalCount > 0
+              ? t('user.stats.versionSupport.caption', { series: latestRelease.series })
+              : undefined
+          }
+          sublabel={
+            authorSupport && authorSupport.totalCount === 0 ? t('user.stats.versionSupport.fallback') : baselineSublabel
+          }
+          isLoading={versionSupportLoading}
+        />
+      )}
 
       <div className="rounded-lg border border-border bg-card p-4 shadow-xs">
         <Text as="dt" variant="inherit" className="text-sm font-medium text-muted-foreground">

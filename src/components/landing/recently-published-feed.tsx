@@ -19,7 +19,7 @@ export function RecentlyPublishedFeed() {
     queryFn: () => Date.now(),
     staleTime: 60 * 1000,
   });
-  const feedItems = items.slice(0, 6);
+  const feedItems = items.slice(0, 5);
 
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-card shadow-xs">
@@ -41,7 +41,7 @@ export function RecentlyPublishedFeed() {
       ) : (
         <div className="divide-y divide-border">
           {isLoading
-            ? Array.from({ length: 6 }).map((_, idx) => (
+            ? Array.from({ length: 5 }).map((_, idx) => (
                 <div key={idx} className="flex items-center justify-between gap-3 px-4 py-2.5">
                   <div className="flex items-center gap-3">
                     <Skeleton className="size-8 rounded-md" />
