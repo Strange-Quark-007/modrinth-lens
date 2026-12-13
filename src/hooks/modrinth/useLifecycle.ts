@@ -1,10 +1,18 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { getPositiveDiffMs } from '@/lib/utils';
-import type { Project, ProjectResult } from '@/types/modrinth';
+import type { Project, ProjectResult, SearchResults } from '@/types/modrinth';
 
-import { CACHE_TTL, getHourlyUnixBucket, useModrinthCountQuery } from './client';
+import {
+  BASE_PROJECT_TYPES,
+  type BaseProjectType,
+  buildModrinthFacetCountUrl,
+  CACHE_TTL,
+  getHourlyUnixBucket,
+  modrinthFetcher,
+  useModrinthCountQuery,
+} from './client';
 import { useModrinthEarliestVersions, useModrinthProjects, useModrinthSearch } from './useProjects';
 
 export interface PublicationTrackerItem {
@@ -170,6 +178,55 @@ export function useModrinthLifecycleCounts() {
     inactivePercent,
     updatedLast30,
     updatedLast30Percent,
+    isLoading,
+    error,
+    dataUpdatedAt,
+  };
+}
+
+export interface ProjectTypeCountItem {
+  type: BaseProjectType;
+  count: number | null;
+  sharePercent: number | null;
+  isLoading: boolean;
+}
+
+export function useModrinthProjectTypeCounts() {
+  const queries = useQueries({
+    queries: BASE_PROJECT_TYPES.map((type) => ({
+      queryKey: ['modrinth-count', 'project-type', type],
+      queryFn: () => modrinthFetcher<SearchResults>(buildModrinthFacetCountUrl([[`project_type:${type}`]])),
+      staleTime: CACHE_TTL.ONE_HOUR,
+    })),
+  });
+
+  const isLoading = queries.some((q) => q.isLoading);
+  const error = queries.find((q) => q.error)?.error ?? null;
+  const dataUpdatedAt = Math.max(...queries.map((q) => q.dataUpdatedAt));
+
+  const { items, totalCount } = useMemo(() => {
+    const raw = BASE_PROJECT_TYPES.map((type, idx) => ({
+      type,
+      count: queries[idx]?.data?.total_hits ?? null,
+      isLoading: Boolean(queries[idx]?.isLoading),
+    }));
+
+    const allLoaded = raw.every((item) => item.count !== null);
+    const total = allLoaded ? raw.reduce((sum, item) => sum + (item.count ?? 0), 0) : null;
+
+    const itemsWithShare: ProjectTypeCountItem[] = [...raw]
+      .sort((a, b) => (b.count ?? -1) - (a.count ?? -1))
+      .map((item) => ({
+        ...item,
+        sharePercent: total && item.count !== null ? (item.count / total) * 100 : null,
+      }));
+
+    return { items: itemsWithShare, totalCount: total };
+  }, [queries]);
+
+  return {
+    items,
+    totalCount,
     isLoading,
     error,
     dataUpdatedAt,

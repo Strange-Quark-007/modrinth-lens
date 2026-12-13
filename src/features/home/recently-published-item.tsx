@@ -19,7 +19,7 @@ interface RecentlyPublishedItemProps {
 }
 
 export function RecentlyPublishedItem({ hit, approvedAt, approvalDelayMs, nowMs }: RecentlyPublishedItemProps) {
-  const { t } = useT();
+  const { t, richT } = useT();
   const modrinthUrl = `${MODRINTH_URL}/${hit.project_type}/${hit.slug}`;
   const authorHref = `/user/${encodeURIComponent(hit.author)}`;
 
@@ -51,13 +51,24 @@ export function RecentlyPublishedItem({ hit, approvedAt, approvalDelayMs, nowMs 
             </Text>
           </a>
           <Text variant="small" muted className="block truncate text-xs">
-            {t('label.by')}{' '}
-            <Link href={authorHref} className="transition-colors hover:text-foreground hover:underline">
-              <Text as="span" variant="inherit">
-                {hit.author}
-              </Text>
-            </Link>
-            {approvedAt ? ` · ${formatRelativeTime(approvedAt, nowMs)}` : ''}
+            {approvedAt
+              ? richT('hero.recent.byAuthorApproved', {
+                  author: hit.author,
+                  time: formatRelativeTime(approvedAt, nowMs),
+                  link: (chunk) => (
+                    <Link href={authorHref} className="transition-colors hover:text-foreground hover:underline">
+                      {chunk}
+                    </Link>
+                  ),
+                })
+              : richT('hero.recent.byAuthor', {
+                  author: hit.author,
+                  link: (chunk) => (
+                    <Link href={authorHref} className="transition-colors hover:text-foreground hover:underline">
+                      {chunk}
+                    </Link>
+                  ),
+                })}
           </Text>
         </div>
       </div>

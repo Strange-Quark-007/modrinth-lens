@@ -9,7 +9,10 @@ import { ThemeToggle } from '@/components/theme/toggle-theme';
 import { Text } from '@/components/typography/text';
 import { useT } from '@/i18n/utils';
 
-const NAV_ITEMS = [{ href: '/explorer', labelKey: 'nav.explorer' }] as const;
+const NAV_ITEMS = [
+  { href: '/explorer', labelKey: 'nav.explorer' },
+  { href: '/insights', labelKey: 'nav.insights' },
+] as const;
 
 function NavLinks() {
   const pathname = usePathname();

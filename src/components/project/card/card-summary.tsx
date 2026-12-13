@@ -39,7 +39,7 @@ export function CardSummary({
   status,
   loaders,
 }: CardSummaryProps) {
-  const { t } = useT();
+  const { t, richT } = useT();
   const uniqueLoaders = Array.from(new Set(loaders.filter(isKnownPlatformTag)));
   const visibleLoaders = uniqueLoaders.slice(0, 4);
   const hiddenLoaders = uniqueLoaders.slice(4);
@@ -81,15 +81,17 @@ export function CardSummary({
           </a>
           {showAuthor && author && (
             <Text as="span" variant="inherit" className="text-xs text-muted-foreground">
-              {t('label.by')}{' '}
-              <Link
-                href={`/user/${encodeURIComponent(author)}`}
-                className="transition-colors hover:text-foreground hover:underline"
-              >
-                <Text as="span" variant="inherit">
-                  {author}
-                </Text>
-              </Link>
+              {richT('explorer.row.byAuthor', {
+                author,
+                link: (chunk) => (
+                  <Link
+                    href={`/user/${encodeURIComponent(author)}`}
+                    className="transition-colors hover:text-foreground hover:underline"
+                  >
+                    {chunk}
+                  </Link>
+                ),
+              })}
             </Text>
           )}
         </div>
