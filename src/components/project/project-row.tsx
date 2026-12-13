@@ -95,6 +95,7 @@ function ProjectRowSummary({
         href={modrinthUrl}
         target="_blank"
         rel="noopener noreferrer"
+        aria-label={t('label.openOnModrinth', { title })}
         className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/80 bg-muted shadow-sm"
       >
         {iconUrl ? (
@@ -118,18 +119,22 @@ function ProjectRowSummary({
             rel="noopener noreferrer"
             className="truncate text-base font-semibold text-foreground hover:underline"
           >
-            {title}
+            <Text as="span" variant="inherit">
+              {title}
+            </Text>
           </a>
           {showAuthor && author && (
-            <span className="text-xs text-muted-foreground">
-              {t('common.by')}{' '}
+            <Text as="span" variant="inherit" className="text-xs text-muted-foreground">
+              {t('label.by')}{' '}
               <Link
                 href={`/user/${encodeURIComponent(author)}`}
                 className="transition-colors hover:text-foreground hover:underline"
               >
-                {author}
+                <Text as="span" variant="inherit">
+                  {author}
+                </Text>
               </Link>
-            </span>
+            </Text>
           )}
         </div>
 
@@ -140,12 +145,16 @@ function ProjectRowSummary({
         <div className="flex flex-wrap items-center gap-1.5">
           {projectTypes.map((type) => (
             <Badge key={type} variant="outline" className="h-6 border-border bg-secondary px-2.5 text-xs">
-              {getPlatformLabel(type)}
+              <Text as="span" variant="inherit">
+                {getPlatformLabel(type)}
+              </Text>
             </Badge>
           ))}
           {status && status !== 'approved' && (
             <Badge variant="outline" className="h-6 bg-secondary px-2.5 text-xs">
-              {getPlatformLabel(status)}
+              <Text as="span" variant="inherit">
+                {getPlatformLabel(status)}
+              </Text>
             </Badge>
           )}
           {visibleLoaders.map((tag) => {
@@ -158,7 +167,9 @@ function ProjectRowSummary({
                 className="h-6 gap-1.5 bg-secondary px-2.5 text-xs [&>svg]:size-4!"
               >
                 <PlatformIcon tag={tag} className="size-4 shrink-0" />
-                {getPlatformLabel(tag)}
+                <Text as="span" variant="inherit">
+                  {getPlatformLabel(tag)}
+                </Text>
               </Badge>
             );
           })}
@@ -167,11 +178,17 @@ function ProjectRowSummary({
               <TooltipTrigger
                 render={
                   <Badge variant="outline" className="h-6 bg-secondary px-2 text-xs text-muted-foreground">
-                    +{extraLoaderCount}
+                    <Text as="span" variant="inherit">
+                      +{extraLoaderCount}
+                    </Text>
                   </Badge>
                 }
               />
-              <TooltipContent>{hiddenLoaders.map(getPlatformLabel).join(', ')}</TooltipContent>
+              <TooltipContent>
+                <Text as="span" variant="inherit">
+                  {hiddenLoaders.map(getPlatformLabel).join(', ')}
+                </Text>
+              </TooltipContent>
             </Tooltip>
           )}
         </div>
@@ -209,7 +226,7 @@ function ProjectRowTimeline({
   const createdDiffMs = project ? getPositiveDiffMs(project.published, project.approved) : null;
 
   return (
-    <div className="flex min-w-0 flex-col justify-center gap-1.5 border-t border-foreground/15 pt-3 font-mono text-xs tabular-nums md:border-t-0 md:border-l md:pt-0 md:pl-5">
+    <div className="flex min-w-0 flex-col justify-center gap-1.5 border-t border-border pt-3 font-mono text-xs tabular-nums md:border-t-0 md:border-l md:pt-0 md:pl-5">
       {isLoading ? (
         <div className="space-y-1.5">
           <Skeleton className="h-4 w-40" />
@@ -222,18 +239,24 @@ function ProjectRowTimeline({
             title={t('explorer.row.uploadToApprovedTitle')}
             className="flex items-center justify-between gap-3 whitespace-nowrap text-foreground"
           >
-            <span className="font-sans text-xs text-muted-foreground">{t('explorer.row.uploadToApproved')}</span>
-            <span className="font-medium">
+            <Text as="span" variant="inherit" className="font-sans text-xs text-muted-foreground">
+              {t('explorer.row.uploadToApproved')}
+            </Text>
+            <Text as="span" variant="inherit" className="font-medium">
               {uploadDiffMs !== null ? formatDurationMs(uploadDiffMs) : t('explorer.row.delayUnavailable')}
-            </span>
+            </Text>
           </div>
 
           <div
             title={t('explorer.row.createdToApprovedTitle')}
             className="flex items-center justify-between gap-3 whitespace-nowrap text-muted-foreground"
           >
-            <span className="font-sans text-xs">{t('explorer.row.createdToApproved')}</span>
-            <span>{createdDiffMs !== null ? formatDurationMs(createdDiffMs) : t('explorer.row.delayUnavailable')}</span>
+            <Text as="span" variant="inherit" className="font-sans text-xs">
+              {t('explorer.row.createdToApproved')}
+            </Text>
+            <Text as="span" variant="inherit">
+              {createdDiffMs !== null ? formatDurationMs(createdDiffMs) : t('explorer.row.delayUnavailable')}
+            </Text>
           </div>
 
           <div className="pt-0.5">
@@ -244,15 +267,22 @@ function ProjectRowTimeline({
               onClick={() => setTimelineOpen(true)}
               className="rounded-full px-2.5 font-mono"
             >
-              <History className="size-3.5 text-muted-foreground" aria-hidden="true" />
-              {t('explorer.row.timelineButton')}
+              <History className="size-4 text-muted-foreground" aria-hidden="true" />
+              <Text as="span" variant="inherit">
+                {t('explorer.row.timelineButton')}
+              </Text>
             </Button>
             <ProjectTimelineModal project={project} open={timelineOpen} onOpenChange={setTimelineOpen} />
           </div>
         </>
       ) : (
-        <Badge variant="outline" className="w-fit border-border bg-background font-mono text-[11px] text-muted-foreground">
-          {t('explorer.row.pubDelayUnavailable')}
+        <Badge
+          variant="outline"
+          className="w-fit border-border bg-background font-mono text-[11px] text-muted-foreground"
+        >
+          <Text as="span" variant="inherit">
+            {t('explorer.row.pubDelayUnavailable')}
+          </Text>
         </Badge>
       )}
     </div>
@@ -288,16 +318,26 @@ function ProjectRowMetrics({
       : recentGameVersions.join(', ');
 
   return (
-    <div className="flex min-w-0 flex-col items-start gap-1.5 border-t border-foreground/15 pt-3 font-mono text-xs tabular-nums text-muted-foreground md:items-end md:border-t-0 md:border-l md:pt-0 md:pl-5">
+    <div className="flex min-w-0 flex-col items-start gap-1.5 border-t border-border pt-3 font-mono text-xs tabular-nums text-muted-foreground md:items-end md:border-t-0 md:border-l md:pt-0 md:pl-5">
       <div className="flex items-center gap-4 text-foreground/90">
-        <span title={t('explorer.row.downloadsTitle')} className="inline-flex items-center gap-1.5">
-          <Download className="size-3.5 text-muted-foreground" aria-hidden="true" />
+        <Text
+          as="span"
+          variant="inherit"
+          title={t('explorer.row.downloadsTitle')}
+          className="inline-flex items-center gap-1.5"
+        >
+          <Download className="size-4 text-muted-foreground" aria-hidden="true" />
           {formatCompactNumber(downloads)}
-        </span>
-        <span title={t('explorer.row.followersTitle')} className="inline-flex items-center gap-1.5">
-          <Heart className="size-3.5 text-muted-foreground" aria-hidden="true" />
+        </Text>
+        <Text
+          as="span"
+          variant="inherit"
+          title={t('explorer.row.followersTitle')}
+          className="inline-flex items-center gap-1.5"
+        >
+          <Heart className="size-4 text-muted-foreground" aria-hidden="true" />
           {formatCompactNumber(followers)}
-        </span>
+        </Text>
       </div>
 
       {(latestGameVersion || versionCount !== undefined) && (
@@ -307,35 +347,45 @@ function ProjectRowMetrics({
               <TooltipTrigger
                 render={
                   <span className="inline-flex items-center gap-1.5">
-                    <Gamepad2 className="size-3.5" aria-hidden="true" />
-                    {extraGameVersions > 0
-                      ? t('explorer.row.gameVersionMore', { version: latestGameVersion, extra: extraGameVersions })
-                      : t('explorer.row.gameVersion', { version: latestGameVersion })}
+                    <Gamepad2 className="size-4" aria-hidden="true" />
+                    <Text as="span" variant="inherit">
+                      {extraGameVersions > 0
+                        ? t('explorer.row.gameVersionMore', { version: latestGameVersion, extra: extraGameVersions })
+                        : t('explorer.row.gameVersion', { version: latestGameVersion })}
+                    </Text>
                   </span>
                 }
               />
-              <TooltipContent className="max-w-xs">{tooltipVersionsText}</TooltipContent>
+              <TooltipContent className="max-w-xs">
+                <Text as="span" variant="inherit">
+                  {tooltipVersionsText}
+                </Text>
+              </TooltipContent>
             </Tooltip>
           )}
           {versionCount !== undefined && (
-            <span
+            <Text
+              as="span"
+              variant="inherit"
               title={t('explorer.row.versionsTitle', { count: versionCount })}
               className="inline-flex items-center gap-1.5"
             >
-              <Layers className="size-3.5" aria-hidden="true" />
+              <Layers className="size-4" aria-hidden="true" />
               {formatCompactNumber(versionCount)}
-            </span>
+            </Text>
           )}
         </div>
       )}
 
-      <span
+      <Text
+        as="span"
+        variant="inherit"
         title={t('explorer.row.updatedTitle', { date: formatDate(updatedAt) })}
         className="inline-flex items-center gap-1.5"
       >
-        <RotateCcwClock className="size-3.5" aria-hidden="true" />
+        <RotateCcwClock className="size-4" aria-hidden="true" />
         {formatRelativeTime(updatedAt, nowMs)}
-      </span>
+      </Text>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { Search } from 'lucide-react';
 
+import { Text } from '@/components/typography/text';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { ProjectTypeFilter, SearchSortIndex } from '@/hooks/useModrinth';
@@ -80,13 +81,17 @@ export function SearchFilters({ value, onChange }: SearchFiltersProps) {
           }}
         >
           <SelectTrigger aria-label={t('explorer.filters.typeAria')} className="w-52">
-            <span className="text-muted-foreground">{t('explorer.filters.typePrefix')}</span>
+            <Text as="span" variant="inherit" className="text-muted-foreground">
+              {t('explorer.filters.typePrefix')}
+            </Text>
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>
             {projectTypeOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
-                {option.label}
+                <Text as="span" variant="inherit">
+                  {option.label}
+                </Text>
               </SelectItem>
             ))}
           </SelectContent>
@@ -103,13 +108,17 @@ export function SearchFilters({ value, onChange }: SearchFiltersProps) {
           }}
         >
           <SelectTrigger aria-label={t('explorer.filters.sortAria')} className="w-56">
-            <span className="text-muted-foreground">{t('explorer.filters.sortPrefix')}</span>
+            <Text as="span" variant="inherit" className="text-muted-foreground">
+              {t('explorer.filters.sortPrefix')}
+            </Text>
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>
             {sortOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
-                {option.label}
+                <Text as="span" variant="inherit">
+                  {option.label}
+                </Text>
               </SelectItem>
             ))}
           </SelectContent>
@@ -126,13 +135,17 @@ export function SearchFilters({ value, onChange }: SearchFiltersProps) {
           }}
         >
           <SelectTrigger aria-label={t('explorer.filters.limitAria')} className="w-36">
-            <span className="text-muted-foreground">{t('explorer.filters.limitPrefix')}</span>
+            <Text as="span" variant="inherit" className="text-muted-foreground">
+              {t('explorer.filters.limitPrefix')}
+            </Text>
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>
             {PAGE_SIZE_OPTIONS.map((option) => (
               <SelectItem key={option.value} value={option.value}>
-                {option.label}
+                <Text as="span" variant="inherit">
+                  {option.label}
+                </Text>
               </SelectItem>
             ))}
           </SelectContent>

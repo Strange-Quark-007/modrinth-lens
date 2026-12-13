@@ -76,28 +76,42 @@ function TimelineSummaryCards({ emptyDraftMs, uploadToApprovalMs, totalAgeMs }: 
   return (
     <div className="grid gap-3 sm:grid-cols-3">
       <div className="rounded-lg border border-violet-500/45 bg-violet-500/12 p-4 dark:bg-violet-500/15">
-        <div className="text-xs font-medium text-violet-700 dark:text-violet-300">
+        <Text as="div" variant="inherit" className="text-xs font-medium text-violet-700 dark:text-violet-300">
           {t('timeline.metric.emptyDraft')}
-        </div>
-        <div className="mt-1.5 font-mono text-xl font-semibold whitespace-nowrap tabular-nums text-foreground">
+        </Text>
+        <Text
+          as="div"
+          variant="inherit"
+          className="mt-1.5 font-mono text-xl font-semibold whitespace-nowrap tabular-nums text-foreground"
+        >
           {formatDurationMs(emptyDraftMs)}
-        </div>
+        </Text>
       </div>
 
       <div className="rounded-lg border border-green-500/60 bg-green-500/15 p-4 dark:border-green-400/50 dark:bg-green-500/18">
-        <div className="text-xs font-semibold text-green-700 dark:text-green-300">
+        <Text as="div" variant="inherit" className="text-xs font-semibold text-green-700 dark:text-green-300">
           {t('timeline.metric.uploadToApproval')}
-        </div>
-        <div className="mt-1.5 font-mono text-xl font-bold whitespace-nowrap tabular-nums text-foreground">
+        </Text>
+        <Text
+          as="div"
+          variant="inherit"
+          className="mt-1.5 font-mono text-xl font-bold whitespace-nowrap tabular-nums text-foreground"
+        >
           {formatDurationMs(uploadToApprovalMs)}
-        </div>
+        </Text>
       </div>
 
       <div className="rounded-lg border border-border bg-secondary p-4">
-        <div className="text-xs font-medium text-muted-foreground">{t('timeline.metric.totalAge')}</div>
-        <div className="mt-1.5 font-mono text-xl font-semibold whitespace-nowrap tabular-nums text-foreground">
+        <Text as="div" variant="inherit" className="text-xs font-medium text-muted-foreground">
+          {t('timeline.metric.totalAge')}
+        </Text>
+        <Text
+          as="div"
+          variant="inherit"
+          className="mt-1.5 font-mono text-xl font-semibold whitespace-nowrap tabular-nums text-foreground"
+        >
           {formatDurationMs(totalAgeMs)}
-        </div>
+        </Text>
       </div>
     </div>
   );
@@ -116,17 +130,16 @@ function TimelineStepper({ steps }: TimelineStepperProps) {
         return (
           <Fragment key={step.key}>
             <div className="flex items-center gap-3.5">
-              <div
-                className={`relative flex size-9 shrink-0 items-center justify-center rounded-full border ${step.iconClass}`}
-              >
-                <Icon
-                  className={`absolute top-1/2 left-1/2 size-5 -translate-x-1/2 -translate-y-1/2 ${step.iconOffsetClass ?? ''}`}
-                  aria-hidden="true"
-                />
+              <div className={`flex size-9 shrink-0 items-center justify-center rounded-full border ${step.iconClass}`}>
+                <Icon className={`size-5 ${step.iconOffsetClass ?? ''}`} aria-hidden="true" />
               </div>
 
               <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
+                <Text
+                  as="span"
+                  variant="inherit"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground"
+                >
                   {step.label}
                   {step.info && (
                     <Tooltip>
@@ -141,31 +154,41 @@ function TimelineStepper({ steps }: TimelineStepperProps) {
                           </button>
                         }
                       />
-                      <TooltipContent className="max-w-xs">{step.info}</TooltipContent>
+                      <TooltipContent className="max-w-xs">
+                        <Text as="span" variant="inherit">
+                          {step.info}
+                        </Text>
+                      </TooltipContent>
                     </Tooltip>
                   )}
-                </span>
-                <span className="font-mono text-sm tabular-nums text-muted-foreground">
+                </Text>
+                <Text as="span" variant="inherit" className="font-mono text-sm tabular-nums text-muted-foreground">
                   {formatDateTime(step.timestamp)}
-                </span>
+                </Text>
               </div>
             </div>
 
             {!isLast && (
               <div className="flex items-center gap-3.5 py-0.5">
                 <div className="flex w-9 shrink-0 flex-col items-center">
-                  <div className="h-2.5 w-px bg-foreground/15" />
+                  <div className="h-2.5 w-px bg-border" />
                   <Clock className="my-0.5 size-4 text-muted-foreground/75" aria-hidden="true" />
-                  <div className="h-2.5 w-px bg-foreground/15" />
+                  <div className="h-2.5 w-px bg-border" />
                 </div>
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-muted-foreground">
-                  {step.connector && <span>{step.connector}</span>}
+                  {step.connector && (
+                    <Text as="span" variant="inherit">
+                      {step.connector}
+                    </Text>
+                  )}
                   {step.connectorNote && (
                     <>
-                      <span className="text-border" aria-hidden="true">
+                      <Text as="span" variant="inherit" className="text-border" aria-hidden="true">
                         |
-                      </span>
-                      <span>{step.connectorNote}</span>
+                      </Text>
+                      <Text as="span" variant="inherit" className="text-sm">
+                        {step.connectorNote}
+                      </Text>
                     </>
                   )}
                 </div>
@@ -185,10 +208,16 @@ function TimelineDisclaimer() {
     <div className="flex items-start gap-2.5 rounded-lg border border-sky-500/35 bg-sky-500/8 p-3.5 text-sm leading-relaxed text-sky-900 dark:text-sky-200">
       <Info className="mt-0.5 size-4 shrink-0 text-sky-600 dark:text-sky-400" aria-hidden="true" />
       <div className="space-y-1.5">
-        <div className="font-medium text-sky-950 dark:text-sky-100">{t('timeline.disclaimer.title')}</div>
+        <Text as="div" variant="inherit" className="font-medium text-sky-950 dark:text-sky-100">
+          {t('timeline.disclaimer.title')}
+        </Text>
         <ul className="list-disc space-y-1 pl-4">
-          <li>{t('timeline.disclaimer.primary')}</li>
-          <li>{t('timeline.disclaimer.deleted')}</li>
+          <Text as="li" variant="inherit">
+            {t('timeline.disclaimer.primary')}
+          </Text>
+          <Text as="li" variant="inherit">
+            {t('timeline.disclaimer.deleted')}
+          </Text>
         </ul>
       </div>
     </div>
@@ -337,14 +366,26 @@ export function ProjectTimelineModal({ project, open, onOpenChange }: ProjectTim
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl p-6 sm:p-7">
         <DialogHeader className="gap-1">
-          <DialogTitle className="text-lg font-semibold">{t('timeline.title', { title: project.title })}</DialogTitle>
-          <DialogDescription className="text-sm">{t('timeline.subtitle')}</DialogDescription>
+          <DialogTitle className="text-lg font-semibold">
+            <Text as="span" variant="inherit">
+              {t('timeline.title', { title: project.title })}
+            </Text>
+          </DialogTitle>
+          <DialogDescription className="text-sm">
+            <Text as="span" variant="inherit">
+              {t('timeline.subtitle')}
+            </Text>
+          </DialogDescription>
         </DialogHeader>
 
         {versionsQuery.error && (
-          <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3.5 text-sm text-destructive">
+          <Text
+            as="p"
+            variant="small"
+            className="rounded-lg border border-destructive/40 bg-destructive/5 p-3.5 text-destructive"
+          >
             {t('timeline.error', { message: versionsQuery.error.message })}
-          </div>
+          </Text>
         )}
 
         {versionsQuery.isLoading ? (
@@ -367,14 +408,14 @@ export function ProjectTimelineModal({ project, open, onOpenChange }: ProjectTim
             {timeline.deletedInitialVersion && timeline.earliestVersion && (
               <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-700 dark:text-amber-300">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <span>
+                <Text as="span" variant="inherit">
                   {t('timeline.deletedFirstNote', {
                     version:
                       timeline.earliestVersion.version_number ||
                       timeline.earliestVersion.name ||
                       timeline.earliestVersion.id,
                   })}
-                </span>
+                </Text>
               </div>
             )}
 

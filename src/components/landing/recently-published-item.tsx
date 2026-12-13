@@ -30,6 +30,7 @@ export function RecentlyPublishedItem({ hit, approvedAt, approvalDelayMs, nowMs 
           href={modrinthUrl}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label={t('label.openOnModrinth', { title: hit.title })}
           className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-muted"
         >
           {hit.icon_url ? (
@@ -45,12 +46,16 @@ export function RecentlyPublishedItem({ hit, approvedAt, approvalDelayMs, nowMs 
             rel="noopener noreferrer"
             className="block truncate text-sm font-medium text-foreground hover:underline"
           >
-            {hit.title}
+            <Text as="span" variant="inherit">
+              {hit.title}
+            </Text>
           </a>
           <Text variant="small" muted className="block truncate text-xs">
-            {t('common.by')}{' '}
+            {t('label.by')}{' '}
             <Link href={authorHref} className="transition-colors hover:text-foreground hover:underline">
-              {hit.author}
+              <Text as="span" variant="inherit">
+                {hit.author}
+              </Text>
             </Link>
             {approvedAt ? ` · ${formatRelativeTime(approvedAt, nowMs)}` : ''}
           </Text>
@@ -58,7 +63,11 @@ export function RecentlyPublishedItem({ hit, approvedAt, approvalDelayMs, nowMs 
       </div>
 
       <Badge variant="outline" className="shrink-0 bg-secondary font-mono text-xs tabular-nums shadow-2xs">
-        {approvalDelayMs !== null ? t('hero.recent.publishedIn', { duration: formatDurationMs(approvalDelayMs) }) : '—'}
+        <Text as="span" variant="inherit">
+          {approvalDelayMs !== null
+            ? t('hero.recent.publishedIn', { duration: formatDurationMs(approvalDelayMs) })
+            : '—'}
+        </Text>
       </Badge>
     </div>
   );

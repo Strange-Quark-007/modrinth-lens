@@ -26,9 +26,7 @@ export function UserStats({ stats, isLoading }: UserStatsProps) {
       : t('user.stats.pubDelay.fallback');
 
   const medianPubDelayMeta =
-    stats.pubDelaySampleSize > 0
-      ? t('user.stats.pubDelay.measured', { count: stats.pubDelaySampleSize })
-      : undefined;
+    stats.pubDelaySampleSize > 0 ? t('user.stats.pubDelay.measured', { count: stats.pubDelaySampleSize }) : undefined;
 
   return (
     <dl className="grid gap-4 sm:grid-cols-2">
@@ -41,24 +39,33 @@ export function UserStats({ stats, isLoading }: UserStatsProps) {
       />
 
       <div className="rounded-lg border border-border bg-card p-4 shadow-xs">
-        <dt className="text-sm font-medium text-muted-foreground">{t('user.stats.topShare.label')}</dt>
-        <dd className="mt-1.5 flex items-baseline gap-2">
+        <Text as="dt" variant="inherit" className="text-sm font-medium text-muted-foreground">
+          {t('user.stats.topShare.label')}
+        </Text>
+        <Text as="dd" variant="inherit" className="mt-1.5 flex items-baseline gap-2">
           {isLoading ? (
             <Skeleton className="h-7 w-20" />
           ) : stats.topProjects[0] ? (
             <>
-              <span className="font-mono text-2xl font-semibold tabular-nums text-foreground">
+              <Text
+                as="span"
+                variant="inherit"
+                className="font-mono text-2xl font-semibold tabular-nums text-foreground"
+              >
                 {stats.topProjects[0].sharePercent.toFixed(0)}%
-              </span>
+              </Text>
               <Text variant="small" muted className="truncate text-xs">
-                {t('user.stats.topShare.caption', { title: stats.topProjects[0].title })}
+                {`${t('user.stats.topShare.caption')} `}
+                <span className="font-bold">{stats.topProjects[0].title}</span>
               </Text>
             </>
           ) : (
-            <span className="font-mono text-2xl font-semibold tabular-nums text-foreground">—</span>
+            <Text as="span" variant="inherit" className="font-mono text-2xl font-semibold tabular-nums text-foreground">
+              —
+            </Text>
           )}
-        </dd>
-        <div className="mt-2 space-y-2 border-t border-foreground/15 pt-2">
+        </Text>
+        <div className="mt-2 space-y-2 border-t border-border pt-2">
           {isLoading ? (
             <Skeleton className="h-3.5 w-32" />
           ) : stats.topProjects.length === 0 ? (
@@ -82,16 +89,18 @@ export function UserStats({ stats, isLoading }: UserStatsProps) {
               </div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-snug">
                 {stats.topProjects.map((item, idx) => (
-                  <span key={item.id} className="inline-flex min-w-0 items-center gap-1.5">
+                  <Text key={item.id} as="span" variant="inherit" className="inline-flex min-w-0 items-center gap-1.5">
                     <span
                       aria-hidden="true"
                       className={cn('size-2 shrink-0 rounded-full', TOP_SHARE_COLORS[idx % TOP_SHARE_COLORS.length])}
                     />
-                    <span className="max-w-28 truncate text-muted-foreground">{item.title}</span>
-                    <span className="shrink-0 font-mono tabular-nums text-foreground/90">
+                    <Text as="span" variant="inherit" className="max-w-28 truncate text-muted-foreground">
+                      {item.title}
+                    </Text>
+                    <Text as="span" variant="inherit" className="shrink-0 font-mono tabular-nums text-foreground/90">
                       {item.sharePercent.toFixed(0)}%
-                    </span>
-                  </span>
+                    </Text>
+                  </Text>
                 ))}
               </div>
             </>

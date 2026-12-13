@@ -12,7 +12,7 @@ import { ThemeProvider } from '@/components/theme/theme-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { getT } from '@/i18n/utils';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -39,7 +39,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
     <html
       lang={locale}
       suppressHydrationWarning
-      className={cn('h-full', 'antialiased', geistSans.variable, geistMono.variable, 'font-sans', inter.variable)}
+      className={cn('h-full', 'antialiased', geistSans.variable, geistMono.variable, inter.variable, 'font-sans')}
     >
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>

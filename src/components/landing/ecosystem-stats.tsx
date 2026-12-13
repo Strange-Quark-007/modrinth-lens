@@ -68,7 +68,7 @@ export function EcosystemStats() {
           {t('stats.heading')}
         </Heading>
         {updatedAt > 0 && (
-          <Text variant="small" muted className="font-mono text-xs">
+          <Text variant="small" muted className="font-mono text-sm">
             {t('stats.updated', {
               timestamp: new Date(updatedAt).toLocaleString('en-US', {
                 month: 'short',

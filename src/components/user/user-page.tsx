@@ -97,9 +97,13 @@ export function UserPage() {
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       {error && (
-        <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
+        <Text
+          as="p"
+          variant="small"
+          className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-destructive"
+        >
           {t('user.error', { message: error.message })}
-        </div>
+        </Text>
       )}
       <UserHeader username={username} user={user} stats={stats} isLoading={isUserLoading} nowMs={nowMs} />
       <UserStats stats={stats} isLoading={isLoading} />

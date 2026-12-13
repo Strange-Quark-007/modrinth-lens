@@ -28,7 +28,9 @@ export function RecentlyPublishedFeed() {
           {t('hero.recent.title')}
         </Heading>
         <Link href="/explorer" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
-          {t('hero.recent.viewAll')}
+          <Text as="span" variant="inherit">
+            {t('hero.recent.viewAll')}
+          </Text>
         </Link>
       </div>
 

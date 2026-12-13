@@ -3,6 +3,7 @@ import Image from 'next/image';
 
 import { Heading } from '@/components/typography/heading';
 import { Paragraph } from '@/components/typography/paragraph';
+import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MODRINTH_URL } from '@/constants/constants';
@@ -29,14 +30,7 @@ export function UserHeader({ username, user, stats, isLoading, nowMs }: UserHead
           {isLoading ? (
             <Skeleton className="size-20 rounded-full" />
           ) : user?.avatar_url ? (
-            <Image
-              src={user.avatar_url}
-              alt={user.username}
-              width={80}
-              height={80}
-              unoptimized
-              className="size-20 object-cover"
-            />
+            <Image src={user.avatar_url} alt="" width={80} height={80} unoptimized className="size-20 object-cover" />
           ) : (
             <UserIcon className="size-8 text-muted-foreground" aria-hidden="true" />
           )}
@@ -56,23 +50,28 @@ export function UserHeader({ username, user, stats, isLoading, nowMs }: UserHead
               </Heading>
               {user?.bio && <Paragraph className="max-w-2xl text-sm text-muted-foreground">{user.bio}</Paragraph>}
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
+                <Text as="span" variant="inherit" className="inline-flex items-center gap-1.5">
                   <Box className="size-3.5" aria-hidden="true" />
                   {t('user.meta.projects', { count: stats.totalProjects })}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
+                </Text>
+                <Text as="span" variant="inherit" className="inline-flex items-center gap-1.5">
                   <Download className="size-3.5" aria-hidden="true" />
                   {t('user.meta.downloads', { count: formatCompactNumber(stats.totalDownloads) })}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
+                </Text>
+                <Text as="span" variant="inherit" className="inline-flex items-center gap-1.5">
                   <Layers className="size-3.5" aria-hidden="true" />
                   {t('user.meta.versions', { count: formatCompactNumber(stats.totalVersions) })}
-                </span>
+                </Text>
                 {user?.created && (
-                  <span title={formatDate(user.created)} className="inline-flex items-center gap-1.5">
+                  <Text
+                    as="span"
+                    variant="inherit"
+                    title={formatDate(user.created)}
+                    className="inline-flex items-center gap-1.5"
+                  >
                     <Calendar className="size-3.5" aria-hidden="true" />
                     {t('user.meta.joined', { time: formatRelativeTime(user.created, nowMs) })}
-                  </span>
+                  </Text>
                 )}
               </div>
             </>
@@ -91,7 +90,9 @@ export function UserHeader({ username, user, stats, isLoading, nowMs }: UserHead
           />
         }
       >
-        {t('user.viewOnModrinth')}
+        <Text as="span" variant="inherit">
+          {t('user.viewOnModrinth')}
+        </Text>
         <ArrowUpRight className="size-4" />
       </Button>
     </section>

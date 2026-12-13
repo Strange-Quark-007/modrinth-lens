@@ -13,11 +13,17 @@ interface EcosystemStatProps {
 export function EcosystemStat({ label, value, sublabel, meta, title, isLoading = false }: EcosystemStatProps) {
   return (
     <div title={title} className="rounded-lg border border-border bg-card p-4 shadow-xs">
-      <dt className="text-sm font-medium text-muted-foreground">{label}</dt>
-      <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-foreground">
+      <Text as="dt" variant="inherit" className="text-sm font-medium text-muted-foreground">
+        {label}
+      </Text>
+      <Text
+        as="dd"
+        variant="inherit"
+        className="mt-1.5 block font-mono text-2xl font-semibold tabular-nums text-foreground"
+      >
         {isLoading ? <Skeleton className="h-7 w-20" /> : value}
-      </dd>
-      <div className="mt-2 flex items-center justify-between gap-2 border-t border-foreground/15 pt-2">
+      </Text>
+      <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">
         {isLoading ? (
           <Skeleton className="h-3.5 w-28" />
         ) : (

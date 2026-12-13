@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { ThemeToggle } from '@/components/theme/toggle-theme';
+import { Text } from '@/components/typography/text';
 import { useT } from '@/i18n/utils';
 
 const NAV_ITEMS = [{ href: '/explorer', labelKey: 'nav.explorer' }] as const;
@@ -15,7 +16,7 @@ function NavLinks() {
   const { t } = useT();
 
   return (
-    <nav aria-label="Primary" className="hidden items-center gap-1 sm:flex">
+    <nav aria-label={t('nav.primaryAria')} className="hidden items-center gap-1 sm:flex">
       {NAV_ITEMS.map((item) => {
         const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
         return (
@@ -24,10 +25,14 @@ function NavLinks() {
             href={item.href}
             className={cn(
               'rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors',
-              isActive ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+              isActive
+                ? 'bg-secondary text-foreground'
+                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
             )}
           >
-            {t(item.labelKey)}
+            <Text as="span" variant="inherit">
+              {t(item.labelKey)}
+            </Text>
           </Link>
         );
       })}
@@ -43,7 +48,9 @@ export function Navbar() {
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-foreground">
-            <span>{t('app.name')}</span>
+            <Text as="span" variant="inherit">
+              {t('app.name')}
+            </Text>
           </Link>
 
           <Suspense fallback={null}>

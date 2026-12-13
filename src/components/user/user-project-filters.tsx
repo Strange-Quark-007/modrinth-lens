@@ -4,6 +4,7 @@ import { cn } from 'cn';
 import { useMemo } from 'react';
 
 import { getPlatformLabel } from '@/components/icons/platform-icons';
+import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { UserPortfolioStats } from '@/hooks/useModrinth';
@@ -90,10 +91,16 @@ export function UserProjectFilters({
               onClick={() => onTypeChange(type)}
               className="rounded-full px-3"
             >
-              <span>{label}</span>
-              <span className={cn('font-mono', isActive ? 'text-primary-foreground/80' : 'text-muted-foreground')}>
+              <Text as="span" variant="inherit">
+                {label}
+              </Text>
+              <Text
+                as="span"
+                variant="inherit"
+                className={cn('font-mono', isActive ? 'text-primary-foreground/80' : 'text-muted-foreground')}
+              >
                 {count}
-              </span>
+              </Text>
             </Button>
           );
         })}
@@ -112,10 +119,16 @@ export function UserProjectFilters({
                   onClick={() => onLifecycleChange(isActive ? 'all' : key)}
                   className="rounded-full px-3"
                 >
-                  <span>{label}</span>
-                  <span className={cn('font-mono', isActive ? 'text-primary-foreground/80' : 'text-muted-foreground')}>
+                  <Text as="span" variant="inherit">
+                    {label}
+                  </Text>
+                  <Text
+                    as="span"
+                    variant="inherit"
+                    className={cn('font-mono', isActive ? 'text-primary-foreground/80' : 'text-muted-foreground')}
+                  >
                     {count}
-                  </span>
+                  </Text>
                 </Button>
               );
             })}
@@ -134,13 +147,17 @@ export function UserProjectFilters({
         }}
       >
         <SelectTrigger aria-label={t('user.filters.sortAria')} className="w-full sm:w-56">
-          <span className="text-muted-foreground">{t('explorer.filters.sortPrefix')}</span>
+          <Text as="span" variant="inherit" className="text-muted-foreground">
+            {t('explorer.filters.sortPrefix')}
+          </Text>
           <SelectValue />
         </SelectTrigger>
         <SelectContent align="start" alignItemWithTrigger={false}>
           {sortOptions.map((option) => (
             <SelectItem key={option.value} value={option.value}>
-              {option.label}
+              <Text as="span" variant="inherit">
+                {option.label}
+              </Text>
             </SelectItem>
           ))}
         </SelectContent>
