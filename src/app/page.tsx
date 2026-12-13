@@ -1,5 +1,5 @@
-import { HeroSection } from '@/components/landing/hero-section';
-import { OverviewStats } from '@/components/landing/overview-stats';
+import { HeroSection } from '@/features/home/hero-section';
+import { OverviewStats } from '@/features/home/overview-stats';
 
 export default function Home() {
   return (

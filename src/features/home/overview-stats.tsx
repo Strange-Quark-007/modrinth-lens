@@ -1,13 +1,12 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-
 import { InsightCard } from '@/components/insights/insight-card';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useModrinthLifecycleCounts, useModrinthPublicationTracker } from '@/hooks/modrinth/useLifecycle';
 import { useModrinthLatestReleaseSupport, useModrinthRecentVersionSupport } from '@/hooks/modrinth/useVersionSupport';
+import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber, formatDurationMs, formatRelativeTime } from '@/lib/format';
 
@@ -17,11 +16,7 @@ export function OverviewStats() {
   const counts = useModrinthLifecycleCounts();
   const latestSupport = useModrinthLatestReleaseSupport();
   const versionSupport = useModrinthRecentVersionSupport('mod', 4);
-  const { data: nowMs } = useQuery({
-    queryKey: ['client-now'],
-    queryFn: () => Date.now(),
-    staleTime: 60 * 1000,
-  });
+  const nowMs = useNowMs();
 
   const isLoading = publicationTracker.isLoading || counts.isLoading || latestSupport.isLoading;
   const error = publicationTracker.error ?? counts.error ?? latestSupport.error;

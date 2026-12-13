@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 
-import { ExplorerPage } from '@/components/explorer/explorer-page';
 import { Text } from '@/components/typography/text';
+import { ExplorerPage } from '@/features/explorer/explorer-page';
 import { getT } from '@/i18n/utils';
 
 export default async function ExplorerRoute() {

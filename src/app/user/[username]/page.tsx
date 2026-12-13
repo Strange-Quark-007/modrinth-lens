@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 
 import { Text } from '@/components/typography/text';
-import { UserPage } from '@/components/user/user-page';
+import { UserPage } from '@/features/user/user-page';
 import { getT } from '@/i18n/utils';
 
 export default async function UserRoute() {

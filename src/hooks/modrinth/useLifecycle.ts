@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { getPositiveDiffMs } from '@/lib/utils';
 import type { Project, ProjectResult } from '@/types/modrinth';
 
 import { CACHE_TTL, getHourlyUnixBucket, useModrinthCountQuery } from './client';
@@ -44,13 +45,7 @@ export function useModrinthPublicationTracker(limit = 20) {
     const items: PublicationTrackerItem[] = hits.map((hit) => {
       const project = byId.get(hit.project_id);
       const earliestVersion = earliestVersionsQuery.earliestByProjectId.get(hit.project_id);
-      let approvalDelayMs: number | null = null;
-      if (earliestVersion?.date_published && project?.approved) {
-        const diff = new Date(project.approved).getTime() - new Date(earliestVersion.date_published).getTime();
-        if (!Number.isNaN(diff) && diff > 0) {
-          approvalDelayMs = diff;
-        }
-      }
+      const approvalDelayMs = getPositiveDiffMs(earliestVersion?.date_published, project?.approved);
       return { hit, project, approvalDelayMs };
     });
 

@@ -1,13 +1,13 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import { ProjectRow } from '@/components/project/project-row';
+import { ProjectCard } from '@/components/project/card/project-card';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useModrinthEarliestVersions, useModrinthProjects, useModrinthSearch } from '@/hooks/modrinth/useProjects';
+import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
 import type { Project } from '@/types/modrinth';
 
@@ -23,11 +23,7 @@ export function ProjectList({ filters, page, onPageChange }: ProjectListProps) {
   const { t } = useT();
   const offset = (page - 1) * filters.limit;
 
-  const { data: nowMs } = useQuery({
-    queryKey: ['client-now'],
-    queryFn: () => Date.now(),
-    staleTime: 60 * 1000,
-  });
+  const nowMs = useNowMs();
 
   const searchQuery = useModrinthSearch({
     ...filters,
@@ -137,7 +133,7 @@ export function ProjectList({ filters, page, onPageChange }: ProjectListProps) {
           </div>
         ) : (
           hits.map((hit) => (
-            <ProjectRow
+            <ProjectCard
               key={hit.project_id}
               hit={hit}
               project={projectsById.get(hit.project_id)}

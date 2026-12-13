@@ -1,12 +1,12 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useModrinthPublicationTracker } from '@/hooks/modrinth/useLifecycle';
+import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
 
 import { RecentlyPublishedItem } from './recently-published-item';
@@ -14,11 +14,7 @@ import { RecentlyPublishedItem } from './recently-published-item';
 export function RecentlyPublishedFeed() {
   const { t, richT } = useT();
   const { items, isLoading, error } = useModrinthPublicationTracker(100);
-  const { data: nowMs } = useQuery({
-    queryKey: ['client-now'],
-    queryFn: () => Date.now(),
-    staleTime: 60 * 1000,
-  });
+  const nowMs = useNowMs();
   const feedItems = items.slice(0, 5);
 
   return (

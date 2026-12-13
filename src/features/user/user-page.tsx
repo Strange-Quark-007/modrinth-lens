@@ -1,15 +1,16 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
-import { ProjectRow } from '@/components/project/project-row';
+import { ProjectCard } from '@/components/project/card/project-card';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useModrinthEarliestVersions } from '@/hooks/modrinth/useProjects';
 import { isProjectInactive, useModrinthUserPortfolio } from '@/hooks/modrinth/useUserPortfolio';
+import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
+import { getPositiveDiffMs } from '@/lib/utils';
 import type { Project } from '@/types/modrinth';
 
 import { UserHeader } from './user-header';
@@ -17,11 +18,7 @@ import { type LifecycleFilter, UserProjectFilters, type UserProjectSort } from '
 import { UserStats } from './user-stats';
 
 function getPubDelayMs(project: Project): number {
-  if (!project.published || !project.approved) {
-    return -1;
-  }
-  const diff = new Date(project.approved).getTime() - new Date(project.published).getTime();
-  return !Number.isNaN(diff) && diff > 0 ? diff : -1;
+  return getPositiveDiffMs(project.published, project.approved) ?? -1;
 }
 
 function sortProjects(projects: Project[], sortBy: UserProjectSort): Project[] {
@@ -68,11 +65,7 @@ export function UserPage() {
   const [lifecycleFilter, setLifecycleFilter] = useState<LifecycleFilter>('all');
   const [sortBy, setSortBy] = useState<UserProjectSort>('downloads');
 
-  const { data: nowMs } = useQuery({
-    queryKey: ['client-now'],
-    queryFn: () => Date.now(),
-    staleTime: 60 * 1000,
-  });
+  const nowMs = useNowMs();
 
   const activeType = selectedType === 'all' || stats.typeCounts[selectedType] ? selectedType : 'all';
 
@@ -132,7 +125,7 @@ export function UserPage() {
       ) : (
         <div className="space-y-3">
           {visibleProjects.map((project) => (
-            <ProjectRow
+            <ProjectCard
               key={project.id}
               project={project}
               earliestVersion={earliestVersionsQuery.earliestByProjectId.get(project.id)}
