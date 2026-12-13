@@ -7,6 +7,7 @@ import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
+  useModrinthLatestReleaseSupport,
   useModrinthLifecycleCounts,
   useModrinthPublicationTracker,
   useModrinthRecentVersionSupport,
@@ -20,6 +21,7 @@ export function EcosystemStats() {
   const { t } = useT();
   const publicationTracker = useModrinthPublicationTracker(50);
   const counts = useModrinthLifecycleCounts();
+  const latestSupport = useModrinthLatestReleaseSupport();
   const versionSupport = useModrinthRecentVersionSupport('mod', 4);
   const { data: nowMs } = useQuery({
     queryKey: ['client-now'],
@@ -27,8 +29,8 @@ export function EcosystemStats() {
     staleTime: 60 * 1000,
   });
 
-  const isLoading = publicationTracker.isLoading || counts.isLoading;
-  const error = publicationTracker.error ?? counts.error;
+  const isLoading = publicationTracker.isLoading || counts.isLoading || latestSupport.isLoading;
+  const error = publicationTracker.error ?? counts.error ?? latestSupport.error;
   const updatedAt = Math.max(publicationTracker.dataUpdatedAt, counts.dataUpdatedAt, versionSupport.dataUpdatedAt);
 
   const weeklyDeltaLabel =
@@ -38,7 +40,21 @@ export function EcosystemStats() {
 
   const sampleCount = publicationTracker.sampleSize || 100;
 
+  const latestRelease = latestSupport.latestRelease;
+  const latestReleasedLabel = latestRelease ? formatRelativeTime(latestRelease.date, nowMs) : '—';
+  const latestCountsLabel =
+    latestSupport.supportedCount !== null && counts.totalProjects !== null
+      ? `${formatCompactNumber(latestSupport.supportedCount)} / ${formatCompactNumber(counts.totalProjects)}`
+      : undefined;
+
   const stats = [
+    {
+      label: t('stats.latest.label', { version: latestRelease?.series ?? '—' }),
+      value: latestSupport.supportedCount !== null ? formatCompactNumber(latestSupport.supportedCount) : '—',
+      sublabel: t('stats.latest.sublabel', { time: latestReleasedLabel }),
+      meta: latestCountsLabel,
+      title: t('stats.latest.title', { version: latestRelease?.series ?? '—' }),
+    },
     {
       label: t('stats.median.label'),
       value: formatDurationMs(publicationTracker.medianMs),
@@ -56,25 +72,13 @@ export function EcosystemStats() {
       title: t('stats.weekly.title'),
     },
     {
-      label: t('stats.inactive.label'),
-      value: counts.inactivePercent !== null ? `${counts.inactivePercent.toFixed(1)}%` : '—',
+      label: t('stats.updated30.label'),
+      value: counts.updatedLast30 !== null ? formatCompactNumber(counts.updatedLast30) : '—',
       sublabel:
-        counts.inactiveOneYear !== null && counts.totalProjects !== null
-          ? t('stats.inactive.sublabel', {
-              count: formatCompactNumber(counts.inactiveOneYear),
-              total: formatCompactNumber(counts.totalProjects),
-            })
-          : t('stats.inactive.fallback'),
-      title: t('stats.inactive.title'),
-    },
-    {
-      label: t('stats.total.label'),
-      value: counts.totalProjects !== null ? formatCompactNumber(counts.totalProjects) : '—',
-      sublabel:
-        counts.newThisMonth !== null
-          ? t('stats.total.sublabel', { count: formatCompactNumber(counts.newThisMonth) })
-          : t('stats.total.fallback'),
-      title: t('stats.total.title'),
+        counts.updatedLast30Percent !== null
+          ? t('stats.updated30.sublabel', { percent: counts.updatedLast30Percent.toFixed(0) })
+          : '—',
+      title: t('stats.updated30.title'),
     },
   ];
 

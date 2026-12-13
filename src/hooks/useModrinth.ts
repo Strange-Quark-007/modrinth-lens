@@ -222,16 +222,24 @@ export function useModrinthLifecycleCounts() {
     countQueryOptions
   );
 
+  const updatedLast30Query = useApiQuery<SearchResults>(
+    ['modrinth-count', 'updated-30d', thirtyDaysAgo],
+    buildCountEndpoint([[`modified_timestamp >= ${thirtyDaysAgo}`]]),
+    countQueryOptions
+  );
+
   const totalProjects = totalQuery.data?.total_hits ?? null;
   const newThisWeek = weeklyQuery.data?.total_hits ?? null;
   const newPrevWeek = prevWeekQuery.data?.total_hits ?? null;
   const newThisMonth = monthlyQuery.data?.total_hits ?? null;
   const inactiveOneYear = inactiveQuery.data?.total_hits ?? null;
+  const updatedLast30 = updatedLast30Query.data?.total_hits ?? null;
 
   const weeklyDelta = newThisWeek !== null && newPrevWeek !== null ? newThisWeek - newPrevWeek : null;
   const inactivePercent = totalProjects && inactiveOneYear !== null ? (inactiveOneYear / totalProjects) * 100 : null;
+  const updatedLast30Percent = totalProjects && updatedLast30 !== null ? (updatedLast30 / totalProjects) * 100 : null;
 
-  const queries = [totalQuery, weeklyQuery, prevWeekQuery, monthlyQuery, inactiveQuery];
+  const queries = [totalQuery, weeklyQuery, prevWeekQuery, monthlyQuery, inactiveQuery, updatedLast30Query];
   const isLoading = queries.some((q) => q.isLoading);
   const error = queries.find((q) => q.error)?.error ?? null;
   const dataUpdatedAt = Math.max(...queries.map((q) => q.dataUpdatedAt));
@@ -243,6 +251,8 @@ export function useModrinthLifecycleCounts() {
     newThisMonth,
     inactiveOneYear,
     inactivePercent,
+    updatedLast30,
+    updatedLast30Percent,
     isLoading,
     error,
     dataUpdatedAt,
@@ -494,6 +504,36 @@ export function useModrinthRecentVersionSupport(projectType: Exclude<ProjectType
     isLoading,
     isAvailable: !hasError && recentSeries.length > 0,
     dataUpdatedAt,
+  };
+}
+
+export function useModrinthLatestReleaseSupport() {
+  const {
+    latestRelease,
+    isLoading: isVersionLoading,
+    isError: isVersionError,
+    error: versionError,
+    dataUpdatedAt: versionUpdatedAt,
+  } = useModrinthLatestGameVersion();
+
+  const seriesVersions = latestRelease?.seriesVersions ?? [];
+  const enabled = seriesVersions.length > 0;
+
+  const supportQuery = useApiQuery<SearchResults>(
+    ['modrinth-count', 'latest-support', latestRelease?.series ?? '', seriesVersions],
+    buildCountEndpoint([seriesVersions.map((version) => `versions:${version}`)]),
+    {
+      staleTime: ONE_HOUR_MS,
+      enabled,
+    }
+  );
+
+  return {
+    latestRelease,
+    supportedCount: supportQuery.data?.total_hits ?? null,
+    isLoading: isVersionLoading || (enabled && supportQuery.isLoading),
+    error: isVersionError ? versionError : supportQuery.error,
+    dataUpdatedAt: Math.max(versionUpdatedAt, supportQuery.dataUpdatedAt),
   };
 }
 
