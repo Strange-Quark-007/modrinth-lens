@@ -682,6 +682,10 @@ export function getPlatformLabel(tag: string): string {
   return tag.replace(/(^|[-_ ])([a-z])/g, (_, sep: string, ch: string) => `${sep ? ' ' : ''}${ch.toUpperCase()}`);
 }
 
+export function isKnownPlatformTag(tag: string): boolean {
+  return tag.toLowerCase() in PLATFORM_LABEL_MAP;
+}
+
 export function getPlatformColor(tag: string): string | undefined {
   return PLATFORM_COLOR_MAP[tag.toLowerCase()];
 }

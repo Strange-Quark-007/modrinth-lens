@@ -5,7 +5,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { getPlatformColor, getPlatformLabel, PlatformIcon } from '@/components/icons/platform-icons';
+import {
+  getPlatformColor,
+  getPlatformLabel,
+  isKnownPlatformTag,
+  PlatformIcon,
+} from '@/components/icons/platform-icons';
 import { Text } from '@/components/typography/text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -84,7 +89,7 @@ function ProjectRowSummary({
   loaders,
 }: ProjectRowSummaryProps) {
   const { t } = useT();
-  const uniqueLoaders = Array.from(new Set(loaders));
+  const uniqueLoaders = Array.from(new Set(loaders.filter(isKnownPlatformTag)));
   const visibleLoaders = uniqueLoaders.slice(0, 4);
   const hiddenLoaders = uniqueLoaders.slice(4);
   const extraLoaderCount = hiddenLoaders.length;

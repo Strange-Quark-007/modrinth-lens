@@ -25,6 +25,9 @@ export interface ModrinthSearchParams {
   limit: number;
 }
 
+const BASE_PROJECT_TYPES = ['mod', 'modpack', 'resourcepack', 'shader', 'plugin', 'datapack'] as const;
+const BASE_PROJECT_TYPE_FACET = BASE_PROJECT_TYPES.map((type) => `project_type:${type}`);
+
 function buildSearchEndpoint({ query, projectType, index, offset, limit }: ModrinthSearchParams): string {
   const params = new URLSearchParams({
     index,
@@ -37,9 +40,8 @@ function buildSearchEndpoint({ query, projectType, index, offset, limit }: Modri
     params.set('query', trimmed);
   }
 
-  if (projectType !== 'all') {
-    params.set('facets', JSON.stringify([[`project_type:${projectType}`]]));
-  }
+  const typeFacet = projectType === 'all' ? BASE_PROJECT_TYPE_FACET : [`project_type:${projectType}`];
+  params.set('facets', JSON.stringify([typeFacet]));
 
   return `/v2/search?${params.toString()}`;
 }
@@ -165,9 +167,7 @@ function getHourlyUnixBucket(nowMs: number, offsetSeconds: number): number {
 
 function buildCountEndpoint(facets?: string[][]): string {
   const params = new URLSearchParams({ limit: '0' });
-  if (facets) {
-    params.set('facets', JSON.stringify(facets));
-  }
+  params.set('facets', JSON.stringify([BASE_PROJECT_TYPE_FACET, ...(facets ?? [])]));
   return `/v2/search?${params.toString()}`;
 }
 
