@@ -55,7 +55,7 @@ export function InsightCard({
       </div>
       <Text as="dd" variant="inherit" className="mt-1.5 flex items-baseline gap-2">
         {isLoading ? (
-          <Skeleton className="h-7 w-20" />
+          <Skeleton className="h-8 w-20" />
         ) : (
           <>
             <Text as="span" variant="inherit" className="font-mono text-2xl font-semibold tabular-nums text-foreground">
@@ -72,7 +72,7 @@ export function InsightCard({
       {hasFooter && (
         <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">
           {isLoading ? (
-            <Skeleton className="h-3.5 w-28" />
+            <Skeleton className="h-4 w-28" />
           ) : (
             <>
               {sublabel && (

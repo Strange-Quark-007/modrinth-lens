@@ -3,17 +3,17 @@
 import { cn } from 'cn';
 import Link from 'next/link';
 
-import { InsightCard } from '@/components/insights/insight-card';
 import { Heading } from '@/components/typography/heading';
 import { Paragraph } from '@/components/typography/paragraph';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { BaseProjectType } from '@/hooks/modrinth/client';
 import { useModrinthProjectTypeCounts } from '@/hooks/modrinth/useLifecycle';
-import { useModrinthRecentVersionSupport } from '@/hooks/modrinth/useVersionSupport';
-import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
-import { formatCompactNumber, formatRelativeTime } from '@/lib/format';
+import { formatCompactNumber } from '@/lib/format';
+
+import { PublicationTimesSection } from './publication-times-section';
+import { VersionSupportSection } from './version-support-section';
 
 const TYPE_COLORS: Record<BaseProjectType, string> = {
   mod: 'bg-emerald-500',
@@ -27,8 +27,6 @@ const TYPE_COLORS: Record<BaseProjectType, string> = {
 export function InsightsPage() {
   const { t } = useT();
   const typeCounts = useModrinthProjectTypeCounts();
-  const versionSupport = useModrinthRecentVersionSupport('mod', 4);
-  const nowMs = useNowMs();
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
@@ -44,10 +42,14 @@ export function InsightsPage() {
           <Heading level={2} className="border-b-0 pb-0 text-2xl font-semibold">
             {t('insights.composition.heading')}
           </Heading>
-          {typeCounts.totalCount !== null && (
-            <Text variant="small" muted className="font-mono text-sm">
-              {t('insights.composition.total', { count: formatCompactNumber(typeCounts.totalCount) })}
-            </Text>
+          {typeCounts.isLoading ? (
+            <Skeleton className="h-5 w-44" />
+          ) : (
+            typeCounts.totalCount !== null && (
+              <Text variant="small" muted className="font-mono text-sm">
+                {t('insights.composition.total', { count: formatCompactNumber(typeCounts.totalCount) })}
+              </Text>
+            )
           )}
         </div>
 
@@ -62,14 +64,15 @@ export function InsightsPage() {
             ) : (
               <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted">
                 {typeCounts.items.map((item) => {
-                  if (item.sharePercent === null || item.sharePercent <= 0) {
+                  if (item.count === null || !typeCounts.sumCount || item.count <= 0) {
                     return null;
                   }
+                  const barWidth = (item.count / typeCounts.sumCount) * 100;
                   return (
                     <div
                       key={item.type}
-                      style={{ width: `${Math.max(item.sharePercent, 1)}%` }}
-                      title={`${t(`categories.${item.type}`)}: ${item.sharePercent.toFixed(1)}%`}
+                      style={{ width: `${Math.max(barWidth, 1)}%` }}
+                      title={`${t(`categories.${item.type}`)}: ${item.sharePercent !== null ? `${item.sharePercent.toFixed(1)}%` : '—'}`}
                       className={cn('h-full transition-all', TYPE_COLORS[item.type])}
                     />
                   );
@@ -92,7 +95,7 @@ export function InsightsPage() {
                   </span>
 
                   {item.isLoading ? (
-                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-5 w-20" />
                   ) : (
                     <span className="inline-flex shrink-0 items-baseline gap-2 font-mono text-sm tabular-nums">
                       <Text as="span" variant="inherit" className="font-semibold text-foreground">
@@ -106,56 +109,17 @@ export function InsightsPage() {
                 </Link>
               ))}
             </div>
+
+            <Text variant="small" muted className="block text-xs">
+              {t('insights.composition.overlapNote')}
+            </Text>
           </div>
         )}
       </section>
 
-      {(versionSupport.isLoading || versionSupport.isAvailable) && (
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <Heading level={2} className="border-b-0 pb-0 text-2xl font-semibold">
-              {t('stats.versionSupport.heading')}
-            </Heading>
-            <Text variant="small" muted className="text-sm">
-              {t('stats.versionSupport.subtitle')}
-            </Text>
-          </div>
+      <VersionSupportSection />
 
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {versionSupport.isLoading && versionSupport.items.length === 0
-              ? Array.from({ length: 4 }).map((_, idx) => (
-                  <div key={idx} className="rounded-lg border border-border bg-card p-4 shadow-xs">
-                    <Skeleton className="h-4 w-16" />
-                    <Skeleton className="mt-2 h-7 w-16" />
-                    <div className="mt-2 border-t border-border pt-2">
-                      <Skeleton className="h-3.5 w-28" />
-                    </div>
-                  </div>
-                ))
-              : versionSupport.items.map((item, idx) => {
-                  const isLatest = idx === 0;
-                  const releasedTime = formatRelativeTime(item.release.date, nowMs);
-                  const countsLabel =
-                    item.supportedCount !== null && item.totalCount !== null
-                      ? `${formatCompactNumber(item.supportedCount)} / ${formatCompactNumber(item.totalCount)}`
-                      : undefined;
-
-                  return (
-                    <InsightCard
-                      key={item.release.series}
-                      label={item.release.series}
-                      badge={isLatest ? t('stats.versionSupport.latestBadge') : undefined}
-                      highlight={isLatest}
-                      value={item.percent !== null ? `${item.percent.toFixed(0)}%` : '—'}
-                      sublabel={t('stats.versionSupport.released', { time: releasedTime })}
-                      meta={countsLabel}
-                      isLoading={item.isLoading}
-                    />
-                  );
-                })}
-          </dl>
-        </section>
-      )}
+      <PublicationTimesSection />
     </div>
   );
 }

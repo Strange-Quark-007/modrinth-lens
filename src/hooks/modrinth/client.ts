@@ -26,7 +26,7 @@ export interface ModrinthSearchParams {
 
 export const BASE_PROJECT_TYPES = ['mod', 'modpack', 'resourcepack', 'shader', 'plugin', 'datapack'] as const;
 export type BaseProjectType = (typeof BASE_PROJECT_TYPES)[number];
-const BASE_PROJECT_TYPE_FACET = BASE_PROJECT_TYPES.map((type) => `project_type:${type}`);
+export const BASE_PROJECT_TYPE_FACET = BASE_PROJECT_TYPES.map((type) => `project_type:${type}`);
 
 export const { fetcher: modrinthFetcher, useApiQuery: useModrinthQuery } = createApiClient({
   baseUrl: BASE_URL,

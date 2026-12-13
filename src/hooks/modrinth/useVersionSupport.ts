@@ -5,6 +5,7 @@ import { getLatestStableRelease, getRecentReleaseSeries, type LatestReleaseInfo 
 import type { GameVersionTag, SearchResults } from '@/types/modrinth';
 
 import {
+  BASE_PROJECT_TYPE_FACET,
   buildModrinthFacetCountUrl,
   CACHE_TTL,
   modrinthFetcher,
@@ -173,7 +174,7 @@ export function useModrinthLatestReleaseSupport() {
 
   const supportQuery = useModrinthCountQuery(
     ['modrinth-count', 'latest-support', latestRelease?.series ?? '', seriesVersions],
-    [seriesVersions.map((version) => `versions:${version}`)],
+    [BASE_PROJECT_TYPE_FACET, seriesVersions.map((version) => `versions:${version}`)],
     { enabled }
   );
 

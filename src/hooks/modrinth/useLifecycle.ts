@@ -5,12 +5,14 @@ import { getPositiveDiffMs } from '@/lib/utils';
 import type { Project, ProjectResult, SearchResults } from '@/types/modrinth';
 
 import {
+  BASE_PROJECT_TYPE_FACET,
   BASE_PROJECT_TYPES,
   type BaseProjectType,
   buildModrinthFacetCountUrl,
   CACHE_TTL,
   getHourlyUnixBucket,
   modrinthFetcher,
+  type ProjectTypeFilter,
   useModrinthCountQuery,
 } from './client';
 import { useModrinthEarliestVersions, useModrinthProjects, useModrinthSearch } from './useProjects';
@@ -29,10 +31,19 @@ function getPercentile(sorted: number[], p: number): number | null {
   return sorted[index] ?? null;
 }
 
-export function useModrinthPublicationTracker(limit = 20) {
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+export interface PublicationDelayBuckets {
+  under1d: number;
+  oneTo7d: number;
+  sevenTo30d: number;
+  over30d: number;
+}
+
+export function useModrinthPublicationTracker(limit = 20, projectType: ProjectTypeFilter = 'all') {
   const searchQuery = useModrinthSearch({
     query: '',
-    projectType: 'all',
+    projectType,
     index: 'newest',
     offset: 0,
     limit,
@@ -68,10 +79,32 @@ export function useModrinthPublicationTracker(limit = 20) {
       return bTime - aTime;
     });
 
+    const buckets: PublicationDelayBuckets = {
+      under1d: 0,
+      oneTo7d: 0,
+      sevenTo30d: 0,
+      over30d: 0,
+    };
+
+    for (const ms of validDelays) {
+      if (ms < ONE_DAY_MS) {
+        buckets.under1d += 1;
+      } else if (ms < 7 * ONE_DAY_MS) {
+        buckets.oneTo7d += 1;
+      } else if (ms < 30 * ONE_DAY_MS) {
+        buckets.sevenTo30d += 1;
+      } else {
+        buckets.over30d += 1;
+      }
+    }
+
     return {
       items: sortedByApproved,
       medianMs: getPercentile(validDelays, 0.5),
       p90Ms: getPercentile(validDelays, 0.9),
+      minMs: validDelays.length > 0 ? validDelays[0] : null,
+      maxMs: validDelays.length > 0 ? validDelays[validDelays.length - 1] : null,
+      buckets,
       sampleSize: validDelays.length,
     };
   }, [hits, projects, earliestVersionsQuery.earliestByProjectId]);
@@ -119,37 +152,37 @@ export function useModrinthLifecycleCounts() {
 
   const countOptions = { staleTime: CACHE_TTL.FIFTEEN_MINUTES, enabled };
 
-  const totalQuery = useModrinthCountQuery(['modrinth-count', 'total'], undefined, {
+  const totalQuery = useModrinthCountQuery(['modrinth-count', 'total'], [BASE_PROJECT_TYPE_FACET], {
     staleTime: CACHE_TTL.FIFTEEN_MINUTES,
   });
 
   const weeklyQuery = useModrinthCountQuery(
     ['modrinth-count', 'weekly', sevenDaysAgo],
-    [[`created_timestamp >= ${sevenDaysAgo}`]],
+    [BASE_PROJECT_TYPE_FACET, [`created_timestamp >= ${sevenDaysAgo}`]],
     countOptions
   );
 
   const prevWeekQuery = useModrinthCountQuery(
     ['modrinth-count', 'prev-week', fourteenDaysAgo, sevenDaysAgo],
-    [[`created_timestamp >= ${fourteenDaysAgo}`], [`created_timestamp < ${sevenDaysAgo}`]],
+    [BASE_PROJECT_TYPE_FACET, [`created_timestamp >= ${fourteenDaysAgo}`], [`created_timestamp < ${sevenDaysAgo}`]],
     countOptions
   );
 
   const monthlyQuery = useModrinthCountQuery(
     ['modrinth-count', 'monthly', thirtyDaysAgo],
-    [[`created_timestamp >= ${thirtyDaysAgo}`]],
+    [BASE_PROJECT_TYPE_FACET, [`created_timestamp >= ${thirtyDaysAgo}`]],
     countOptions
   );
 
   const inactiveQuery = useModrinthCountQuery(
     ['modrinth-count', 'inactive-1y', oneYearAgo],
-    [[`modified_timestamp <= ${oneYearAgo}`]],
+    [BASE_PROJECT_TYPE_FACET, [`modified_timestamp <= ${oneYearAgo}`]],
     countOptions
   );
 
   const updatedLast30Query = useModrinthCountQuery(
     ['modrinth-count', 'updated-30d', thirtyDaysAgo],
-    [[`modified_timestamp >= ${thirtyDaysAgo}`]],
+    [BASE_PROJECT_TYPE_FACET, [`modified_timestamp >= ${thirtyDaysAgo}`]],
     countOptions
   );
 
@@ -192,6 +225,10 @@ export interface ProjectTypeCountItem {
 }
 
 export function useModrinthProjectTypeCounts() {
+  const totalQuery = useModrinthCountQuery(['modrinth-count', 'total'], [BASE_PROJECT_TYPE_FACET], {
+    staleTime: CACHE_TTL.FIFTEEN_MINUTES,
+  });
+
   const queries = useQueries({
     queries: BASE_PROJECT_TYPES.map((type) => ({
       queryKey: ['modrinth-count', 'project-type', type],
@@ -200,11 +237,13 @@ export function useModrinthProjectTypeCounts() {
     })),
   });
 
-  const isLoading = queries.some((q) => q.isLoading);
-  const error = queries.find((q) => q.error)?.error ?? null;
-  const dataUpdatedAt = Math.max(...queries.map((q) => q.dataUpdatedAt));
+  const isLoading = totalQuery.isLoading || queries.some((q) => q.isLoading);
+  const error = totalQuery.error ?? queries.find((q) => q.error)?.error ?? null;
+  const dataUpdatedAt = Math.max(totalQuery.dataUpdatedAt, ...queries.map((q) => q.dataUpdatedAt));
 
-  const { items, totalCount } = useMemo(() => {
+  const totalCount = totalQuery.data?.total_hits ?? null;
+
+  const { items, sumCount } = useMemo(() => {
     const raw = BASE_PROJECT_TYPES.map((type, idx) => ({
       type,
       count: queries[idx]?.data?.total_hits ?? null,
@@ -212,21 +251,22 @@ export function useModrinthProjectTypeCounts() {
     }));
 
     const allLoaded = raw.every((item) => item.count !== null);
-    const total = allLoaded ? raw.reduce((sum, item) => sum + (item.count ?? 0), 0) : null;
+    const sum = allLoaded ? raw.reduce((acc, item) => acc + (item.count ?? 0), 0) : null;
 
     const itemsWithShare: ProjectTypeCountItem[] = [...raw]
       .sort((a, b) => (b.count ?? -1) - (a.count ?? -1))
       .map((item) => ({
         ...item,
-        sharePercent: total && item.count !== null ? (item.count / total) * 100 : null,
+        sharePercent: totalCount && item.count !== null ? (item.count / totalCount) * 100 : null,
       }));
 
-    return { items: itemsWithShare, totalCount: total };
-  }, [queries]);
+    return { items: itemsWithShare, sumCount: sum };
+  }, [queries, totalCount]);
 
   return {
     items,
     totalCount,
+    sumCount,
     isLoading,
     error,
     dataUpdatedAt,
