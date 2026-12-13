@@ -7,7 +7,7 @@ import { getPlatformLabel } from '@/components/icons/platform-icons';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { UserPortfolioStats } from '@/hooks/useModrinth';
+import type { UserPortfolioStats } from '@/hooks/modrinth/useUserPortfolio';
 import { useT } from '@/i18n/utils';
 
 export type UserProjectSort = 'downloads' | 'followers' | 'updated' | 'newest' | 'pubDelayDesc' | 'pubDelayAsc';

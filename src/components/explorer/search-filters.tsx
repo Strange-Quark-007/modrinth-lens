@@ -5,7 +5,7 @@ import { Search } from 'lucide-react';
 import { Text } from '@/components/typography/text';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { ProjectTypeFilter, SearchSortIndex } from '@/hooks/useModrinth';
+import type { ProjectTypeFilter, SearchSortIndex } from '@/hooks/modrinth/client';
 import { useT } from '@/i18n/utils';
 
 export interface ExplorerFiltersState {

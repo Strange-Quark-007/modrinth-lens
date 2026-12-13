@@ -7,7 +7,8 @@ import { useMemo, useState } from 'react';
 import { ProjectRow } from '@/components/project/project-row';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
-import { isProjectInactive, useModrinthEarliestVersions, useModrinthUserPortfolio } from '@/hooks/useModrinth';
+import { useModrinthEarliestVersions } from '@/hooks/modrinth/useProjects';
+import { isProjectInactive, useModrinthUserPortfolio } from '@/hooks/modrinth/useUserPortfolio';
 import { useT } from '@/i18n/utils';
 import type { Project } from '@/types/modrinth';
 

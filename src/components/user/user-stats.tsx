@@ -4,11 +4,8 @@ import { useMemo } from 'react';
 import { InsightCard } from '@/components/insights/insight-card';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  useModrinthGlobalVersionSupport,
-  useModrinthLatestGameVersion,
-  type UserPortfolioStats,
-} from '@/hooks/useModrinth';
+import type { UserPortfolioStats } from '@/hooks/modrinth/useUserPortfolio';
+import { useModrinthGlobalVersionSupport, useModrinthLatestGameVersion } from '@/hooks/modrinth/useVersionSupport';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber } from '@/lib/format';
 import { computeAuthorVersionSupport } from '@/lib/version-support';

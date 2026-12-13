@@ -7,7 +7,7 @@ import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MODRINTH_URL } from '@/constants/constants';
-import type { UserPortfolioStats } from '@/hooks/useModrinth';
+import type { UserPortfolioStats } from '@/hooks/modrinth/useUserPortfolio';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber, formatDate, formatRelativeTime } from '@/lib/format';
 import type { User } from '@/types/modrinth';

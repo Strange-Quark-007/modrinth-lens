@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useModrinthPublicationTracker } from '@/hooks/useModrinth';
+import { useModrinthPublicationTracker } from '@/hooks/modrinth/useLifecycle';
 import { useT } from '@/i18n/utils';
 
 import { RecentlyPublishedItem } from './recently-published-item';

@@ -6,12 +6,8 @@ import { InsightCard } from '@/components/insights/insight-card';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  useModrinthLatestReleaseSupport,
-  useModrinthLifecycleCounts,
-  useModrinthPublicationTracker,
-  useModrinthRecentVersionSupport,
-} from '@/hooks/useModrinth';
+import { useModrinthLifecycleCounts, useModrinthPublicationTracker } from '@/hooks/modrinth/useLifecycle';
+import { useModrinthLatestReleaseSupport, useModrinthRecentVersionSupport } from '@/hooks/modrinth/useVersionSupport';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber, formatDurationMs, formatRelativeTime } from '@/lib/format';
 

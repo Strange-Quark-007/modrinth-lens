@@ -1,0 +1,96 @@
+import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
+
+import type { Project, SearchResults, Statistics, Version } from '@/types/modrinth';
+
+import {
+  buildModrinthSearchUrl,
+  CACHE_TTL,
+  modrinthFetcher,
+  type ModrinthSearchParams,
+  useModrinthQuery,
+} from './client';
+
+export function useModrinthSearch(params: ModrinthSearchParams) {
+  const endpoint = buildModrinthSearchUrl(params);
+  return useModrinthQuery<SearchResults>(['modrinth-search', params], endpoint, {
+    staleTime: undefined,
+    placeholderData: (prev) => prev,
+  });
+}
+
+export function useModrinthProjects(projectIds: string[]) {
+  const sortedIds = [...projectIds].sort();
+  const params = new URLSearchParams({
+    ids: JSON.stringify(sortedIds),
+  });
+
+  return useModrinthQuery<Project[]>(['modrinth-projects', sortedIds], `/v2/projects?${params.toString()}`, {
+    staleTime: undefined,
+    enabled: sortedIds.length > 0,
+  });
+}
+
+export function useModrinthStatistics() {
+  return useModrinthQuery<Statistics>(['modrinth-statistics'], '/v2/statistics', {
+    staleTime: CACHE_TTL.FIFTEEN_MINUTES,
+  });
+}
+
+export function useModrinthEarliestVersions(projects: Project[]) {
+  const versionIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const project of projects) {
+      const firstId = project.versions[0];
+      if (firstId) {
+        ids.add(firstId);
+      }
+    }
+    return Array.from(ids).sort();
+  }, [projects]);
+
+  const query = useQuery<Version[]>({
+    queryKey: ['modrinth-earliest-versions', versionIds],
+    enabled: versionIds.length > 0,
+    staleTime: CACHE_TTL.FOREVER,
+    queryFn: async () => {
+      const chunkSize = 50;
+      const chunks: string[][] = [];
+      for (let i = 0; i < versionIds.length; i += chunkSize) {
+        chunks.push(versionIds.slice(i, i + chunkSize));
+      }
+      const results = await Promise.all(
+        chunks.map((chunk) =>
+          modrinthFetcher<Version[]>(`/v2/versions?ids=${encodeURIComponent(JSON.stringify(chunk))}`)
+        )
+      );
+      return results.flatMap((batch) => batch ?? []);
+    },
+  });
+
+  const earliestByProjectId = useMemo(() => {
+    const map = new Map<string, Version>();
+    for (const version of query.data ?? []) {
+      map.set(version.project_id, version);
+    }
+    return map;
+  }, [query.data]);
+
+  return {
+    earliestByProjectId,
+    isLoading: versionIds.length > 0 && query.isLoading,
+    error: query.error,
+  };
+}
+
+export function useModrinthProjectVersions(idOrSlug: string, enabled = true) {
+  const trimmed = idOrSlug.trim();
+  return useModrinthQuery<Version[]>(
+    ['modrinth-project-versions', trimmed],
+    `/v2/project/${encodeURIComponent(trimmed)}/version`,
+    {
+      enabled: enabled && trimmed.length > 0,
+      staleTime: CACHE_TTL.TEN_MINUTES,
+    }
+  );
+}

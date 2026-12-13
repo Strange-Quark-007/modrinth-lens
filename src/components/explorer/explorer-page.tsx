@@ -5,7 +5,7 @@ import { useMemo, useRef, useState } from 'react';
 
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
-import type { ProjectTypeFilter, SearchSortIndex } from '@/hooks/useModrinth';
+import type { ProjectTypeFilter, SearchSortIndex } from '@/hooks/modrinth/client';
 import { useT } from '@/i18n/utils';
 
 import { ProjectList } from './project-list';

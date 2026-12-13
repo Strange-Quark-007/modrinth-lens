@@ -7,7 +7,7 @@ import { Text } from '@/components/typography/text';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { useModrinthProjectVersions } from '@/hooks/useModrinth';
+import { useModrinthProjectVersions } from '@/hooks/modrinth/useProjects';
 import { useT } from '@/i18n/utils';
 import { formatDurationMs } from '@/lib/format';
 import type { Project, Version } from '@/types/modrinth';

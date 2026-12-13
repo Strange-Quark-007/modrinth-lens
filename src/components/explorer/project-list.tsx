@@ -7,7 +7,7 @@ import { ProjectRow } from '@/components/project/project-row';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useModrinthEarliestVersions, useModrinthProjects, useModrinthSearch } from '@/hooks/useModrinth';
+import { useModrinthEarliestVersions, useModrinthProjects, useModrinthSearch } from '@/hooks/modrinth/useProjects';
 import { useT } from '@/i18n/utils';
 import type { Project } from '@/types/modrinth';
 
