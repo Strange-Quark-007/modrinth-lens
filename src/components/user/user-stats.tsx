@@ -20,7 +20,7 @@ interface UserStatsProps {
 }
 
 export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
-  const { t } = useT();
+  const { t, richT } = useT();
   const { latestRelease, isLoading: isVersionLoading, isError: isVersionError } = useModrinthLatestGameVersion();
 
   const authorSupport = useMemo(() => {
@@ -42,6 +42,13 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
     shouldShowModBaseline && globalModSupport.isAvailable && globalModSupport.percent !== null
       ? t('user.stats.versionSupport.baseline', { percent: globalModSupport.percent.toFixed(0) })
       : undefined;
+
+  const otherDownloads = Math.max(
+    0,
+    stats.totalDownloads - stats.topProjects.reduce((sum, item) => sum + item.downloads, 0)
+  );
+  const otherSharePercent = stats.topSharePercent !== null ? Math.max(0, 100 - stats.topSharePercent) : 0;
+  const hasOthers = otherDownloads > 0 && otherSharePercent > 0;
 
   return (
     <dl className={cn('grid gap-4', showVersionSupport ? 'sm:grid-cols-2' : 'grid-cols-1')}>
@@ -85,8 +92,7 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
                 {stats.topProjects[0].sharePercent.toFixed(0)}%
               </Text>
               <Text variant="small" muted className="truncate text-xs">
-                {`${t('user.stats.topShare.caption')} `}
-                <span className="font-bold">{stats.topProjects[0].title}</span>
+                {richT('user.stats.topShare.caption', { title: stats.topProjects[0].title })}
               </Text>
             </>
           ) : (
@@ -116,6 +122,16 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
                     className={cn('h-full transition-all', TOP_SHARE_COLORS[idx % TOP_SHARE_COLORS.length])}
                   />
                 ))}
+                {hasOthers && (
+                  <div
+                    style={{ width: `${Math.max(otherSharePercent, 1)}%` }}
+                    title={`${t('user.stats.topShare.others')}: ${t('user.stats.topShare.item', {
+                      share: otherSharePercent.toFixed(0),
+                      downloads: formatCompactNumber(otherDownloads),
+                    })}`}
+                    className="h-full bg-slate-400/50 transition-all dark:bg-slate-500/50"
+                  />
+                )}
               </div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-snug">
                 {stats.topProjects.map((item, idx) => (
@@ -132,6 +148,20 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
                     </Text>
                   </Text>
                 ))}
+                {hasOthers && (
+                  <Text as="span" variant="inherit" className="inline-flex min-w-0 items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="size-2 shrink-0 rounded-full bg-slate-400/70 dark:bg-slate-500/70"
+                    />
+                    <Text as="span" variant="inherit" className="text-muted-foreground">
+                      {t('user.stats.topShare.others')}
+                    </Text>
+                    <Text as="span" variant="inherit" className="shrink-0 font-mono tabular-nums text-foreground/90">
+                      {otherSharePercent.toFixed(0)}%
+                    </Text>
+                  </Text>
+                )}
               </div>
             </>
           )}

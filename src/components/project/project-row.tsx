@@ -240,29 +240,37 @@ function ProjectRowTimeline({
         </div>
       ) : project ? (
         <>
-          <div
-            title={t('explorer.row.uploadToApprovedTitle')}
-            className="flex items-center justify-between gap-3 whitespace-nowrap text-foreground"
-          >
-            <Text as="span" variant="inherit" className="font-sans text-xs text-muted-foreground">
-              {t('explorer.row.uploadToApproved')}
+          {!project.approved ? (
+            <Text as="span" variant="inherit" className="font-sans text-sm text-muted-foreground">
+              {t('explorer.row.noApprovalRecorded')}
             </Text>
-            <Text as="span" variant="inherit" className="font-medium">
-              {uploadDiffMs !== null ? formatDurationMs(uploadDiffMs) : t('explorer.row.delayUnavailable')}
-            </Text>
-          </div>
+          ) : (
+            <>
+              <div
+                title={t('explorer.row.uploadToApprovedTitle')}
+                className="flex items-center justify-between gap-3 whitespace-nowrap text-foreground"
+              >
+                <Text as="span" variant="inherit" className="font-sans text-xs text-muted-foreground">
+                  {t('explorer.row.uploadToApproved')}
+                </Text>
+                <Text as="span" variant="inherit" className="font-medium">
+                  {uploadDiffMs !== null ? formatDurationMs(uploadDiffMs) : t('explorer.row.delayUnavailable')}
+                </Text>
+              </div>
 
-          <div
-            title={t('explorer.row.createdToApprovedTitle')}
-            className="flex items-center justify-between gap-3 whitespace-nowrap text-muted-foreground"
-          >
-            <Text as="span" variant="inherit" className="font-sans text-xs">
-              {t('explorer.row.createdToApproved')}
-            </Text>
-            <Text as="span" variant="inherit">
-              {createdDiffMs !== null ? formatDurationMs(createdDiffMs) : t('explorer.row.delayUnavailable')}
-            </Text>
-          </div>
+              <div
+                title={t('explorer.row.createdToApprovedTitle')}
+                className="flex items-center justify-between gap-3 whitespace-nowrap text-muted-foreground"
+              >
+                <Text as="span" variant="inherit" className="font-sans text-xs">
+                  {t('explorer.row.createdToApproved')}
+                </Text>
+                <Text as="span" variant="inherit">
+                  {createdDiffMs !== null ? formatDurationMs(createdDiffMs) : t('explorer.row.delayUnavailable')}
+                </Text>
+              </div>
+            </>
+          )}
 
           <div className="pt-0.5">
             <Button

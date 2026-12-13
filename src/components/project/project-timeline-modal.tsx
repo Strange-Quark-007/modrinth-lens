@@ -1,7 +1,7 @@
 'use client';
 
 import { AlertTriangle, CheckCircle2, Clock, FilePlus2, Info, type LucideIcon, Upload } from 'lucide-react';
-import { Fragment, useMemo } from 'react';
+import { Fragment, type ReactNode, useMemo } from 'react';
 
 import { Text } from '@/components/typography/text';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -24,7 +24,9 @@ interface TimelineStep {
   iconClass: string;
   iconOffsetClass?: string;
   label: string;
-  info?: string;
+  sublabel?: string;
+  info?: ReactNode;
+  infoLabel?: string;
   timestamp: string;
   connector: string | null;
   connectorNote?: string | null;
@@ -129,40 +131,53 @@ function TimelineStepper({ steps }: TimelineStepperProps) {
         const isLast = index === steps.length - 1;
         return (
           <Fragment key={step.key}>
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-start gap-3.5">
               <div className={`flex size-9 shrink-0 items-center justify-center rounded-full border ${step.iconClass}`}>
                 <Icon className={`size-5 ${step.iconOffsetClass ?? ''}`} aria-hidden="true" />
               </div>
 
-              <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-2">
+              <div className="flex min-w-0 flex-1 items-start justify-between gap-3 pt-1.5">
+                <div className="min-w-0 flex-1">
+                  <Text
+                    as="span"
+                    variant="inherit"
+                    className="inline-flex max-w-full items-center gap-1.5 text-sm font-medium text-foreground"
+                  >
+                    {step.label}
+                    {step.info && (
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <button
+                              type="button"
+                              aria-label={step.infoLabel ?? step.label}
+                              className="inline-flex cursor-help text-muted-foreground hover:text-foreground"
+                            >
+                              <Info className="size-3.5" aria-hidden="true" />
+                            </button>
+                          }
+                        />
+                        <TooltipContent className="max-w-xs">
+                          <div className="space-y-1.5">{step.info}</div>
+                        </TooltipContent>
+                      </Tooltip>
+                    )}
+                  </Text>
+                  {step.sublabel && (
+                    <Text
+                      as="div"
+                      variant="inherit"
+                      className="mt-0.5 break-all font-mono text-xs text-muted-foreground"
+                    >
+                      {step.sublabel}
+                    </Text>
+                  )}
+                </div>
                 <Text
                   as="span"
                   variant="inherit"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground"
+                  className="shrink-0 font-mono text-sm tabular-nums text-muted-foreground"
                 >
-                  {step.label}
-                  {step.info && (
-                    <Tooltip>
-                      <TooltipTrigger
-                        render={
-                          <button
-                            type="button"
-                            aria-label={step.info}
-                            className="inline-flex cursor-help text-muted-foreground hover:text-foreground"
-                          >
-                            <Info className="size-3.5" aria-hidden="true" />
-                          </button>
-                        }
-                      />
-                      <TooltipContent className="max-w-xs">
-                        <Text as="span" variant="inherit">
-                          {step.info}
-                        </Text>
-                      </TooltipContent>
-                    </Tooltip>
-                  )}
-                </Text>
-                <Text as="span" variant="inherit" className="font-mono text-sm tabular-nums text-muted-foreground">
                   {formatDateTime(step.timestamp)}
                 </Text>
               </div>
@@ -202,7 +217,7 @@ function TimelineStepper({ steps }: TimelineStepperProps) {
 }
 
 function TimelineDisclaimer() {
-  const { t } = useT();
+  const { t, richT } = useT();
 
   return (
     <div className="flex items-start gap-2.5 rounded-lg border border-sky-500/35 bg-sky-500/8 p-3.5 text-sm leading-relaxed text-sky-900 dark:text-sky-200">
@@ -211,24 +226,16 @@ function TimelineDisclaimer() {
         <Text as="div" variant="inherit" className="font-medium text-sky-950 dark:text-sky-100">
           {t('timeline.disclaimer.title')}
         </Text>
-        <ul className="list-disc space-y-1 pl-4">
-          <Text as="li" variant="inherit">
-            {t('timeline.disclaimer.measured')}
-          </Text>
-          <Text as="li" variant="inherit">
-            {t('timeline.disclaimer.included')}
-          </Text>
-          <Text as="li" variant="inherit">
-            {t('timeline.disclaimer.deleted')}
-          </Text>
-        </ul>
+        {richT('timeline.disclaimer.body', {
+          classNames: { ul: 'list-disc space-y-1 pl-4' },
+        })}
       </div>
     </div>
   );
 }
 
 export function ProjectTimelineModal({ project, open, onOpenChange }: ProjectTimelineModalProps) {
-  const { t } = useT();
+  const { t, richT } = useT();
   const versionsQuery = useModrinthProjectVersions(project.id, open);
 
   const timeline = useMemo(() => {
@@ -317,10 +324,9 @@ export function ProjectTimelineModal({ project, open, onOpenChange }: ProjectTim
             icon: Upload,
             iconClass:
               'border-sky-500/60 bg-sky-500/20 text-sky-700 dark:border-sky-400/50 dark:bg-sky-500/25 dark:text-sky-300',
-            label: t('timeline.stage.firstUpload', {
-              version:
-                timeline.earliestVersion.version_number || timeline.earliestVersion.name || timeline.earliestVersion.id,
-            }),
+            label: t('timeline.stage.firstUpload'),
+            sublabel:
+              timeline.earliestVersion.version_number || timeline.earliestVersion.name || timeline.earliestVersion.id,
             timestamp: timeline.earliestVersion.date_published,
             connector: timeline.validQueued
               ? timeline.uploadToQueueMs !== null
@@ -341,7 +347,8 @@ export function ProjectTimelineModal({ project, open, onOpenChange }: ProjectTim
             iconClass:
               'border-amber-500/60 bg-amber-500/20 text-amber-700 dark:border-amber-400/50 dark:bg-amber-500/25 dark:text-amber-300',
             label: t('timeline.stage.queued'),
-            info: t('timeline.stage.queuedInfo'),
+            info: richT('timeline.stage.queuedInfo'),
+            infoLabel: t('timeline.stage.queued'),
             timestamp: project.queued,
             connector:
               timeline.queueToApprovalMs !== null
@@ -369,7 +376,7 @@ export function ProjectTimelineModal({ project, open, onOpenChange }: ProjectTim
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl p-6 sm:p-7">
         <DialogHeader className="gap-1">
-          <DialogTitle className="text-lg font-semibold">
+          <DialogTitle className="truncate pr-8 text-lg font-semibold" title={project.title}>
             <Text as="span" variant="inherit">
               {t('timeline.title', { title: project.title })}
             </Text>
@@ -412,11 +419,12 @@ export function ProjectTimelineModal({ project, open, onOpenChange }: ProjectTim
               <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-700 dark:text-amber-300">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <Text as="span" variant="inherit">
-                  {t('timeline.deletedFirstNote', {
+                  {richT('timeline.deletedFirstNote', {
                     version:
                       timeline.earliestVersion.version_number ||
                       timeline.earliestVersion.name ||
                       timeline.earliestVersion.id,
+                    classNames: { code: 'rounded bg-amber-500/15 px-1 py-0.5 font-mono text-xs' },
                   })}
                 </Text>
               </div>
@@ -429,6 +437,15 @@ export function ProjectTimelineModal({ project, open, onOpenChange }: ProjectTim
             )}
 
             <TimelineStepper steps={steps} />
+
+            {!project.approved && (
+              <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-700 dark:text-amber-300">
+                <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <Text as="span" variant="inherit">
+                  {t('timeline.missingApprovedNote')}
+                </Text>
+              </div>
+            )}
 
             <TimelineDisclaimer />
           </div>

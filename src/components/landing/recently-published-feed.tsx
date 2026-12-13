@@ -12,7 +12,7 @@ import { useT } from '@/i18n/utils';
 import { RecentlyPublishedItem } from './recently-published-item';
 
 export function RecentlyPublishedFeed() {
-  const { t } = useT();
+  const { t, richT } = useT();
   const { items, isLoading, error } = useModrinthPublicationTracker(100);
   const { data: nowMs } = useQuery({
     queryKey: ['client-now'],
@@ -67,7 +67,7 @@ export function RecentlyPublishedFeed() {
 
       <div className="border-t border-border bg-secondary px-4 py-2.5">
         <Text variant="small" muted className="text-sm">
-          {t('hero.recent.note')}
+          {richT('hero.recent.note', { classNames: { strong: 'font-medium text-foreground' } })}
         </Text>
       </div>
     </div>
