@@ -1,32 +1,58 @@
+import { cn } from 'cn';
+
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
 
-interface EcosystemStatProps {
+interface InsightCardProps {
   label: string;
   value: string;
   valueCaption?: string;
   sublabel?: string;
   meta?: string;
+  badge?: string;
+  highlight?: boolean;
   title?: string;
+  className?: string;
   isLoading?: boolean;
 }
 
-export function EcosystemStat({
+export function InsightCard({
   label,
   value,
   valueCaption,
   sublabel,
   meta,
+  badge,
+  highlight = false,
   title,
+  className,
   isLoading = false,
-}: EcosystemStatProps) {
+}: InsightCardProps) {
   const hasFooter = isLoading || Boolean(sublabel) || Boolean(meta);
 
   return (
-    <div title={title} className="rounded-lg border border-border bg-card p-4 shadow-xs">
-      <Text as="dt" variant="inherit" className="text-sm font-medium text-muted-foreground">
-        {label}
-      </Text>
+    <div
+      title={title}
+      className={cn(
+        'rounded-lg border bg-card p-4 shadow-xs',
+        highlight ? 'border-primary/40 ring-1 ring-primary/15' : 'border-border',
+        className
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <Text as="dt" variant="inherit" className="text-sm font-medium text-muted-foreground">
+          {label}
+        </Text>
+        {badge && (
+          <Text
+            as="span"
+            variant="inherit"
+            className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary"
+          >
+            {badge}
+          </Text>
+        )}
+      </div>
       <Text as="dd" variant="inherit" className="mt-1.5 flex items-baseline gap-2">
         {isLoading ? (
           <Skeleton className="h-7 w-20" />

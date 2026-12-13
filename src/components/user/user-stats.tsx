@@ -1,7 +1,7 @@
 import { cn } from 'cn';
 import { useMemo } from 'react';
 
-import { EcosystemStat } from '@/components/landing/ecosystem-stat';
+import { InsightCard } from '@/components/insights/insight-card';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -49,7 +49,7 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
   return (
     <dl className={cn('grid gap-4', showVersionSupport ? 'sm:grid-cols-2' : 'grid-cols-1')}>
       {showVersionSupport && (
-        <EcosystemStat
+        <InsightCard
           label={t('user.stats.versionSupport.label')}
           value={
             authorSupport && authorSupport.totalCount > 0

@@ -1,8 +1,8 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { cn } from 'cn';
 
+import { InsightCard } from '@/components/insights/insight-card';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -15,9 +15,7 @@ import {
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber, formatDurationMs, formatRelativeTime } from '@/lib/format';
 
-import { EcosystemStat } from './ecosystem-stat';
-
-export function EcosystemStats() {
+export function OverviewStats() {
   const { t } = useT();
   const publicationTracker = useModrinthPublicationTracker(50);
   const counts = useModrinthLifecycleCounts();
@@ -110,7 +108,7 @@ export function EcosystemStats() {
       ) : (
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {stats.map((stat) => (
-            <EcosystemStat
+            <InsightCard
               key={stat.label}
               label={stat.label}
               value={stat.value}
@@ -154,57 +152,16 @@ export function EcosystemStats() {
                       : undefined;
 
                   return (
-                    <div
+                    <InsightCard
                       key={item.release.series}
-                      className={cn(
-                        'rounded-lg border bg-card p-4 shadow-xs',
-                        isLatest ? 'border-primary/40 ring-1 ring-primary/15' : 'border-border'
-                      )}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <Text as="dt" variant="inherit" className="font-mono text-sm font-medium text-foreground">
-                          {item.release.series}
-                        </Text>
-                        {isLatest && (
-                          <Text
-                            as="span"
-                            variant="inherit"
-                            className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary"
-                          >
-                            {t('stats.versionSupport.latestBadge')}
-                          </Text>
-                        )}
-                      </div>
-                      <Text as="dd" variant="inherit" className="mt-1.5 flex items-baseline gap-2">
-                        {item.isLoading ? (
-                          <Skeleton className="h-7 w-16" />
-                        ) : (
-                          <Text
-                            as="span"
-                            variant="inherit"
-                            className="font-mono text-2xl font-semibold tabular-nums text-foreground"
-                          >
-                            {item.percent !== null ? `${item.percent.toFixed(0)}%` : '—'}
-                          </Text>
-                        )}
-                      </Text>
-                      <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">
-                        {item.isLoading ? (
-                          <Skeleton className="h-3.5 w-28" />
-                        ) : (
-                          <>
-                            <Text variant="small" muted className="text-xs leading-snug">
-                              {t('stats.versionSupport.released', { time: releasedTime })}
-                            </Text>
-                            {countsLabel && (
-                              <Text variant="small" muted className="shrink-0 font-mono text-xs leading-snug">
-                                {countsLabel}
-                              </Text>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    </div>
+                      label={item.release.series}
+                      badge={isLatest ? t('stats.versionSupport.latestBadge') : undefined}
+                      highlight={isLatest}
+                      value={item.percent !== null ? `${item.percent.toFixed(0)}%` : '—'}
+                      sublabel={t('stats.versionSupport.released', { time: releasedTime })}
+                      meta={countsLabel}
+                      isLoading={item.isLoading}
+                    />
                   );
                 })}
           </dl>
