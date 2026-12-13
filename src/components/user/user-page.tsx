@@ -139,6 +139,7 @@ export function UserPage() {
               isEarliestVersionLoading={earliestVersionsQuery.isLoading}
               nowMs={nowMs}
               showAuthor={false}
+              dateDisplay={sortBy === 'newest' ? 'published' : 'updated'}
             />
           ))}
         </div>

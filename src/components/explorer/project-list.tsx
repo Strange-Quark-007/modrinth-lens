@@ -144,6 +144,7 @@ export function ProjectList({ filters, page, onPageChange }: ProjectListProps) {
               earliestVersion={earliestVersionsQuery.earliestByProjectId.get(hit.project_id)}
               isBatchLoading={batchQuery.isLoading}
               isEarliestVersionLoading={earliestVersionsQuery.isLoading}
+              dateDisplay={filters.index === 'newest' ? 'published' : 'updated'}
               nowMs={nowMs}
             />
           ))

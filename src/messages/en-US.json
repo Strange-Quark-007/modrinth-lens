@@ -79,6 +79,7 @@
   "explorer.row.pubDelayInvalidOrder": "Approved before creation",
   "explorer.row.pubDelayUnavailable": "Timeline unavailable",
   "explorer.row.updatedTitle": "Last updated: {date}",
+  "explorer.row.publishedTitle": "Published: {date}",
   "explorer.row.downloadsTitle": "Downloads",
   "explorer.row.followersTitle": "Followers",
   "explorer.row.versionsTitle": "{count} published versions",

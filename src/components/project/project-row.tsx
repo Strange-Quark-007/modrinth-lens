@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, Download, Gamepad2, Heart, History, Layers, RotateCcwClock } from 'lucide-react';
+import { Box, Calendar, Download, Gamepad2, Heart, History, Layers, RotateCcwClock } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -308,6 +308,8 @@ interface ProjectRowMetricsProps {
   versionCount?: number;
   gameVersions: string[];
   updatedAt?: string;
+  publishedAt?: string;
+  dateDisplay?: 'updated' | 'published';
   nowMs?: number;
 }
 
@@ -317,6 +319,8 @@ function ProjectRowMetrics({
   versionCount,
   gameVersions,
   updatedAt,
+  publishedAt,
+  dateDisplay = 'updated',
   nowMs,
 }: ProjectRowMetricsProps) {
   const { t } = useT();
@@ -390,15 +394,27 @@ function ProjectRowMetrics({
         </div>
       )}
 
-      <Text
-        as="span"
-        variant="inherit"
-        title={t('explorer.row.updatedTitle', { date: formatDate(updatedAt) })}
-        className="inline-flex items-center gap-1.5"
-      >
-        <RotateCcwClock className="size-4" aria-hidden="true" />
-        {formatRelativeTime(updatedAt, nowMs)}
-      </Text>
+      {dateDisplay === 'published' ? (
+        <Text
+          as="span"
+          variant="inherit"
+          title={t('explorer.row.publishedTitle', { date: formatDate(publishedAt) })}
+          className="inline-flex items-center gap-1.5"
+        >
+          <Calendar className="size-4" aria-hidden="true" />
+          {formatRelativeTime(publishedAt, nowMs)}
+        </Text>
+      ) : (
+        <Text
+          as="span"
+          variant="inherit"
+          title={t('explorer.row.updatedTitle', { date: formatDate(updatedAt) })}
+          className="inline-flex items-center gap-1.5"
+        >
+          <RotateCcwClock className="size-4" aria-hidden="true" />
+          {formatRelativeTime(updatedAt, nowMs)}
+        </Text>
+      )}
     </div>
   );
 }
@@ -411,6 +427,7 @@ interface ProjectRowProps {
   isEarliestVersionLoading?: boolean;
   nowMs?: number;
   showAuthor?: boolean;
+  dateDisplay?: 'updated' | 'published';
 }
 
 export function ProjectRow({
@@ -421,6 +438,7 @@ export function ProjectRow({
   isEarliestVersionLoading = false,
   nowMs,
   showAuthor = true,
+  dateDisplay = 'updated',
 }: ProjectRowProps) {
   const projectType = hit?.project_type ?? project?.project_type ?? 'mod';
   const slug = hit?.slug ?? project?.slug ?? project?.id ?? '';
@@ -454,6 +472,8 @@ export function ProjectRow({
         versionCount={project?.versions.length}
         gameVersions={gameVersions}
         updatedAt={hit?.date_modified ?? project?.updated}
+        publishedAt={hit?.date_created ?? project?.published}
+        dateDisplay={dateDisplay}
         nowMs={nowMs}
       />
     </div>
