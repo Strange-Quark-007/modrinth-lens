@@ -4,7 +4,6 @@ import { History } from 'lucide-react';
 import { useState } from 'react';
 
 import { ProjectTimelineModal } from '@/components/project/timeline-modal/project-timeline-modal';
-import { Text } from '@/components/typography/text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -44,33 +43,27 @@ export function CardTimeline({
       ) : project ? (
         <>
           {!project.approved ? (
-            <Text as="span" variant="inherit" className="font-sans text-sm text-muted-foreground">
-              {t('explorer.row.noApprovalRecorded')}
-            </Text>
+            <span className="font-sans text-sm text-muted-foreground">{t('explorer.row.noApprovalRecorded')}</span>
           ) : (
             <>
               <div
                 title={t('explorer.row.uploadToApprovedTitle')}
                 className="flex items-center justify-between gap-3 whitespace-nowrap text-foreground"
               >
-                <Text as="span" variant="inherit" className="font-sans text-xs text-muted-foreground">
-                  {t('explorer.row.uploadToApproved')}
-                </Text>
-                <Text as="span" variant="inherit" className="font-medium">
+                <span className="font-sans text-xs text-muted-foreground">{t('explorer.row.uploadToApproved')}</span>
+                <span className="font-medium">
                   {uploadDiffMs !== null ? formatDurationMs(uploadDiffMs) : t('explorer.row.delayUnavailable')}
-                </Text>
+                </span>
               </div>
 
               <div
                 title={t('explorer.row.createdToApprovedTitle')}
                 className="flex items-center justify-between gap-3 whitespace-nowrap text-muted-foreground"
               >
-                <Text as="span" variant="inherit" className="font-sans text-xs">
-                  {t('explorer.row.createdToApproved')}
-                </Text>
-                <Text as="span" variant="inherit">
+                <span className="font-sans text-xs">{t('explorer.row.createdToApproved')}</span>
+                <span>
                   {createdDiffMs !== null ? formatDurationMs(createdDiffMs) : t('explorer.row.delayUnavailable')}
-                </Text>
+                </span>
               </div>
             </>
           )}
@@ -84,9 +77,7 @@ export function CardTimeline({
               className="rounded-full px-2.5 font-mono"
             >
               <History className="size-4 text-muted-foreground" aria-hidden="true" />
-              <Text as="span" variant="inherit">
-                {t('explorer.row.timelineButton')}
-              </Text>
+              {t('explorer.row.timelineButton')}
             </Button>
             <ProjectTimelineModal project={project} open={timelineOpen} onOpenChange={setTimelineOpen} />
           </div>
@@ -96,9 +87,7 @@ export function CardTimeline({
           variant="outline"
           className="w-fit border-border bg-background font-mono text-[11px] text-muted-foreground"
         >
-          <Text as="span" variant="inherit">
-            {t('explorer.row.pubDelayUnavailable')}
-          </Text>
+          {t('explorer.row.pubDelayUnavailable')}
         </Badge>
       )}
     </div>

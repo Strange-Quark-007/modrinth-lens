@@ -2,26 +2,24 @@ import { useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { getPositiveDiffMs } from '@/lib/utils';
-import type { Project, ProjectResult, SearchResults } from '@/types/modrinth';
+import type { Project, SearchResults } from '@/types/modrinth';
+import type {
+  ProjectTypeCountItem,
+  ProjectTypeFilter,
+  PublicationDelayBuckets,
+  PublicationTrackerItem,
+} from '@/types/types';
 
 import {
   BASE_PROJECT_TYPE_FACET,
   BASE_PROJECT_TYPES,
-  type BaseProjectType,
   buildModrinthFacetCountUrl,
   CACHE_TTL,
   getHourlyUnixBucket,
   modrinthFetcher,
-  type ProjectTypeFilter,
   useModrinthCountQuery,
 } from './client';
 import { useModrinthEarliestVersions, useModrinthProjects, useModrinthSearch } from './useProjects';
-
-export interface PublicationTrackerItem {
-  hit: ProjectResult;
-  project: Project | undefined;
-  approvalDelayMs: number | null;
-}
 
 function getPercentile(sorted: number[], p: number): number | null {
   if (sorted.length === 0) {
@@ -32,13 +30,6 @@ function getPercentile(sorted: number[], p: number): number | null {
 }
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
-
-export interface PublicationDelayBuckets {
-  under1d: number;
-  oneTo7d: number;
-  sevenTo30d: number;
-  over30d: number;
-}
 
 export function useModrinthPublicationTracker(limit = 20, projectType: ProjectTypeFilter = 'all') {
   const searchQuery = useModrinthSearch({
@@ -215,13 +206,6 @@ export function useModrinthLifecycleCounts() {
     error,
     dataUpdatedAt,
   };
-}
-
-export interface ProjectTypeCountItem {
-  type: BaseProjectType;
-  count: number | null;
-  sharePercent: number | null;
-  isLoading: boolean;
 }
 
 export function useModrinthProjectTypeCounts() {

@@ -2,33 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import type { Project, User } from '@/types/modrinth';
+import type { TopProjectShare, UserPortfolioStats } from '@/types/types';
 
 import { CACHE_TTL, ONE_YEAR_MS, useModrinthQuery } from './client';
-
-export interface TopProjectShare {
-  id: string;
-  title: string;
-  downloads: number;
-  sharePercent: number;
-}
-
-export interface UserPortfolioStats {
-  totalProjects: number;
-  totalDownloads: number;
-  totalVersions: number;
-  avgDownloads: number;
-  topProjects: TopProjectShare[];
-  topSharePercent: number | null;
-  activeCount: number;
-  inactiveCount: number;
-  archivedCount: number;
-  activePercent: number | null;
-  openSourceCount: number;
-  openSourcePercent: number | null;
-  topLicense: string | null;
-  lastUpdatedAt: string | null;
-  typeCounts: Record<string, number>;
-}
 
 export function isProjectInactive(project: Project, nowMs?: number): boolean {
   if (nowMs === undefined) {

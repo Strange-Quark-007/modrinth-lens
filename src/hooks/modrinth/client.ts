@@ -2,7 +2,8 @@ import { type QueryKey, useQuery, type UseQueryOptions } from '@tanstack/react-q
 
 import { BASE_URL } from '@/constants/constants';
 import { createApiClient } from '@/hooks/useApi';
-import type { SearchProjectsData, SearchResults } from '@/types/modrinth';
+import type { SearchResults } from '@/types/modrinth';
+import type { BaseProjectType, ModrinthSearchParams } from '@/types/types';
 
 export const CACHE_TTL = {
   TEN_MINUTES: 10 * 60 * 1000,
@@ -13,19 +14,14 @@ export const CACHE_TTL = {
 
 export const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
-export type ProjectTypeFilter = 'all' | 'mod' | 'modpack' | 'resourcepack' | 'shader' | 'plugin' | 'datapack';
-export type SearchSortIndex = NonNullable<NonNullable<SearchProjectsData['query']>['index']>;
-
-export interface ModrinthSearchParams {
-  query: string;
-  projectType: ProjectTypeFilter;
-  index: SearchSortIndex;
-  offset: number;
-  limit: number;
-}
-
-export const BASE_PROJECT_TYPES = ['mod', 'modpack', 'resourcepack', 'shader', 'plugin', 'datapack'] as const;
-export type BaseProjectType = (typeof BASE_PROJECT_TYPES)[number];
+export const BASE_PROJECT_TYPES: readonly BaseProjectType[] = [
+  'mod',
+  'modpack',
+  'resourcepack',
+  'shader',
+  'plugin',
+  'datapack',
+] as const;
 export const BASE_PROJECT_TYPE_FACET = BASE_PROJECT_TYPES.map((type) => `project_type:${type}`);
 
 export const { fetcher: modrinthFetcher, useApiQuery: useModrinthQuery } = createApiClient({

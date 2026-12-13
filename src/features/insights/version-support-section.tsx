@@ -6,11 +6,12 @@ import { InsightCard } from '@/components/insights/insight-card';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
-import { BASE_PROJECT_TYPES, type BaseProjectType } from '@/hooks/modrinth/client';
+import { BASE_PROJECT_TYPES } from '@/hooks/modrinth/client';
 import { useModrinthRecentVersionSupport } from '@/hooks/modrinth/useVersionSupport';
 import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber, formatRelativeTime } from '@/lib/format';
+import type { BaseProjectType } from '@/types/types';
 
 export function VersionSupportSection() {
   const { t } = useT();
@@ -45,9 +46,7 @@ export function VersionSupportSection() {
               onClick={() => setSelectedType(type)}
               className="rounded-full px-3"
             >
-              <Text as="span" variant="inherit">
-                {t(`categories.${type}`)}
-              </Text>
+              {t(`categories.${type}`)}
             </Button>
           );
         })}
@@ -69,10 +68,10 @@ export function VersionSupportSection() {
                   key={item.release.series}
                   label={item.release.series}
                   badge={isLatest ? t('stats.versionSupport.latestBadge') : undefined}
-                  highlight={isLatest}
                   value={item.percent !== null ? `${item.percent.toFixed(0)}%` : '—'}
                   sublabel={t('stats.versionSupport.released', { time: releasedTime })}
                   meta={countsLabel}
+                  highlight={isLatest}
                   isLoading={item.isLoading}
                 />
               );

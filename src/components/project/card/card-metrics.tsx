@@ -2,7 +2,6 @@
 
 import { Calendar, Download, Gamepad2, Heart, Layers, RotateCcwClock } from 'lucide-react';
 
-import { Text } from '@/components/typography/text';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber, formatDate, formatRelativeTime } from '@/lib/format';
@@ -84,24 +83,14 @@ export function CardMetrics({
   return (
     <div className="flex min-w-0 flex-col items-start gap-1.5 border-t border-border pt-3 font-mono text-xs tabular-nums text-muted-foreground md:items-end md:border-t-0 md:border-l md:pt-0 md:pl-5">
       <div className="flex items-center gap-4 text-foreground/90">
-        <Text
-          as="span"
-          variant="inherit"
-          title={t('explorer.row.downloadsTitle')}
-          className="inline-flex items-center gap-1.5"
-        >
+        <span title={t('explorer.row.downloadsTitle')} className="inline-flex items-center gap-1.5">
           <Download className="size-4 text-muted-foreground" aria-hidden="true" />
           {formatCompactNumber(downloads)}
-        </Text>
-        <Text
-          as="span"
-          variant="inherit"
-          title={t('explorer.row.followersTitle')}
-          className="inline-flex items-center gap-1.5"
-        >
+        </span>
+        <span title={t('explorer.row.followersTitle')} className="inline-flex items-center gap-1.5">
           <Heart className="size-4 text-muted-foreground" aria-hidden="true" />
           {formatCompactNumber(followers)}
-        </Text>
+        </span>
       </div>
 
       {(latestGameVersion || versionCount !== undefined) && (
@@ -112,55 +101,45 @@ export function CardMetrics({
                 render={
                   <span className="inline-flex items-center gap-1.5">
                     <Gamepad2 className="size-4" aria-hidden="true" />
-                    <Text as="span" variant="inherit">
+                    <span>
                       {extraGameVersions > 0
                         ? t('explorer.row.gameVersionMore', { version: latestGameVersion, extra: extraGameVersions })
                         : t('explorer.row.gameVersion', { version: latestGameVersion })}
-                    </Text>
+                    </span>
                   </span>
                 }
               />
-              <TooltipContent className="max-w-xs">
-                <Text as="span" variant="inherit">
-                  {tooltipVersionsText}
-                </Text>
-              </TooltipContent>
+              <TooltipContent className="max-w-xs">{tooltipVersionsText}</TooltipContent>
             </Tooltip>
           )}
           {versionCount !== undefined && (
-            <Text
-              as="span"
-              variant="inherit"
+            <span
               title={t('explorer.row.versionsTitle', { count: versionCount })}
               className="inline-flex items-center gap-1.5"
             >
               <Layers className="size-4" aria-hidden="true" />
               {formatCompactNumber(versionCount)}
-            </Text>
+            </span>
           )}
         </div>
       )}
 
       {dateDisplay === 'published' ? (
-        <Text
-          as="span"
-          variant="inherit"
+        <span
           title={t('explorer.row.publishedTitle', { date: formatDate(publishedAt) })}
           className="inline-flex items-center gap-1.5"
         >
           <Calendar className="size-4" aria-hidden="true" />
           {formatRelativeTime(publishedAt, nowMs)}
-        </Text>
+        </span>
       ) : (
-        <Text
-          as="span"
-          variant="inherit"
+        <span
           title={t('explorer.row.updatedTitle', { date: formatDate(updatedAt) })}
           className="inline-flex items-center gap-1.5"
         >
           <RotateCcwClock className="size-4" aria-hidden="true" />
           {formatRelativeTime(updatedAt, nowMs)}
-        </Text>
+        </span>
       )}
     </div>
   );

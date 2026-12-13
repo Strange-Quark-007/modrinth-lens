@@ -7,7 +7,6 @@ import { type SubmitEvent, useState } from 'react';
 
 import { Heading } from '@/components/typography/heading';
 import { Paragraph } from '@/components/typography/paragraph';
-import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useT } from '@/i18n/utils';
@@ -46,9 +45,7 @@ export function HeroSection() {
 
         <div className="flex flex-wrap items-center gap-3">
           <Button render={<Link href="/explorer" />} nativeButton={false}>
-            <Text as="span" variant="inherit">
-              {t('hero.cta.secondary')}
-            </Text>
+            {t('hero.cta.secondary')}
             <ArrowRight className="size-4" />
           </Button>
         </div>
@@ -74,9 +71,7 @@ export function HeroSection() {
               href={item.href}
               className="rounded-md border border-border bg-secondary px-2.5 py-1 text-muted-foreground transition-colors hover:border-foreground/20 hover:text-foreground"
             >
-              <Text as="span" variant="inherit">
-                {t(item.labelKey)}
-              </Text>
+              {t(item.labelKey)}
             </Link>
           ))}
         </div>

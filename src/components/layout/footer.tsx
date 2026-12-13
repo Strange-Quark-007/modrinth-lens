@@ -14,9 +14,7 @@ export async function Footer() {
         </Text>
         <div className="flex items-center gap-4">
           <Link href="/explorer" className="transition-colors hover:text-foreground">
-            <Text as="span" variant="inherit">
-              {t('nav.explorer')}
-            </Text>
+            {t('nav.explorer')}
           </Link>
           <a
             href="https://docs.modrinth.com/api/"
@@ -24,9 +22,7 @@ export async function Footer() {
             rel="noopener noreferrer"
             className="transition-colors hover:text-foreground"
           >
-            <Text as="span" variant="inherit">
-              {t('footer.apiDocs')}
-            </Text>
+            {t('footer.apiDocs')}
           </a>
         </div>
       </div>

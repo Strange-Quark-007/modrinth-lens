@@ -1,0 +1,68 @@
+import type { LatestReleaseInfo } from '@/lib/version-support';
+import type { Project, ProjectResult, SearchProjectsData } from '@/types/modrinth';
+
+export type BaseProjectType = 'mod' | 'modpack' | 'resourcepack' | 'shader' | 'plugin' | 'datapack';
+export type ProjectTypeFilter = 'all' | BaseProjectType;
+export type SearchSortIndex = NonNullable<NonNullable<SearchProjectsData['query']>['index']>;
+
+export interface ModrinthSearchParams {
+  query: string;
+  projectType: ProjectTypeFilter;
+  index: SearchSortIndex;
+  offset: number;
+  limit: number;
+}
+
+export interface PublicationTrackerItem {
+  hit: ProjectResult;
+  project: Project | undefined;
+  approvalDelayMs: number | null;
+}
+
+export interface PublicationDelayBuckets {
+  under1d: number;
+  oneTo7d: number;
+  sevenTo30d: number;
+  over30d: number;
+}
+
+export interface ProjectTypeCountItem {
+  type: BaseProjectType;
+  count: number | null;
+  sharePercent: number | null;
+  isLoading: boolean;
+}
+
+export interface RecentVersionSupportItem {
+  release: LatestReleaseInfo;
+  supportedCount: number | null;
+  totalCount: number | null;
+  percent: number | null;
+  isLoading: boolean;
+  isError: boolean;
+}
+
+export interface TopProjectShare {
+  id: string;
+  title: string;
+  downloads: number;
+  sharePercent: number;
+}
+
+export interface UserPortfolioStats {
+  totalProjects: number;
+  totalDownloads: number;
+  totalVersions: number;
+  avgDownloads: number;
+  topProjects: TopProjectShare[];
+  topSharePercent: number | null;
+  activeCount: number;
+  inactiveCount: number;
+  archivedCount: number;
+  activePercent: number | null;
+  openSourceCount: number;
+  openSourcePercent: number | null;
+  topLicense: string | null;
+  lastUpdatedAt: string | null;
+  typeCounts: Record<string, number>;
+}

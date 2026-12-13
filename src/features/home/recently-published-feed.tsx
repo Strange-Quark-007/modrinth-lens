@@ -4,18 +4,20 @@ import Link from 'next/link';
 
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useModrinthPublicationTracker } from '@/hooks/modrinth/useLifecycle';
 import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
 
-import { RecentlyPublishedItem } from './recently-published-item';
+import { RecentlyPublishedItem, RecentlyPublishedSkeleton } from './recently-published-item';
+
+const FEED_COUNT = 6;
 
 export function RecentlyPublishedFeed() {
   const { t, richT } = useT();
   const { items, isLoading, error } = useModrinthPublicationTracker(100);
   const nowMs = useNowMs();
-  const feedItems = items.slice(0, 5);
+
+  const feedItems = items.slice(0, FEED_COUNT);
 
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-card shadow-xs">
@@ -24,9 +26,7 @@ export function RecentlyPublishedFeed() {
           {t('hero.recent.title')}
         </Heading>
         <Link href="/explorer" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
-          <Text as="span" variant="inherit">
-            {t('hero.recent.viewAll')}
-          </Text>
+          {t('hero.recent.viewAll')}
         </Link>
       </div>
 
@@ -37,18 +37,7 @@ export function RecentlyPublishedFeed() {
       ) : (
         <div className="divide-y divide-border">
           {isLoading
-            ? Array.from({ length: 5 }).map((_, idx) => (
-                <div key={idx} className="flex items-center justify-between gap-3 px-4 py-2.5">
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="size-8 rounded-md" />
-                    <div className="space-y-1.5">
-                      <Skeleton className="h-3.5 w-36" />
-                      <Skeleton className="h-3 w-24" />
-                    </div>
-                  </div>
-                  <Skeleton className="h-5 w-20" />
-                </div>
-              ))
+            ? Array.from({ length: FEED_COUNT }).map((_, idx) => <RecentlyPublishedSkeleton key={idx} />)
             : feedItems.map(({ hit, project, approvalDelayMs }) => (
                 <RecentlyPublishedItem
                   key={hit.project_id}

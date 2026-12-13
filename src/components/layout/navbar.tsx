@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { ThemeToggle } from '@/components/theme/toggle-theme';
-import { Text } from '@/components/typography/text';
 import { useT } from '@/i18n/utils';
 
 const NAV_ITEMS = [
@@ -33,9 +32,7 @@ function NavLinks() {
                 : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
             )}
           >
-            <Text as="span" variant="inherit">
-              {t(item.labelKey)}
-            </Text>
+            {t(item.labelKey)}
           </Link>
         );
       })}
@@ -51,9 +48,7 @@ export function Navbar() {
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-foreground">
-            <Text as="span" variant="inherit">
-              {t('app.name')}
-            </Text>
+            {t('app.name')}
           </Link>
 
           <Suspense fallback={null}>

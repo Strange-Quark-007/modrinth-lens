@@ -7,10 +7,10 @@ import { Heading } from '@/components/typography/heading';
 import { Paragraph } from '@/components/typography/paragraph';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { BaseProjectType } from '@/hooks/modrinth/client';
 import { useModrinthProjectTypeCounts } from '@/hooks/modrinth/useLifecycle';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber } from '@/lib/format';
+import type { BaseProjectType } from '@/types/types';
 
 import { PublicationTimesSection } from './publication-times-section';
 import { VersionSupportSection } from './version-support-section';
@@ -89,21 +89,19 @@ export function InsightsPage() {
                 >
                   <span className="inline-flex min-w-0 items-center gap-2">
                     <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', TYPE_COLORS[item.type])} />
-                    <Text as="span" variant="inherit" className="truncate text-sm font-medium text-foreground">
-                      {t(`categories.${item.type}`)}
-                    </Text>
+                    <span className="truncate text-sm font-medium text-foreground">{t(`categories.${item.type}`)}</span>
                   </span>
 
                   {item.isLoading ? (
                     <Skeleton className="h-5 w-20" />
                   ) : (
                     <span className="inline-flex shrink-0 items-baseline gap-2 font-mono text-sm tabular-nums">
-                      <Text as="span" variant="inherit" className="font-semibold text-foreground">
+                      <span className="font-semibold text-foreground">
                         {item.count !== null ? formatCompactNumber(item.count) : '—'}
-                      </Text>
-                      <Text as="span" variant="inherit" className="text-xs text-muted-foreground">
+                      </span>
+                      <span className="text-xs text-muted-foreground">
                         {item.sharePercent !== null ? `${item.sharePercent.toFixed(1)}%` : '—'}
-                      </Text>
+                      </span>
                     </span>
                   )}
                 </Link>

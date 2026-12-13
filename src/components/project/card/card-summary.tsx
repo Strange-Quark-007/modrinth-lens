@@ -75,12 +75,10 @@ export function CardSummary({
             rel="noopener noreferrer"
             className="truncate text-base font-semibold text-foreground hover:underline"
           >
-            <Text as="span" variant="inherit">
-              {title}
-            </Text>
+            {title}
           </a>
           {showAuthor && author && (
-            <Text as="span" variant="inherit" className="text-xs text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {richT('explorer.row.byAuthor', {
                 author,
                 link: (chunk) => (
@@ -92,7 +90,7 @@ export function CardSummary({
                   </Link>
                 ),
               })}
-            </Text>
+            </span>
           )}
         </div>
 
@@ -103,16 +101,12 @@ export function CardSummary({
         <div className="flex flex-wrap items-center gap-1.5">
           {projectTypes.map((type) => (
             <Badge key={type} variant="outline" className="h-6 border-border bg-secondary px-2.5 text-xs">
-              <Text as="span" variant="inherit">
-                {getPlatformLabel(type)}
-              </Text>
+              {getPlatformLabel(type)}
             </Badge>
           ))}
           {status && status !== 'approved' && (
             <Badge variant="outline" className="h-6 bg-secondary px-2.5 text-xs">
-              <Text as="span" variant="inherit">
-                {getPlatformLabel(status)}
-              </Text>
+              {getPlatformLabel(status)}
             </Badge>
           )}
           {visibleLoaders.map((tag) => {
@@ -125,9 +119,7 @@ export function CardSummary({
                 className="h-6 gap-1.5 bg-secondary px-2.5 text-xs [&>svg]:size-4!"
               >
                 <PlatformIcon tag={tag} className="size-4 shrink-0" />
-                <Text as="span" variant="inherit">
-                  {getPlatformLabel(tag)}
-                </Text>
+                {getPlatformLabel(tag)}
               </Badge>
             );
           })}
@@ -136,17 +128,11 @@ export function CardSummary({
               <TooltipTrigger
                 render={
                   <Badge variant="outline" className="h-6 bg-secondary px-2 text-xs text-muted-foreground">
-                    <Text as="span" variant="inherit">
-                      +{extraLoaderCount}
-                    </Text>
+                    +{extraLoaderCount}
                   </Badge>
                 }
               />
-              <TooltipContent>
-                <Text as="span" variant="inherit">
-                  {hiddenLoaders.map(getPlatformLabel).join(', ')}
-                </Text>
-              </TooltipContent>
+              <TooltipContent>{hiddenLoaders.map(getPlatformLabel).join(', ')}</TooltipContent>
             </Tooltip>
           )}
         </div>

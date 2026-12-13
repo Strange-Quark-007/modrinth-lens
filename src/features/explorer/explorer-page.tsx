@@ -5,8 +5,8 @@ import { useMemo, useRef, useState } from 'react';
 
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
-import type { ProjectTypeFilter, SearchSortIndex } from '@/hooks/modrinth/client';
 import { useT } from '@/i18n/utils';
+import type { ProjectTypeFilter, SearchSortIndex } from '@/types/types';
 
 import { ProjectList } from './project-list';
 import { DEFAULT_EXPLORER_FILTERS, type ExplorerFiltersState, SearchFilters } from './search-filters';

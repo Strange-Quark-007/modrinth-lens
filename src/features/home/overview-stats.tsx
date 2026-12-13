@@ -7,7 +7,15 @@ import { useModrinthLifecycleCounts, useModrinthPublicationTracker } from '@/hoo
 import { useModrinthLatestReleaseSupport } from '@/hooks/modrinth/useVersionSupport';
 import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
-import { formatCompactNumber, formatDurationMs, formatRelativeTime } from '@/lib/format';
+import { formatCompactNumber, formatDurationMs, formatRelativeTime, formatTimestamp } from '@/lib/format';
+
+interface OverviewStatItem {
+  id: string;
+  label: string;
+  value: string;
+  sublabel: string;
+  meta?: string;
+}
 
 export function OverviewStats() {
   const { t } = useT();
@@ -20,52 +28,58 @@ export function OverviewStats() {
   const error = publicationTracker.error ?? counts.error ?? latestSupport.error;
   const updatedAt = Math.max(publicationTracker.dataUpdatedAt, counts.dataUpdatedAt, latestSupport.dataUpdatedAt);
 
-  const weeklyDeltaLabel =
-    counts.weeklyDelta !== null
-      ? t('stats.weekly.delta', { delta: `${counts.weeklyDelta >= 0 ? '+' : ''}${counts.weeklyDelta}` })
-      : t('stats.weekly.fallback');
+  const latestRelease = latestSupport.latestRelease;
+  const latestVersion = latestRelease?.series ?? '—';
+  const latestReleasedLabel = latestRelease ? formatRelativeTime(latestRelease.date, nowMs) : '—';
+  const hasLatestCounts = latestSupport.supportedCount !== null && counts.totalProjects !== null;
+  const latestCountsLabel = hasLatestCounts
+    ? `${formatCompactNumber(latestSupport.supportedCount)} / ${formatCompactNumber(counts.totalProjects)}`
+    : undefined;
 
   const sampleCount = publicationTracker.sampleSize || 100;
+  const hasP90 = publicationTracker.p90Ms !== null;
+  const medianSublabel = hasP90
+    ? t('stats.median.p90', { duration: formatDurationMs(publicationTracker.p90Ms) })
+    : t('stats.median.sample', { count: sampleCount });
+  const medianMeta = hasP90 ? t('stats.median.sample', { count: sampleCount }) : undefined;
 
-  const latestRelease = latestSupport.latestRelease;
-  const latestReleasedLabel = latestRelease ? formatRelativeTime(latestRelease.date, nowMs) : '—';
-  const latestCountsLabel =
-    latestSupport.supportedCount !== null && counts.totalProjects !== null
-      ? `${formatCompactNumber(latestSupport.supportedCount)} / ${formatCompactNumber(counts.totalProjects)}`
-      : undefined;
+  let weeklyDeltaLabel = t('stats.weekly.fallback');
+  if (counts.weeklyDelta !== null) {
+    const sign = counts.weeklyDelta >= 0 ? '+' : '';
+    weeklyDeltaLabel = t('stats.weekly.delta', { delta: `${sign}${counts.weeklyDelta}` });
+  }
 
-  const stats = [
+  const updated30Sublabel =
+    counts.updatedLast30Percent !== null
+      ? t('stats.updated30.sublabel', { percent: counts.updatedLast30Percent.toFixed(0) })
+      : '—';
+
+  const stats: OverviewStatItem[] = [
     {
-      label: t('stats.latest.label', { version: latestRelease?.series ?? '—' }),
-      value: latestSupport.supportedCount !== null ? formatCompactNumber(latestSupport.supportedCount) : '—',
+      id: 'latest-support',
+      label: t('stats.latest.label', { version: latestVersion }),
+      value: formatCompactNumber(latestSupport.supportedCount),
       sublabel: t('stats.latest.sublabel', { time: latestReleasedLabel }),
       meta: latestCountsLabel,
-      title: t('stats.latest.title', { version: latestRelease?.series ?? '—' }),
     },
     {
+      id: 'median-approval',
       label: t('stats.median.label'),
       value: formatDurationMs(publicationTracker.medianMs),
-      sublabel:
-        publicationTracker.p90Ms !== null
-          ? t('stats.median.p90', { duration: formatDurationMs(publicationTracker.p90Ms) })
-          : t('stats.median.sample', { count: sampleCount }),
-      meta: publicationTracker.p90Ms !== null ? t('stats.median.sample', { count: sampleCount }) : undefined,
-      title: t('stats.median.title', { count: sampleCount }),
+      sublabel: medianSublabel,
+      meta: medianMeta,
     },
     {
+      id: 'created-weekly',
       label: t('stats.weekly.label'),
-      value: counts.newThisWeek !== null ? formatCompactNumber(counts.newThisWeek) : '—',
+      value: formatCompactNumber(counts.newThisWeek),
       sublabel: weeklyDeltaLabel,
-      title: t('stats.weekly.title'),
     },
     {
+      id: 'updated-30d',
       label: t('stats.updated30.label'),
-      value: counts.updatedLast30 !== null ? formatCompactNumber(counts.updatedLast30) : '—',
-      sublabel:
-        counts.updatedLast30Percent !== null
-          ? t('stats.updated30.sublabel', { percent: counts.updatedLast30Percent.toFixed(0) })
-          : '—',
-      title: t('stats.updated30.title'),
+      value: formatCompactNumber(counts.updatedLast30),
+      sublabel: updated30Sublabel,
     },
   ];
 
@@ -77,15 +91,7 @@ export function OverviewStats() {
         </Heading>
         {updatedAt > 0 && (
           <Text variant="small" muted className="font-mono text-sm">
-            {t('stats.updated', {
-              timestamp: new Date(updatedAt).toLocaleString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-                timeZoneName: 'short',
-              }),
-            })}
+            {t('stats.updated', { timestamp: formatTimestamp(updatedAt) })}
           </Text>
         )}
       </div>
@@ -98,12 +104,11 @@ export function OverviewStats() {
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {stats.map((stat) => (
             <InsightCard
-              key={stat.label}
+              key={stat.id}
               label={stat.label}
               value={stat.value}
               sublabel={stat.sublabel}
               meta={stat.meta}
-              title={stat.title}
               isLoading={isLoading}
             />
           ))}

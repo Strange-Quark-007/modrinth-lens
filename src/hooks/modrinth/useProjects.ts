@@ -2,14 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import type { Project, SearchResults, Statistics, Version } from '@/types/modrinth';
+import type { ModrinthSearchParams } from '@/types/types';
 
-import {
-  buildModrinthSearchUrl,
-  CACHE_TTL,
-  modrinthFetcher,
-  type ModrinthSearchParams,
-  useModrinthQuery,
-} from './client';
+import { buildModrinthSearchUrl, CACHE_TTL, modrinthFetcher, useModrinthQuery } from './client';
 
 export function useModrinthSearch(params: ModrinthSearchParams) {
   const endpoint = buildModrinthSearchUrl(params);

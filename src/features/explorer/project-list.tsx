@@ -84,9 +84,7 @@ export function ProjectList({ filters, page, onPageChange }: ProjectListProps) {
             disabled={page <= 1 || searchQuery.isLoading}
             onClick={() => handlePageAction(page - 1, scrollTop)}
           >
-            <Text as="span" variant="inherit">
-              {t('explorer.results.prev')}
-            </Text>
+            {t('explorer.results.prev')}
           </Button>
           <Button
             type="button"
@@ -95,9 +93,7 @@ export function ProjectList({ filters, page, onPageChange }: ProjectListProps) {
             disabled={page >= totalPages || searchQuery.isLoading}
             onClick={() => handlePageAction(page + 1, scrollTop)}
           >
-            <Text as="span" variant="inherit">
-              {t('explorer.results.next')}
-            </Text>
+            {t('explorer.results.next')}
           </Button>
         </div>
       </div>

@@ -1,11 +1,52 @@
 /**
  * Format large counts compactly (e.g. 12500 -> "12.5K").
  */
-export function formatCompactNumber(value: number): string {
+export function formatCompactNumber(value: number | null | undefined): string {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return '—';
+  }
   return new Intl.NumberFormat('en-US', {
     notation: 'compact',
     maximumFractionDigits: 1,
   }).format(value);
+}
+
+/**
+ * Format an ISO timestamp as a short readable UTC date and time (e.g. "May 11, 2026, 04:55 PM UTC").
+ */
+export function formatDateTime(iso?: string | null): string {
+  if (!iso) {
+    return '—';
+  }
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return '—';
+  }
+  return date.toLocaleString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'UTC',
+    timeZoneName: 'short',
+  });
+}
+
+/**
+ * Format a Unix millisecond timestamp as a short date + local time (e.g. "Dec 13, 06:14 PM GMT+5:30").
+ */
+export function formatTimestamp(ms: number | null | undefined): string {
+  if (!ms || Number.isNaN(ms)) {
+    return '—';
+  }
+  return new Date(ms).toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  });
 }
 
 /**

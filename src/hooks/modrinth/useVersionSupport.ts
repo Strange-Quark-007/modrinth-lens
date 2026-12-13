@@ -1,28 +1,19 @@
 import { useQueries } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import { getLatestStableRelease, getRecentReleaseSeries, type LatestReleaseInfo } from '@/lib/version-support';
+import { getLatestStableRelease, getRecentReleaseSeries } from '@/lib/version-support';
 import type { GameVersionTag, SearchResults } from '@/types/modrinth';
+import type { ProjectTypeFilter, RecentVersionSupportItem } from '@/types/types';
 
 import {
   BASE_PROJECT_TYPE_FACET,
   buildModrinthFacetCountUrl,
   CACHE_TTL,
   modrinthFetcher,
-  type ProjectTypeFilter,
   useHourlyTimestampBucket,
   useModrinthCountQuery,
   useModrinthQuery,
 } from './client';
-
-export interface RecentVersionSupportItem {
-  release: LatestReleaseInfo;
-  supportedCount: number | null;
-  totalCount: number | null;
-  percent: number | null;
-  isLoading: boolean;
-  isError: boolean;
-}
 
 export function useModrinthLatestGameVersion() {
   const query = useModrinthQuery<GameVersionTag[]>(['modrinth-game-versions'], '/v2/tag/game_version');

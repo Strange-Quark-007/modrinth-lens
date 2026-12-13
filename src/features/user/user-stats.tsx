@@ -4,12 +4,12 @@ import { useMemo } from 'react';
 import { InsightCard } from '@/components/insights/insight-card';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { UserPortfolioStats } from '@/hooks/modrinth/useUserPortfolio';
 import { useModrinthGlobalVersionSupport, useModrinthLatestGameVersion } from '@/hooks/modrinth/useVersionSupport';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber } from '@/lib/format';
 import { computeAuthorVersionSupport } from '@/lib/version-support';
 import type { Project } from '@/types/modrinth';
+import type { UserPortfolioStats } from '@/types/types';
 
 const TOP_SHARE_COLORS = ['bg-emerald-500', 'bg-sky-500', 'bg-amber-500', 'bg-violet-500', 'bg-rose-500'] as const;
 
@@ -76,31 +76,23 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
       )}
 
       <div className="rounded-lg border border-border bg-card p-4 shadow-xs">
-        <Text as="dt" variant="inherit" className="text-sm font-medium text-muted-foreground">
-          {t('user.stats.topShare.label')}
-        </Text>
-        <Text as="dd" variant="inherit" className="mt-1.5 flex items-baseline gap-2">
+        <dt className="text-sm font-medium text-muted-foreground">{t('user.stats.topShare.label')}</dt>
+        <dd className="mt-1.5 flex items-baseline gap-2">
           {isLoading ? (
             <Skeleton className="h-7 w-20" />
           ) : stats.topProjects[0] ? (
             <>
-              <Text
-                as="span"
-                variant="inherit"
-                className="font-mono text-2xl font-semibold tabular-nums text-foreground"
-              >
+              <span className="font-mono text-2xl font-semibold tabular-nums text-foreground">
                 {stats.topProjects[0].sharePercent.toFixed(0)}%
-              </Text>
+              </span>
               <Text variant="small" muted className="truncate text-xs">
                 {richT('user.stats.topShare.caption', { title: stats.topProjects[0].title })}
               </Text>
             </>
           ) : (
-            <Text as="span" variant="inherit" className="font-mono text-2xl font-semibold tabular-nums text-foreground">
-              —
-            </Text>
+            <span className="font-mono text-2xl font-semibold tabular-nums text-foreground">—</span>
           )}
-        </Text>
+        </dd>
         <div className="mt-2 space-y-2 border-t border-border pt-2">
           {isLoading ? (
             <Skeleton className="h-3.5 w-32" />
@@ -135,32 +127,28 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
               </div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-snug">
                 {stats.topProjects.map((item, idx) => (
-                  <Text key={item.id} as="span" variant="inherit" className="inline-flex min-w-0 items-center gap-1.5">
+                  <span key={item.id} className="inline-flex min-w-0 items-center gap-1.5">
                     <span
                       aria-hidden="true"
                       className={cn('size-2 shrink-0 rounded-full', TOP_SHARE_COLORS[idx % TOP_SHARE_COLORS.length])}
                     />
-                    <Text as="span" variant="inherit" className="max-w-28 truncate text-muted-foreground">
-                      {item.title}
-                    </Text>
-                    <Text as="span" variant="inherit" className="shrink-0 font-mono tabular-nums text-foreground/90">
+                    <span className="max-w-28 truncate text-muted-foreground">{item.title}</span>
+                    <span className="shrink-0 font-mono tabular-nums text-foreground/90">
                       {item.sharePercent.toFixed(0)}%
-                    </Text>
-                  </Text>
+                    </span>
+                  </span>
                 ))}
                 {hasOthers && (
-                  <Text as="span" variant="inherit" className="inline-flex min-w-0 items-center gap-1.5">
+                  <span className="inline-flex min-w-0 items-center gap-1.5">
                     <span
                       aria-hidden="true"
                       className="size-2 shrink-0 rounded-full bg-slate-400/70 dark:bg-slate-500/70"
                     />
-                    <Text as="span" variant="inherit" className="text-muted-foreground">
-                      {t('user.stats.topShare.others')}
-                    </Text>
-                    <Text as="span" variant="inherit" className="shrink-0 font-mono tabular-nums text-foreground/90">
+                    <span className="text-muted-foreground">{t('user.stats.topShare.others')}</span>
+                    <span className="shrink-0 font-mono tabular-nums text-foreground/90">
                       {otherSharePercent.toFixed(0)}%
-                    </Text>
-                  </Text>
+                    </span>
+                  </span>
                 )}
               </div>
             </>
