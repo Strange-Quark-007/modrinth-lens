@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { useMemo } from 'react';
 import { Bar, BarChart, CartesianGrid, ReferenceArea, XAxis, YAxis } from 'recharts';
 
+import { CHART_AXIS_TICK, ChartPanel } from '@/components/charts/chart-panel';
 import { getPlatformColor, getPlatformLabel } from '@/components/icons/platform-icons';
 import { InsightCard } from '@/components/insights/insight-card';
 import { buildTimelineSteps } from '@/components/project/timeline-modal/build-timeline-steps';
@@ -235,7 +236,7 @@ export function ProjectPage() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-border bg-card p-5 shadow-xs">
+          <ChartPanel>
             <ChartContainer
               config={versionChartConfig}
               className="h-[260px] w-full [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-foreground/18"
@@ -274,12 +275,12 @@ export function ProjectPage() {
 
                     return (
                       <g transform={`translate(${tx},${ty})`}>
-                        <text x={0} y={0} textAnchor="middle" className="fill-muted-foreground">
+                        <text x={0} y={0} textAnchor="middle">
                           <tspan x={0} dy={14} fontSize={12}>
                             {versionLabel}
                           </tspan>
                           {mcSummary ? (
-                            <tspan x={0} dy={15} fontSize={11} opacity={0.75}>
+                            <tspan x={0} dy={15} fontSize={11} className="fill-muted-foreground">
                               {mcSummary}
                             </tspan>
                           ) : null}
@@ -292,7 +293,7 @@ export function ProjectPage() {
                   tickLine={false}
                   axisLine={false}
                   width={52}
-                  tick={{ fontSize: 12 }}
+                  tick={CHART_AXIS_TICK}
                   tickFormatter={(value) => formatCompactNumber(Number(value))}
                 />
                 <ChartTooltip
@@ -354,7 +355,7 @@ export function ProjectPage() {
                 ))}
               </BarChart>
             </ChartContainer>
-          </div>
+          </ChartPanel>
         </section>
       )}
     </div>

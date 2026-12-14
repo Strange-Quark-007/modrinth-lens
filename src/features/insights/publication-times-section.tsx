@@ -4,13 +4,18 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Bar, BarChart, type BarShapeProps, CartesianGrid, LabelList, Rectangle, XAxis, YAxis } from 'recharts';
 
+import {
+  CHART_AXIS_TICK,
+  CHART_LABEL_LIST_CLASS,
+  CHART_TOOLTIP_CURSOR,
+  ChartPanel,
+} from '@/components/charts/chart-panel';
 import { InsightCard } from '@/components/insights/insight-card';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
 import { BASE_PROJECT_TYPES } from '@/hooks/modrinth/client';
 import { useModrinthPublicationTracker } from '@/hooks/modrinth/useLifecycle';
 import { useT } from '@/i18n/utils';
@@ -178,42 +183,44 @@ export function PublicationTimesSection() {
             />
           </dl>
 
-          <div className="space-y-4 rounded-lg border border-border bg-card p-5 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="space-y-0.5">
-                <div className="text-sm font-medium text-foreground">
-                  {t('insights.publication.distributionHeading')}
+          <ChartPanel
+            isLoading={tracker.isLoading}
+            skeletonClassName="h-[220px] w-full rounded-md"
+            header={
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <div className="text-sm font-medium text-foreground">
+                    {t('insights.publication.distributionHeading')}
+                  </div>
+                  <Text variant="small" muted className="font-mono text-xs">
+                    {t('insights.publication.measured', { count: activeSampleSize, total: sampleSize })}
+                  </Text>
                 </div>
-                <Text variant="small" muted className="font-mono text-xs">
-                  {t('insights.publication.measured', { count: activeSampleSize, total: sampleSize })}
-                </Text>
-              </div>
 
-              <div className="flex items-center gap-1.5">
-                <Button
-                  type="button"
-                  size="xs"
-                  variant={distributionMetric === 'upload' ? 'default' : 'outline'}
-                  onClick={() => setDistributionMetric('upload')}
-                  className="rounded-full px-3"
-                >
-                  {t('insights.publication.toggleUpload')}
-                </Button>
-                <Button
-                  type="button"
-                  size="xs"
-                  variant={distributionMetric === 'submission' ? 'default' : 'outline'}
-                  onClick={() => setDistributionMetric('submission')}
-                  className="rounded-full px-3"
-                >
-                  {t('insights.publication.toggleSubmission')}
-                </Button>
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant={distributionMetric === 'upload' ? 'default' : 'outline'}
+                    onClick={() => setDistributionMetric('upload')}
+                    className="rounded-full px-3"
+                  >
+                    {t('insights.publication.toggleUpload')}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant={distributionMetric === 'submission' ? 'default' : 'outline'}
+                    onClick={() => setDistributionMetric('submission')}
+                    className="rounded-full px-3"
+                  >
+                    {t('insights.publication.toggleSubmission')}
+                  </Button>
+                </div>
               </div>
-            </div>
-
-            {tracker.isLoading ? (
-              <Skeleton className="h-[220px] w-full rounded-md" />
-            ) : activeSampleSize === 0 ? (
+            }
+          >
+            {activeSampleSize === 0 ? (
               <Text variant="small" muted className="block py-8 text-center text-xs">
                 {t('insights.publication.empty')}
               </Text>
@@ -221,10 +228,10 @@ export function PublicationTimesSection() {
               <ChartContainer config={HISTOGRAM_CONFIG} className="h-[220px] w-full">
                 <BarChart data={histogramData} margin={{ top: 20, right: 12, left: 12, bottom: 4 }}>
                   <CartesianGrid vertical={false} />
-                  <XAxis dataKey="bucket" tickLine={false} axisLine={false} tick={{ fontSize: 12 }} />
+                  <XAxis dataKey="bucket" tickLine={false} axisLine={false} tick={CHART_AXIS_TICK} />
                   <YAxis hide />
                   <ChartTooltip
-                    cursor={{ fill: 'var(--muted)', opacity: 0.35 }}
+                    cursor={CHART_TOOLTIP_CURSOR}
                     content={
                       <ChartTooltipContent
                         hideLabel
@@ -250,17 +257,12 @@ export function PublicationTimesSection() {
                       />
                     )}
                   >
-                    <LabelList
-                      dataKey="summary"
-                      position="top"
-                      offset={6}
-                      className="fill-muted-foreground font-mono text-xs"
-                    />
+                    <LabelList dataKey="summary" position="top" offset={6} className={CHART_LABEL_LIST_CLASS} />
                   </Bar>
                 </BarChart>
               </ChartContainer>
             )}
-          </div>
+          </ChartPanel>
         </>
       )}
     </section>

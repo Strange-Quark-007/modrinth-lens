@@ -102,23 +102,57 @@
   --platform-bta-babric: #72cc4a;
   --platform-nilloader: #f45e9a;
 
-  --color-platform-fabric: oklch(from var(--platform-fabric) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
-  --color-platform-quilt: oklch(from var(--platform-quilt) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
-  --color-platform-forge: oklch(from var(--platform-forge) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
-  --color-platform-neoforge: oklch(from var(--platform-neoforge) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
-  --color-platform-liteloader: oklch(from var(--platform-liteloader) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
-  --color-platform-bukkit: oklch(from var(--platform-bukkit) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
-  --color-platform-bungeecord: oklch(from var(--platform-bungeecord) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
-  --color-platform-folia: oklch(from var(--platform-folia) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
-  --color-platform-paper: oklch(from var(--platform-paper) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
-  --color-platform-purpur: oklch(from var(--platform-purpur) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
-  --color-platform-spigot: oklch(from var(--platform-spigot) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
-  --color-platform-velocity: oklch(from var(--platform-velocity) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
-  --color-platform-waterfall: oklch(from var(--platform-waterfall) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
-  --color-platform-sponge: oklch(from var(--platform-sponge) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
-  --color-platform-ornithe: oklch(from var(--platform-ornithe) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
-  --color-platform-bta-babric: oklch(from var(--platform-bta-babric) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
-  --color-platform-nilloader: oklch(from var(--platform-nilloader) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
+  --color-platform-fabric: oklch(
+    from var(--platform-fabric) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h
+  );
+  --color-platform-quilt: oklch(
+    from var(--platform-quilt) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h
+  );
+  --color-platform-forge: oklch(
+    from var(--platform-forge) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h
+  );
+  --color-platform-neoforge: oklch(
+    from var(--platform-neoforge) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h
+  );
+  --color-platform-liteloader: oklch(
+    from var(--platform-liteloader) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h
+  );
+  --color-platform-bukkit: oklch(
+    from var(--platform-bukkit) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h
+  );
+  --color-platform-bungeecord: oklch(
+    from var(--platform-bungeecord) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h
+  );
+  --color-platform-folia: oklch(
+    from var(--platform-folia) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h
+  );
+  --color-platform-paper: oklch(
+    from var(--platform-paper) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h
+  );
+  --color-platform-purpur: oklch(
+    from var(--platform-purpur) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h
+  );
+  --color-platform-spigot: oklch(
+    from var(--platform-spigot) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h
+  );
+  --color-platform-velocity: oklch(
+    from var(--platform-velocity) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h
+  );
+  --color-platform-waterfall: oklch(
+    from var(--platform-waterfall) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h
+  );
+  --color-platform-sponge: oklch(
+    from var(--platform-sponge) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h
+  );
+  --color-platform-ornithe: oklch(
+    from var(--platform-ornithe) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h
+  );
+  --color-platform-bta-babric: oklch(
+    from var(--platform-bta-babric) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h
+  );
+  --color-platform-nilloader: oklch(
+    from var(--platform-nilloader) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h
+  );
 }
 
 .dark {
@@ -167,5 +201,30 @@
   }
   html {
     @apply font-sans;
+  }
+
+  [data-slot='chart'] .recharts-cartesian-axis-tick-label text {
+    fill: color-mix(in oklch, var(--muted-foreground) 90%, transparent);
+  }
+  [data-slot='chart'] .recharts-cartesian-grid line[stroke='#ccc'] {
+    stroke: color-mix(in oklch, var(--border) 50%, transparent);
+  }
+  [data-slot='chart'] .recharts-curve.recharts-tooltip-cursor,
+  [data-slot='chart'] .recharts-polar-grid [stroke='#ccc'],
+  [data-slot='chart'] .recharts-reference-line [stroke='#ccc'] {
+    stroke: var(--border);
+  }
+  [data-slot='chart'] .recharts-dot[stroke='#fff'],
+  [data-slot='chart'] .recharts-sector[stroke='#fff'] {
+    stroke: transparent;
+  }
+  [data-slot='chart'] .recharts-radial-bar-background-sector,
+  [data-slot='chart'] .recharts-rectangle.recharts-tooltip-cursor {
+    fill: var(--muted);
+  }
+  [data-slot='chart'] .recharts-wrapper,
+  [data-slot='chart'] svg,
+  [data-slot='chart'] svg * {
+    outline: none;
   }
 }

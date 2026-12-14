@@ -1,12 +1,12 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Bar, BarChart, type BarShapeProps, CartesianGrid, LabelList, Rectangle, XAxis, YAxis } from 'recharts';
 
+import { ChartPanel } from '@/components/charts/chart-panel';
+import { HorizontalBarChart } from '@/components/charts/horizontal-bar-chart';
 import { Heading } from '@/components/typography/heading';
 import { Paragraph } from '@/components/typography/paragraph';
 import { Text } from '@/components/typography/text';
-import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useModrinthProjectTypeCounts } from '@/hooks/modrinth/useLifecycle';
 import { useT } from '@/i18n/utils';
@@ -25,13 +25,6 @@ const TYPE_COLORS: Record<BaseProjectType, string> = {
   shader: '#f43f5e',
   plugin: '#14b8a6',
 };
-
-const TYPE_CHART_CONFIG = {
-  count: {
-    label: 'Projects',
-    color: 'var(--chart-1)',
-  },
-} satisfies ChartConfig;
 
 export function InsightsPage() {
   const { t } = useT();
@@ -80,71 +73,23 @@ export function InsightsPage() {
             {t('insights.composition.error', { message: typeCounts.error.message })}
           </Text>
         ) : (
-          <div className="space-y-3 rounded-lg border border-border bg-card p-5 shadow-xs">
-            {typeCounts.isLoading ? (
-              <Skeleton className="h-[240px] w-full rounded-md" />
-            ) : (
-              <ChartContainer config={TYPE_CHART_CONFIG} className="h-[240px] w-full">
-                <BarChart data={chartData} layout="vertical" margin={{ top: 4, right: 104, left: 8, bottom: 4 }}>
-                  <CartesianGrid horizontal={false} />
-                  <YAxis
-                    dataKey="label"
-                    type="category"
-                    tickLine={false}
-                    axisLine={false}
-                    width={112}
-                    tick={{ fontSize: 12 }}
-                  />
-                  <XAxis type="number" hide />
-                  <ChartTooltip
-                    cursor={{ fill: 'var(--muted)', opacity: 0.35 }}
-                    content={
-                      <ChartTooltipContent
-                        hideLabel
-                        formatter={(value, _name, item) => (
-                          <div className="flex w-full items-center justify-between gap-4 font-mono text-xs">
-                            <span className="font-sans text-muted-foreground">{item.payload.label}</span>
-                            <span className="font-semibold tabular-nums text-foreground">
-                              {Number(value).toLocaleString('en-US')}
-                            </span>
-                          </div>
-                        )}
-                      />
-                    }
-                  />
-                  <Bar
-                    dataKey="count"
-                    radius={4}
-                    barSize={22}
-                    className="cursor-pointer"
-                    shape={(props: BarShapeProps) => (
-                      <Rectangle
-                        {...props}
-                        fill={(props.payload as { fill?: string } | undefined)?.fill ?? props.fill}
-                      />
-                    )}
-                    onClick={(entry) => {
-                      const type = entry?.payload?.type;
-                      if (type) {
-                        router.push(`/explorer?type=${type}`);
-                      }
-                    }}
-                  >
-                    <LabelList
-                      dataKey="summary"
-                      position="right"
-                      offset={8}
-                      className="fill-muted-foreground font-mono text-xs"
-                    />
-                  </Bar>
-                </BarChart>
-              </ChartContainer>
-            )}
-
-            <Text variant="small" muted className="block text-xs">
-              {t('insights.composition.overlapNote')}
-            </Text>
-          </div>
+          <ChartPanel
+            className="space-y-3"
+            footer={
+              <Text variant="small" muted className="block text-xs">
+                {t('insights.composition.overlapNote')}
+              </Text>
+            }
+          >
+            <HorizontalBarChart
+              data={chartData}
+              height={240}
+              rightMargin={104}
+              isLoading={typeCounts.isLoading}
+              barClassName="cursor-pointer"
+              onBarClick={(datum) => router.push(`/explorer?type=${datum.type}`)}
+            />
+          </ChartPanel>
         )}
       </section>
 
