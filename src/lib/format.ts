@@ -71,6 +71,26 @@ export function formatDate(iso?: string | null): string {
 }
 
 /**
+ * Format an ISO timestamp into month and year (e.g. "Jul 2025").
+ */
+export function formatMonthYear(iso?: string | null): string {
+  if (!iso) {
+    return '—';
+  }
+
+  const date = new Date(iso);
+
+  if (Number.isNaN(date.getTime())) {
+    return '—';
+  }
+
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+  });
+}
+
+/**
  * Format an elapsed duration in milliseconds into a concise label.
  */
 export function formatDurationMs(diffMs: number | null | undefined, compact = false): string {
@@ -90,15 +110,16 @@ export function formatDurationMs(diffMs: number | null | undefined, compact = fa
   }
 
   const absDays = absHours / 24;
-  if (absDays >= 30 && !compact) {
-    const months = (absDays / 30.4375).toFixed(1);
-    return `${sign}${Math.round(absDays)}d (${months} mo)`;
-  }
-  if (absDays >= 10) {
+  if (compact) {
     return `${sign}${Math.round(absDays)}d`;
   }
+  const formattedDays = absDays.toFixed(1);
+  if (absDays >= 30) {
+    const months = (absDays / 30.4375).toFixed(1);
+    return `${sign}${formattedDays}d (${months} mo)`;
+  }
 
-  return `${sign}${absDays.toFixed(1)}d`;
+  return `${sign}${formattedDays}d`;
 }
 
 /**

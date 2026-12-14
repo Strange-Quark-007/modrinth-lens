@@ -5,48 +5,7 @@ import { Calendar, Download, Gamepad2, Heart, Layers, RotateCcwClock } from 'luc
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber, formatDate, formatRelativeTime } from '@/lib/format';
-
-function parseNumericVersion(version: string): number[] | null {
-  if (!/^\d+\.\d+(?:\.\d+)?$/.test(version)) {
-    return null;
-  }
-  return version.split('.').map(Number);
-}
-
-function getLatestGameVersion(versions: string[]): string | null {
-  if (versions.length === 0) {
-    return null;
-  }
-
-  let best: string | null = null;
-  let bestParts: number[] | null = null;
-
-  for (const version of versions) {
-    const parts = parseNumericVersion(version);
-    if (!parts) {
-      continue;
-    }
-    if (!bestParts) {
-      best = version;
-      bestParts = parts;
-      continue;
-    }
-    const len = Math.max(parts.length, bestParts.length);
-    for (let i = 0; i < len; i++) {
-      const a = parts[i] ?? 0;
-      const b = bestParts[i] ?? 0;
-      if (a !== b) {
-        if (a > b) {
-          best = version;
-          bestParts = parts;
-        }
-        break;
-      }
-    }
-  }
-
-  return best ?? versions[versions.length - 1] ?? null;
-}
+import { getLatestGameVersion } from '@/lib/version-support';
 
 interface CardMetricsProps {
   downloads: number;

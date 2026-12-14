@@ -17,7 +17,7 @@ import { useT } from '@/i18n/utils';
 import type { Project } from '@/types/modrinth';
 
 interface CardSummaryProps {
-  modrinthUrl: string;
+  projectHref: string;
   iconUrl?: string | null;
   title: string;
   description: string;
@@ -29,7 +29,7 @@ interface CardSummaryProps {
 }
 
 export function CardSummary({
-  modrinthUrl,
+  projectHref,
   iconUrl,
   title,
   description,
@@ -39,7 +39,7 @@ export function CardSummary({
   status,
   loaders,
 }: CardSummaryProps) {
-  const { t, richT } = useT();
+  const { richT } = useT();
   const uniqueLoaders = Array.from(new Set(loaders.filter(isKnownPlatformTag)));
   const visibleLoaders = uniqueLoaders.slice(0, 4);
   const hiddenLoaders = uniqueLoaders.slice(4);
@@ -47,11 +47,9 @@ export function CardSummary({
 
   return (
     <div className="flex min-w-0 items-start gap-3.5">
-      <a
-        href={modrinthUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={t('label.openOnModrinth', { title })}
+      <Link
+        href={projectHref}
+        aria-label={title}
         className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/80 bg-muted shadow-sm"
       >
         {iconUrl ? (
@@ -65,18 +63,13 @@ export function CardSummary({
         ) : (
           <Box className="size-7 text-muted-foreground/50" aria-hidden="true" />
         )}
-      </a>
+      </Link>
 
       <div className="min-w-0 space-y-1.5">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <a
-            href={modrinthUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="truncate text-base font-semibold text-foreground hover:underline"
-          >
+          <Link href={projectHref} className="truncate text-base font-semibold text-foreground hover:underline">
             {title}
-          </a>
+          </Link>
           {showAuthor && author && (
             <span className="text-xs text-muted-foreground">
               {richT('explorer.row.byAuthor', {

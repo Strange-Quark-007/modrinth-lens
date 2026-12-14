@@ -210,3 +210,63 @@ export function computeAuthorVersionSupport(projects: Project[], series: string)
     uniformProjectType,
   };
 }
+
+function parseNumericVersion(version: string): number[] | null {
+  if (!/^\d+\.\d+(?:\.\d+)?$/.test(version)) {
+    return null;
+  }
+  return version.split('.').map(Number);
+}
+
+/**
+ * Pick the highest numeric Minecraft release version from a project's `game_versions` list.
+ */
+export function getLatestGameVersion(versions: string[]): string | null {
+  if (versions.length === 0) {
+    return null;
+  }
+
+  let best: string | null = null;
+  let bestParts: number[] | null = null;
+
+  for (const version of versions) {
+    const parts = parseNumericVersion(version);
+    if (!parts) {
+      continue;
+    }
+    if (!bestParts) {
+      best = version;
+      bestParts = parts;
+      continue;
+    }
+    const len = Math.max(parts.length, bestParts.length);
+    for (let i = 0; i < len; i++) {
+      const a = parts[i] ?? 0;
+      const b = bestParts[i] ?? 0;
+      if (a !== b) {
+        if (a > b) {
+          best = version;
+          bestParts = parts;
+        }
+        break;
+      }
+    }
+  }
+
+  return best ?? versions[versions.length - 1] ?? null;
+}
+
+/**
+ * Format a compact MC version summary for a release (e.g. "1.21.1" or "1.21.1 +2").
+ */
+export function formatGameVersionSummary(versions: string[]): string | null {
+  if (versions.length === 0) {
+    return null;
+  }
+  const latest = getLatestGameVersion(versions);
+  if (!latest) {
+    return null;
+  }
+  const extra = versions.length - 1;
+  return extra > 0 ? `${latest} +${extra}` : latest;
+}

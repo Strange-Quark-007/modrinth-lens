@@ -7,7 +7,6 @@ import Link from 'next/link';
 import { Text } from '@/components/typography/text';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MODRINTH_URL } from '@/constants/constants';
 import { useT } from '@/i18n/utils';
 import { formatDurationMs, formatRelativeTime } from '@/lib/format';
 import type { ProjectResult } from '@/types/modrinth';
@@ -36,7 +35,7 @@ export const RecentlyPublishedSkeleton = () => {
 
 export function RecentlyPublishedItem({ hit, approvedAt, approvalDelayMs, nowMs }: RecentlyPublishedItemProps) {
   const { t, richT } = useT();
-  const modrinthUrl = `${MODRINTH_URL}/${hit.project_type}/${hit.slug}`;
+  const projectHref = `/project/${encodeURIComponent(hit.slug || hit.project_id)}`;
   const authorHref = `/user/${encodeURIComponent(hit.author)}`;
 
   const authorParams = {
@@ -59,10 +58,8 @@ export function RecentlyPublishedItem({ hit, approvedAt, approvalDelayMs, nowMs 
     <div className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-muted">
       <div className="flex min-w-0 items-center gap-3">
         <Link
-          href={modrinthUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={t('label.openOnModrinth', { title: hit.title })}
+          href={projectHref}
+          aria-label={hit.title}
           className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-muted"
         >
           {hit.icon_url ? (
@@ -72,12 +69,7 @@ export function RecentlyPublishedItem({ hit, approvedAt, approvalDelayMs, nowMs 
           )}
         </Link>
         <div className="min-w-0">
-          <Link
-            href={modrinthUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block truncate text-sm font-medium text-foreground hover:underline"
-          >
+          <Link href={projectHref} className="block truncate text-sm font-medium text-foreground hover:underline">
             {hit.title}
           </Link>
           <Text variant="small" muted className="block truncate text-xs">

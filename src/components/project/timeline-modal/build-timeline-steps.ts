@@ -56,7 +56,7 @@ export function buildTimelineSteps({ project, timeline, t, richT }: BuildTimelin
       timestamp: project.published,
       connector:
         timeline.emptyDraftMs !== null
-          ? `+ ${formatDurationMs(timeline.emptyDraftMs)} ${t('timeline.metric.emptyDraft').toLowerCase()}`
+          ? `+ ${t('timeline.connector.beforeFirstUpload', { duration: formatDurationMs(timeline.emptyDraftMs) })}`
           : null,
     },
   ];

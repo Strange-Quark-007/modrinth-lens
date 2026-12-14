@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { Bar, BarChart, type BarShapeProps, CartesianGrid, LabelList, Rectangle, XAxis, YAxis } from 'recharts';
 
@@ -10,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MODRINTH_URL } from '@/constants/constants';
 import { BASE_PROJECT_TYPES } from '@/hooks/modrinth/client';
 import { useModrinthPublicationTracker } from '@/hooks/modrinth/useLifecycle';
 import { useT } from '@/i18n/utils';
@@ -55,27 +55,23 @@ export function PublicationTimesSection() {
   const rangeValue =
     tracker.minItem && tracker.maxItem ? (
       <span className="inline-flex items-baseline gap-1.5">
-        <a
-          href={`${MODRINTH_URL}/${tracker.minItem.hit.project_type}/${tracker.minItem.hit.slug}`}
-          target="_blank"
-          rel="noopener noreferrer"
+        <Link
+          href={`/project/${encodeURIComponent(tracker.minItem.hit.slug || tracker.minItem.hit.project_id)}`}
           title={tracker.minItem.hit.title}
           className="underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
         >
           {formatDurationMs(tracker.minMs, true)}
-        </a>
+        </Link>
         <span aria-hidden="true" className="text-muted-foreground">
           –
         </span>
-        <a
-          href={`${MODRINTH_URL}/${tracker.maxItem.hit.project_type}/${tracker.maxItem.hit.slug}`}
-          target="_blank"
-          rel="noopener noreferrer"
+        <Link
+          href={`/project/${encodeURIComponent(tracker.maxItem.hit.slug || tracker.maxItem.hit.project_id)}`}
           title={tracker.maxItem.hit.title}
           className="underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
         >
           {formatDurationMs(tracker.maxMs, true)}
-        </a>
+        </Link>
       </span>
     ) : (
       '—'

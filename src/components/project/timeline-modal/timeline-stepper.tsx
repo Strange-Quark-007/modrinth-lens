@@ -73,19 +73,19 @@ function TimelineConnector({ connector, note }: { connector: string | null; note
   return (
     <div className="flex items-center gap-3.5 py-0.5">
       <div className="flex w-9 shrink-0 flex-col items-center">
-        <div className="h-2.5 w-px bg-border" />
+        <div className="h-2.5 w-px bg-muted-foreground/60" />
         <Clock className="my-0.5 size-4 text-muted-foreground/75" aria-hidden="true" />
-        <div className="h-2.5 w-px bg-border" />
+        <div className="h-2.5 w-px bg-muted-foreground/60" />
       </div>
 
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-muted-foreground">
         {connector && <span>{connector}</span>}
         {note && (
           <>
-            <span className="text-border" aria-hidden="true">
+            <span className="text-muted-foreground/60" aria-hidden="true">
               |
             </span>
-            <span className="text-sm">{note}</span>
+            <span>{note}</span>
           </>
         )}
       </div>

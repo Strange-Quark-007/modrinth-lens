@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import type { Project, SearchResults, Statistics, Version } from '@/types/modrinth';
+import type { Project, SearchResults, Statistics, TeamMember, Version } from '@/types/modrinth';
 import type { ModrinthSearchParams } from '@/types/types';
 
 import { buildModrinthSearchUrl, CACHE_TTL, modrinthFetcher, useModrinthQuery } from './client';
@@ -76,6 +76,26 @@ export function useModrinthEarliestVersions(projects: Project[]) {
     isLoading: versionIds.length > 0 && query.isLoading,
     error: query.error,
   };
+}
+
+export function useModrinthProject(idOrSlug: string) {
+  const trimmed = idOrSlug.trim();
+  return useModrinthQuery<Project>(['modrinth-project', trimmed], `/v2/project/${encodeURIComponent(trimmed)}`, {
+    staleTime: CACHE_TTL.TEN_MINUTES,
+    enabled: trimmed.length > 0,
+  });
+}
+
+export function useModrinthProjectMembers(idOrSlug: string, enabled = true) {
+  const trimmed = idOrSlug.trim();
+  return useModrinthQuery<TeamMember[]>(
+    ['modrinth-project-members', trimmed],
+    `/v2/project/${encodeURIComponent(trimmed)}/members`,
+    {
+      staleTime: CACHE_TTL.ONE_HOUR,
+      enabled: enabled && trimmed.length > 0,
+    }
+  );
 }
 
 export function useModrinthProjectVersions(idOrSlug: string, enabled = true) {

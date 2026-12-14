@@ -1,6 +1,5 @@
 'use client';
 
-import { MODRINTH_URL } from '@/constants/constants';
 import type { Project, ProjectResult, Version } from '@/types/modrinth';
 
 import { CardMetrics } from './card-metrics';
@@ -30,13 +29,13 @@ export function ProjectCard({
 }: ProjectCardProps) {
   const projectType = hit?.project_type ?? project?.project_type ?? 'mod';
   const slug = hit?.slug ?? project?.slug ?? project?.id ?? '';
-  const modrinthUrl = `${MODRINTH_URL}/${projectType}/${slug}`;
+  const projectHref = `/project/${encodeURIComponent(slug)}`;
   const gameVersions = project?.game_versions?.length ? project.game_versions : (hit?.versions ?? []);
 
   return (
     <div className="group grid grid-cols-1 gap-4 rounded-lg border border-border bg-card p-4 shadow-xs transition-all hover:border-foreground/25 hover:shadow-sm md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-5">
       <CardSummary
-        modrinthUrl={modrinthUrl}
+        projectHref={projectHref}
         iconUrl={hit?.icon_url ?? project?.icon_url}
         title={hit?.title ?? project?.title ?? ''}
         description={hit?.description ?? project?.description ?? ''}

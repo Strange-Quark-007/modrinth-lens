@@ -82,27 +82,49 @@
   --sidebar-accent-foreground: oklch(0.23 0.006 286);
   --sidebar-border: oklch(0.875 0.006 286);
   --sidebar-ring: oklch(0.55 0.02 286);
-  --color-platform-fabric: #8f5c38;
-  --color-platform-quilt: #7e3af2;
-  --color-platform-forge: #434fd6;
-  --color-platform-neoforge: #c85418;
-  --color-platform-liteloader: #2563eb;
-  --color-platform-bukkit: #b85814;
-  --color-platform-bungeecord: #8b7214;
-  --color-platform-folia: #2d8a22;
-  --color-platform-paper: #b84444;
-  --color-platform-purpur: #6d48d1;
-  --color-platform-spigot: #9b6c12;
-  --color-platform-velocity: #0d7a9c;
-  --color-platform-waterfall: #2558d9;
-  --color-platform-sponge: #947a08;
-  --color-platform-ornithe: #1d6fc2;
-  --color-platform-bta-babric: #368018;
-  --color-platform-nilloader: #c21e63;
+  --platform-chroma: 1.4;
+  --platform-l-shift: -0.12;
+  --platform-fabric: #dbb69b;
+  --platform-quilt: #c796f9;
+  --platform-forge: #959eef;
+  --platform-neoforge: #f99e6b;
+  --platform-liteloader: #7ab0ee;
+  --platform-bukkit: #f6af7b;
+  --platform-bungeecord: #d2c080;
+  --platform-folia: #a5e388;
+  --platform-paper: #eeaaaa;
+  --platform-purpur: #c3abf7;
+  --platform-spigot: #f1cc84;
+  --platform-velocity: #83d5ef;
+  --platform-waterfall: #78a4fb;
+  --platform-sponge: #f9e580;
+  --platform-ornithe: #87c7ff;
+  --platform-bta-babric: #72cc4a;
+  --platform-nilloader: #f45e9a;
+
+  --color-platform-fabric: oklch(from var(--platform-fabric) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
+  --color-platform-quilt: oklch(from var(--platform-quilt) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
+  --color-platform-forge: oklch(from var(--platform-forge) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
+  --color-platform-neoforge: oklch(from var(--platform-neoforge) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
+  --color-platform-liteloader: oklch(from var(--platform-liteloader) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
+  --color-platform-bukkit: oklch(from var(--platform-bukkit) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
+  --color-platform-bungeecord: oklch(from var(--platform-bungeecord) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
+  --color-platform-folia: oklch(from var(--platform-folia) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
+  --color-platform-paper: oklch(from var(--platform-paper) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
+  --color-platform-purpur: oklch(from var(--platform-purpur) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
+  --color-platform-spigot: oklch(from var(--platform-spigot) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
+  --color-platform-velocity: oklch(from var(--platform-velocity) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
+  --color-platform-waterfall: oklch(from var(--platform-waterfall) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
+  --color-platform-sponge: oklch(from var(--platform-sponge) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
+  --color-platform-ornithe: oklch(from var(--platform-ornithe) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
+  --color-platform-bta-babric: oklch(from var(--platform-bta-babric) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
+  --color-platform-nilloader: oklch(from var(--platform-nilloader) calc(l + var(--platform-l-shift)) calc(c * var(--platform-chroma)) h);
 }
 
 .dark {
   color-scheme: dark;
+  --platform-chroma: 1;
+  --platform-l-shift: 0;
   --background: oklch(0 0 0);
   --foreground: oklch(0.97 0.002 286);
   --card: oklch(0.205 0.006 286);
@@ -134,23 +156,6 @@
   --sidebar-accent-foreground: oklch(0.97 0.002 286);
   --sidebar-border: oklch(0.335 0.008 286);
   --sidebar-ring: oklch(0.7 0.02 286);
-  --color-platform-fabric: #dbb69b;
-  --color-platform-quilt: #c796f9;
-  --color-platform-forge: #959eef;
-  --color-platform-neoforge: #f99e6b;
-  --color-platform-liteloader: #7ab0ee;
-  --color-platform-bukkit: #f6af7b;
-  --color-platform-bungeecord: #d2c080;
-  --color-platform-folia: #a5e388;
-  --color-platform-paper: #eaa;
-  --color-platform-purpur: #c3abf7;
-  --color-platform-spigot: #f1cc84;
-  --color-platform-velocity: #83d5ef;
-  --color-platform-waterfall: #78a4fb;
-  --color-platform-sponge: #f9e580;
-  --color-platform-ornithe: #87c7ff;
-  --color-platform-bta-babric: #72cc4a;
-  --color-platform-nilloader: #f45e9a;
 }
 
 @layer base {
