@@ -69,7 +69,7 @@ export function ProjectList({ filters, page, onPageChange }: ProjectListProps) {
         <Text variant="small" muted className="font-mono text-xs tabular-nums">
           {searchQuery.isLoading
             ? t('explorer.loading')
-            : t('explorer.results.count', { count: totalHits.toLocaleString('en-US') })}
+            : t('label.projectCount', { count: totalHits.toLocaleString('en-US') })}
         </Text>
 
         <div className="flex items-center gap-2">
@@ -83,7 +83,7 @@ export function ProjectList({ filters, page, onPageChange }: ProjectListProps) {
             disabled={page <= 1 || searchQuery.isLoading}
             onClick={() => handlePageAction(page - 1, scrollTop)}
           >
-            {t('explorer.results.prev')}
+            {t('label.previous')}
           </Button>
           <Button
             type="button"
@@ -92,7 +92,7 @@ export function ProjectList({ filters, page, onPageChange }: ProjectListProps) {
             disabled={page >= totalPages || searchQuery.isLoading}
             onClick={() => handlePageAction(page + 1, scrollTop)}
           >
-            {t('explorer.results.next')}
+            {t('label.next')}
           </Button>
         </div>
       </div>

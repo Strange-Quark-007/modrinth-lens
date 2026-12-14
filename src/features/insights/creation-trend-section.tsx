@@ -40,8 +40,7 @@ export function CreationTrendSection() {
     label: t(`insights.creation.range.${value}`),
   }));
 
-  const typeLabel =
-    selectedType === 'all' ? t('insights.creation.allTypes') : t(`categories.${selectedType}`).toLowerCase();
+  const typeLabel = selectedType === 'all' ? t('label.projects') : t(`categories.${selectedType}`).toLowerCase();
 
   return (
     <section id="creation-trend" className="scroll-mt-20 space-y-4">
@@ -73,8 +72,8 @@ export function CreationTrendSection() {
             }
           }}
         >
-          <SelectTrigger aria-label={t('insights.creation.rangeAria')} className="w-full sm:w-52 md:w-64">
-            <span className="text-muted-foreground">{t('insights.creation.rangePrefix')}</span>
+          <SelectTrigger aria-label={t('aria.timeRange')} className="w-full sm:w-52 md:w-64">
+            <span className="text-muted-foreground">{t('label.range')}</span>
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>

@@ -113,7 +113,7 @@ export function ProjectHeader({ slug, project, members, isLoading }: ProjectHead
         nativeButton={false}
         render={<a href={modrinthUrl} target="_blank" rel="noopener noreferrer" />}
       >
-        {t('project.viewOnModrinth')}
+        {t('label.viewOnModrinth')}
         <ArrowUpRight className="size-4" />
       </Button>
     </section>

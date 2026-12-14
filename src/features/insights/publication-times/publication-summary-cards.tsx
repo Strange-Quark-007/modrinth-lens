@@ -60,7 +60,7 @@ export function PublicationSummaryCards({
   return (
     <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <InsightCard
-        label={t('stats.median.label')}
+        label={t('label.medianUploadToApproval')}
         value={formatDurationMs(medianMs)}
         sublabel={t('insights.publication.measured', { count: sampleSize, total: requestedSampleSize })}
         isLoading={isLoading}

@@ -40,8 +40,7 @@ export function ActivitySection() {
     };
   });
 
-  const typeLabel =
-    selectedType === 'all' ? t('insights.activity.allTypes') : t(`categories.${selectedType}`).toLowerCase();
+  const typeLabel = selectedType === 'all' ? t('label.projects') : t(`categories.${selectedType}`).toLowerCase();
 
   return (
     <section id="activity" className="scroll-mt-20 space-y-4">

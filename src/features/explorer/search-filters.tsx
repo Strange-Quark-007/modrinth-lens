@@ -52,11 +52,11 @@ export function SearchFilters({ value, onChange }: SearchFiltersProps) {
   ];
 
   const sortOptions: SelectOption<SearchSortIndex>[] = [
-    { value: 'downloads', label: t('explorer.sort.downloads') },
-    { value: 'follows', label: t('explorer.sort.follows') },
-    { value: 'newest', label: t('explorer.sort.newest') },
-    { value: 'updated', label: t('explorer.sort.updated') },
-    { value: 'relevance', label: t('explorer.sort.relevance') },
+    { value: 'downloads', label: t('label.downloads') },
+    { value: 'follows', label: t('label.followers') },
+    { value: 'newest', label: t('label.recentlyPublished') },
+    { value: 'updated', label: t('label.recentlyUpdated') },
+    { value: 'relevance', label: t('label.relevance') },
   ];
 
   return (
@@ -68,7 +68,7 @@ export function SearchFilters({ value, onChange }: SearchFiltersProps) {
           value={value.query}
           onChange={(e) => onChange({ ...value, query: e.target.value })}
           placeholder={t('explorer.filters.searchPlaceholder')}
-          aria-label={t('explorer.filters.searchAria')}
+          aria-label={t('aria.searchProjects')}
           className="pl-8 text-sm md:text-sm"
         />
       </div>
@@ -84,8 +84,8 @@ export function SearchFilters({ value, onChange }: SearchFiltersProps) {
             }
           }}
         >
-          <SelectTrigger aria-label={t('explorer.filters.typeAria')} className="w-52">
-            <span className="text-muted-foreground">{t('explorer.filters.typePrefix')}</span>
+          <SelectTrigger aria-label={t('aria.projectType')} className="w-52">
+            <span className="text-muted-foreground">{t('label.type')}</span>
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>
@@ -107,8 +107,8 @@ export function SearchFilters({ value, onChange }: SearchFiltersProps) {
             }
           }}
         >
-          <SelectTrigger aria-label={t('explorer.filters.sortAria')} className="w-56">
-            <span className="text-muted-foreground">{t('explorer.filters.sortPrefix')}</span>
+          <SelectTrigger aria-label={t('aria.sortBy')} className="w-56">
+            <span className="text-muted-foreground">{t('label.sort')}</span>
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>
@@ -130,8 +130,8 @@ export function SearchFilters({ value, onChange }: SearchFiltersProps) {
             }
           }}
         >
-          <SelectTrigger aria-label={t('explorer.filters.limitAria')} className="w-36">
-            <span className="text-muted-foreground">{t('explorer.filters.limitPrefix')}</span>
+          <SelectTrigger aria-label={t('aria.resultsPerPage')} className="w-36">
+            <span className="text-muted-foreground">{t('label.perPage')}</span>
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>

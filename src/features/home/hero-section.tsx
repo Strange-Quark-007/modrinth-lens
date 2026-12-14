@@ -58,7 +58,7 @@ export function HeroSection() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('hero.search.placeholder')}
-              aria-label={t('hero.search.ariaLabel')}
+              aria-label={t('aria.searchProjects')}
               className="pl-9"
             />
           </div>

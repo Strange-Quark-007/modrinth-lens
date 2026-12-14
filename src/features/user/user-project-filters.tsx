@@ -21,9 +21,9 @@ interface LifecyclePill {
 }
 
 const SORT_LABEL_KEYS: Record<UserProjectSort, string> = {
-  downloads: 'user.sort.downloads',
+  downloads: 'label.downloads',
   followers: 'user.sort.followers',
-  updated: 'user.sort.updated',
+  updated: 'label.recentlyUpdated',
   newest: 'user.sort.newest',
   pubDelayDesc: 'user.sort.pubDelayDesc',
   pubDelayAsc: 'user.sort.pubDelayAsc',
@@ -141,8 +141,8 @@ export function UserProjectFilters({
           }
         }}
       >
-        <SelectTrigger aria-label={t('user.filters.sortAria')} className="w-full sm:w-56">
-          <span className="text-muted-foreground">{t('explorer.filters.sortPrefix')}</span>
+        <SelectTrigger aria-label={t('aria.sortProjectsBy')} className="w-full sm:w-56">
+          <span className="text-muted-foreground">{t('label.sort')}</span>
           <SelectValue />
         </SelectTrigger>
         <SelectContent align="start" alignItemWithTrigger={false}>

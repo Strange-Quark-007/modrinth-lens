@@ -47,8 +47,8 @@ export function OverviewStats() {
   const hasP90 = publicationTracker.p90Ms !== null;
   const medianSublabel = hasP90
     ? t('stats.median.p90', { duration: formatDurationMs(publicationTracker.p90Ms) })
-    : t('stats.median.sample', { count: sampleCount });
-  const medianMeta = hasP90 ? t('stats.median.sample', { count: sampleCount }) : undefined;
+    : t('label.newestCount', { count: sampleCount });
+  const medianMeta = hasP90 ? t('label.newestCount', { count: sampleCount }) : undefined;
 
   let weeklyDeltaLabel = t('stats.weekly.fallback');
   if (counts.weeklyDelta !== null) {
@@ -70,12 +70,12 @@ export function OverviewStats() {
       id: 'latest-support',
       label: t('stats.latest.label', { version: latestVersion }),
       value: <NumberTooltip value={latestSupport.supportedCount} />,
-      sublabel: t('stats.latest.sublabel', { time: latestReleasedLabel }),
+      sublabel: t('label.released', { time: latestReleasedLabel }),
       meta: latestCountsLabel,
     },
     {
       id: 'median-approval',
-      label: t('stats.median.label'),
+      label: t('label.medianUploadToApproval'),
       value: formatDurationMs(publicationTracker.medianMs),
       sublabel: medianSublabel,
       meta: medianMeta,

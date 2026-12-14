@@ -73,7 +73,7 @@ export function CardMetrics({
                     <span>
                       {extraGameVersions > 0
                         ? t('explorer.row.gameVersionMore', { version: latestGameVersion, extra: extraGameVersions })
-                        : t('explorer.row.gameVersion', { version: latestGameVersion })}
+                        : latestGameVersion}
                     </span>
                   </span>
                 }

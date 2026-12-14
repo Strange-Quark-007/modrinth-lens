@@ -18,7 +18,7 @@ function NavLinks() {
   const { t } = useT();
 
   return (
-    <nav aria-label={t('nav.primaryAria')} className="hidden items-center gap-1 sm:flex">
+    <nav aria-label={t('aria.primaryNav')} className="hidden items-center gap-1 sm:flex">
       {NAV_ITEMS.map((item) => {
         const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
         return (

@@ -60,23 +60,21 @@ export function CardTimeline({
           ) : (
             <>
               <div
-                title={t('explorer.row.uploadToApprovedTitle')}
+                title={t('explorer.row.uploadToApprovalTitle')}
                 className="flex items-center justify-between gap-3 whitespace-nowrap text-foreground"
               >
-                <span className="font-sans text-xs text-muted-foreground">{t('explorer.row.uploadToApproved')}</span>
+                <span className="font-sans text-xs text-muted-foreground">{t('label.uploadToApproval')}</span>
                 <span className="font-medium">
-                  {uploadDiffMs !== null ? formatDurationMs(uploadDiffMs) : t('explorer.row.delayUnavailable')}
+                  {uploadDiffMs !== null ? formatDurationMs(uploadDiffMs) : t('label.unavailable')}
                 </span>
               </div>
 
               <div
-                title={t('explorer.row.createdToApprovedTitle')}
+                title={t('explorer.row.createdToApprovalTitle')}
                 className="flex items-center justify-between gap-3 whitespace-nowrap text-muted-foreground"
               >
-                <span className="font-sans text-xs">{t('explorer.row.createdToApproved')}</span>
-                <span>
-                  {createdDiffMs !== null ? formatDurationMs(createdDiffMs) : t('explorer.row.delayUnavailable')}
-                </span>
+                <span className="font-sans text-xs">{t('label.createdToApproval')}</span>
+                <span>{createdDiffMs !== null ? formatDurationMs(createdDiffMs) : t('label.unavailable')}</span>
               </div>
             </>
           )}
@@ -90,7 +88,7 @@ export function CardTimeline({
               className="rounded-full px-2.5 font-mono"
             >
               <History className="size-4 text-muted-foreground" aria-hidden="true" />
-              {t('explorer.row.timelineButton')}
+              {t('label.timeline')}
             </Button>
             <ProjectTimelineModal project={project} open={timelineOpen} onOpenChange={setTimelineOpen} />
           </div>
@@ -100,7 +98,7 @@ export function CardTimeline({
           variant="outline"
           className="w-fit border-border bg-background font-mono text-[11px] text-muted-foreground"
         >
-          {t('explorer.row.pubDelayUnavailable')}
+          {t('explorer.row.timelineUnavailable')}
         </Badge>
       )}
     </div>

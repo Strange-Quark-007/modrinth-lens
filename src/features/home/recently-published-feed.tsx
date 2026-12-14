@@ -23,7 +23,7 @@ export function RecentlyPublishedFeed() {
     <div className="overflow-hidden rounded-lg border border-border bg-card shadow-xs">
       <div className="flex items-center justify-between border-b border-border bg-secondary px-4 py-3">
         <Heading level={2} className="border-b-0 pb-0 text-base font-semibold">
-          {t('hero.recent.title')}
+          {t('label.recentlyPublished')}
         </Heading>
         <Link href="/explorer" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
           {t('hero.recent.viewAll')}

@@ -25,11 +25,10 @@ export function PublicationTimesSection() {
   const tracker = useModrinthPublicationTracker(sampleSize, selectedType);
   const sampleOptions = SAMPLE_SIZES.map((value) => ({
     value: String(value),
-    label: t('insights.publication.sampleOption', { count: value }),
+    label: t('label.newestCount', { count: value }),
   }));
 
-  const typeLabel =
-    selectedType === 'all' ? t('insights.publication.typeAll') : t(`categories.${selectedType}`).toLowerCase();
+  const typeLabel = selectedType === 'all' ? t('label.projects') : t(`categories.${selectedType}`).toLowerCase();
 
   const activeBuckets = tracker.buckets;
   const activeSampleSize = tracker.sampleSize;
@@ -78,8 +77,8 @@ export function PublicationTimesSection() {
             }
           }}
         >
-          <SelectTrigger aria-label={t('insights.publication.sampleAria')} className="w-full sm:w-44">
-            <span className="text-muted-foreground">{t('insights.publication.samplePrefix')}</span>
+          <SelectTrigger aria-label={t('aria.sampleSize')} className="w-full sm:w-44">
+            <span className="text-muted-foreground">{t('label.sample')}</span>
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>

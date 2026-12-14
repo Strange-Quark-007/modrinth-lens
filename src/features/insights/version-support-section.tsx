@@ -54,9 +54,9 @@ export function VersionSupportSection() {
                 <InsightCard
                   key={item.release.series}
                   label={item.release.series}
-                  badge={isLatest ? t('stats.versionSupport.latestBadge') : undefined}
+                  badge={isLatest ? t('label.latest') : undefined}
                   value={item.percent !== null ? `${item.percent.toFixed(0)}%` : '—'}
-                  sublabel={t('stats.versionSupport.released', { time: releasedTime })}
+                  sublabel={t('label.released', { time: releasedTime })}
                   meta={countsLabel}
                   highlight={isLatest}
                   isLoading={item.isLoading}

@@ -11,7 +11,7 @@ export default async function InsightsRoute() {
     <Suspense
       fallback={
         <Text variant="small" muted className="mx-auto block w-full max-w-7xl px-4 py-6">
-          {t('explorer.loading')}
+          {t('insights.loading')}
         </Text>
       }
     >

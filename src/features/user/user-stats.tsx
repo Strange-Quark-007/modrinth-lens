@@ -126,7 +126,7 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
                 {hasOthers && (
                   <div
                     style={{ width: `${Math.max(otherSharePercent, 1)}%` }}
-                    title={`${t('user.stats.topShare.others')}: ${t('user.stats.topShare.item', {
+                    title={`${t('label.others')}: ${t('user.stats.topShare.item', {
                       share: otherSharePercent.toFixed(0),
                       downloads: formatFullNumber(otherDownloads),
                     })}`}
@@ -153,7 +153,7 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
                       aria-hidden="true"
                       className="size-2 shrink-0 rounded-full bg-slate-400/70 dark:bg-slate-500/70"
                     />
-                    <span className="text-muted-foreground">{t('user.stats.topShare.others')}</span>
+                    <span className="text-muted-foreground">{t('label.others')}</span>
                     <span className="shrink-0 font-mono tabular-nums text-foreground/90">
                       {otherSharePercent.toFixed(0)}%
                     </span>

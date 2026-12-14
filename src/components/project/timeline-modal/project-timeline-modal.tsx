@@ -35,7 +35,7 @@ export function ProjectTimelineModal({ project, open, onOpenChange }: ProjectTim
       <DialogContent className="sm:max-w-2xl p-6 sm:p-7">
         <DialogHeader className="gap-1">
           <DialogTitle className="truncate pr-8 text-lg font-semibold" title={project.title}>
-            {t('timeline.title', { title: project.title })}
+            {project.title}
           </DialogTitle>
           <DialogDescription className="text-sm">{t('timeline.subtitle')}</DialogDescription>
         </DialogHeader>

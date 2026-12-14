@@ -60,7 +60,7 @@ export function UserHeader({ username, user, stats, isLoading, nowMs }: UserHead
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
                   <Box className="size-3.5" aria-hidden="true" />
-                  {t('user.meta.projects', { count: stats.totalProjects })}
+                  {t('label.projectCount', { count: stats.totalProjects })}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Download className="size-3.5" aria-hidden="true" />
@@ -99,7 +99,7 @@ export function UserHeader({ username, user, stats, isLoading, nowMs }: UserHead
           />
         }
       >
-        {t('user.viewOnModrinth')}
+        {t('label.viewOnModrinth')}
         <ArrowUpRight className="size-4" />
       </Button>
     </section>

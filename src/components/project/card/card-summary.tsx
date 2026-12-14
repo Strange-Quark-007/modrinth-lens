@@ -75,7 +75,7 @@ export function CardSummary({
           </Link>
           {showAuthor && author && (
             <span className="text-xs text-muted-foreground">
-              {richT('explorer.row.byAuthor', {
+              {richT('label.byAuthor', {
                 author,
                 link: (chunk) => (
                   <Link

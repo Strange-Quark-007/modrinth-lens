@@ -90,7 +90,7 @@ export function BucketProjectsCard({ label, color, entries, showType = false, on
       <button
         type="button"
         onClick={() => toggleSort(key)}
-        aria-label={t('insights.publication.sortAria', { column: columnLabel })}
+        aria-label={t('aria.sortByColumn', { column: columnLabel })}
         className={cn(
           'inline-flex w-full items-center gap-1 text-xs font-medium transition-colors hover:text-foreground',
           align === 'right' ? 'justify-end' : 'justify-start',
@@ -118,13 +118,7 @@ export function BucketProjectsCard({ label, color, entries, showType = false, on
           <span>{label}</span>
           <span className="font-mono text-xs text-muted-foreground">({entries.length})</span>
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="xs"
-          onClick={onClose}
-          aria-label={t('insights.publication.bucketClose')}
-        >
+        <Button type="button" variant="ghost" size="xs" onClick={onClose} aria-label={t('label.clearSelection')}>
           <X className="size-3.5" />
         </Button>
       </div>

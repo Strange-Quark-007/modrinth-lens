@@ -39,7 +39,7 @@ export const RecentlyPublishedSkeleton = () => {
 };
 
 export function RecentlyPublishedItem({ hit, approvedAt, approvalDelayMs, nowMs }: RecentlyPublishedItemProps) {
-  const { t, richT } = useT();
+  const { richT } = useT();
   const projectHref = `/project/${encodeURIComponent(hit.slug || hit.project_id)}`;
   const authorHref = `/user/${encodeURIComponent(hit.author)}`;
 
@@ -57,7 +57,7 @@ export function RecentlyPublishedItem({ hit, approvedAt, approvalDelayMs, nowMs 
         ...authorParams,
         time: formatRelativeTime(approvedAt, nowMs),
       })
-    : richT('hero.recent.byAuthor', authorParams);
+    : richT('label.byAuthor', authorParams);
 
   return (
     <div className={cn(ROW_CLASS, 'transition-colors hover:bg-muted')}>
@@ -84,7 +84,7 @@ export function RecentlyPublishedItem({ hit, approvedAt, approvalDelayMs, nowMs 
       </div>
 
       <Badge variant="outline" className={cn(BADGE_CLASS, 'bg-secondary font-mono text-xs tabular-nums shadow-2xs')}>
-        {approvalDelayMs !== null ? t('hero.recent.publishedIn', { duration: formatDurationMs(approvalDelayMs) }) : '—'}
+        {approvalDelayMs !== null ? formatDurationMs(approvalDelayMs) : '—'}
       </Badge>
     </div>
   );
