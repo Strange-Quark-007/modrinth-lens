@@ -82,7 +82,7 @@ export function HorizontalBarChart<T extends HorizontalBarDatum>({
               barSize={22}
               className={barClassName}
               shape={(props: BarShapeProps) => (
-                <Rectangle {...props} fill={(props.payload as { fill?: string } | undefined)?.fill ?? props.fill} />
+                <Rectangle {...props} fill={(props.payload as T | undefined)?.fill ?? props.fill} />
               )}
               onClick={
                 onBarClick

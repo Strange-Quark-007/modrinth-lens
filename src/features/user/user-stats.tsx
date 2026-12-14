@@ -13,6 +13,7 @@ import type { Project } from '@/types/modrinth';
 import type { UserPortfolioStats } from '@/types/types';
 
 const TOP_SHARE_COLORS = ['bg-emerald-500', 'bg-sky-500', 'bg-amber-500', 'bg-violet-500', 'bg-rose-500'] as const;
+const TOP_SHARE_BAR_CLASS = 'h-2 w-full rounded-full';
 
 interface UserStatsProps {
   projects: Project[];
@@ -101,7 +102,7 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
         <div className="mt-2 space-y-2 border-t border-border pt-2">
           {isLoading ? (
             <>
-              <Skeleton className="h-2 w-full rounded-full" />
+              <Skeleton className={TOP_SHARE_BAR_CLASS} />
               <Skeleton className="h-4 w-48" />
             </>
           ) : stats.topProjects.length === 0 ? (
@@ -110,7 +111,7 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
             </Text>
           ) : (
             <>
-              <div className="flex h-2 w-full overflow-hidden rounded-full bg-muted">
+              <div className={cn(TOP_SHARE_BAR_CLASS, 'flex overflow-hidden bg-muted')}>
                 {stats.topProjects.map((item, idx) => (
                   <div
                     key={item.id}

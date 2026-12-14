@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import { ArrowUpRight, Box, Calendar, Download, Layers, User as UserIcon } from 'lucide-react';
 import Image from 'next/image';
 
@@ -20,15 +21,22 @@ interface UserHeaderProps {
   nowMs?: number;
 }
 
+const AVATAR_CLASS = 'size-20 rounded-full';
+
 export function UserHeader({ username, user, stats, isLoading, nowMs }: UserHeaderProps) {
   const { t, richT } = useT();
 
   return (
     <section className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-4">
-        <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted shadow-xs">
+        <div
+          className={cn(
+            'flex shrink-0 items-center justify-center overflow-hidden border border-border bg-muted shadow-xs',
+            AVATAR_CLASS
+          )}
+        >
           {isLoading ? (
-            <Skeleton className="size-20 rounded-full" />
+            <Skeleton className={AVATAR_CLASS} />
           ) : user?.avatar_url ? (
             <Image src={user.avatar_url} alt="" width={80} height={80} unoptimized className="size-20 object-cover" />
           ) : (

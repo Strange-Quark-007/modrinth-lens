@@ -19,6 +19,21 @@ interface CardTimelineProps {
   isEarliestVersionLoading: boolean;
 }
 
+const TIMELINE_ROOT_CLASS =
+  'flex min-w-0 flex-col justify-center gap-1.5 border-t border-border pt-3 font-mono text-xs tabular-nums md:border-t-0 md:border-l md:pt-0 md:pl-5';
+
+export function CardTimelineSkeleton() {
+  return (
+    <div className={TIMELINE_ROOT_CLASS}>
+      <div className="space-y-1.5">
+        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-4 w-36" />
+        <Skeleton className="h-6 w-24 rounded-full" />
+      </div>
+    </div>
+  );
+}
+
 export function CardTimeline({
   project,
   earliestVersion,
@@ -32,15 +47,13 @@ export function CardTimeline({
   const uploadDiffMs = project ? getPositiveDiffMs(earliestVersion?.date_published, project.approved) : null;
   const createdDiffMs = project ? getPositiveDiffMs(project.published, project.approved) : null;
 
+  if (isLoading) {
+    return <CardTimelineSkeleton />;
+  }
+
   return (
-    <div className="flex min-w-0 flex-col justify-center gap-1.5 border-t border-border pt-3 font-mono text-xs tabular-nums md:border-t-0 md:border-l md:pt-0 md:pl-5">
-      {isLoading ? (
-        <div className="space-y-1.5">
-          <Skeleton className="h-4 w-40" />
-          <Skeleton className="h-4 w-36" />
-          <Skeleton className="h-6 w-24 rounded-full" />
-        </div>
-      ) : project ? (
+    <div className={TIMELINE_ROOT_CLASS}>
+      {project ? (
         <>
           {!project.approved ? (
             <span className="font-sans text-sm text-muted-foreground">{t('explorer.row.noApprovalRecorded')}</span>

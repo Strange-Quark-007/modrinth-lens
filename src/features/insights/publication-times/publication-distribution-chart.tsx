@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from 'cn';
 import { Info } from 'lucide-react';
 import { type ComponentProps, memo, type RefObject, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Bar, BarChart, type BarShapeProps, CartesianGrid, LabelList, Rectangle, XAxis, YAxis } from 'recharts';
@@ -18,6 +19,8 @@ import { useT } from '@/i18n/utils';
 import type { PublicationDelayBuckets } from '@/types/types';
 
 import { BUCKET_META } from './constants';
+
+const CHART_HEIGHT_CLASS = 'h-[220px] w-full';
 
 const HISTOGRAM_CONFIG = {
   count: {
@@ -191,9 +194,14 @@ export function PublicationDistributionChart({
   ) : undefined;
 
   return (
-    <ChartPanel isLoading={isLoading} skeletonClassName="h-[220px] w-full rounded-md" header={header} footer={footer}>
+    <ChartPanel
+      isLoading={isLoading}
+      skeletonClassName={cn(CHART_HEIGHT_CLASS, 'rounded-md')}
+      header={header}
+      footer={footer}
+    >
       {activeSampleSize === 0 ? (
-        <div className="flex h-[220px] items-center justify-center">
+        <div className={cn('flex items-center justify-center', CHART_HEIGHT_CLASS)}>
           <Text variant="small" muted className="block text-center text-xs">
             {t('insights.publication.empty')}
           </Text>
@@ -202,7 +210,10 @@ export function PublicationDistributionChart({
         <ChartContainer
           config={HISTOGRAM_CONFIG}
           data-selected-bucket={selectedBucket ?? ''}
-          className="h-[220px] w-full cursor-pointer [&_.recharts-surface]:cursor-pointer [&_[data-bucket]]:transition-opacity [&_[data-bucket]]:duration-200 [&:not([data-selected-bucket=''])_[data-bucket]]:opacity-35 [&[data-selected-bucket='ninetyTo180d']_[data-bucket='ninetyTo180d']]:opacity-100 [&[data-selected-bucket='oneTo7d']_[data-bucket='oneTo7d']]:opacity-100 [&[data-selected-bucket='over180d']_[data-bucket='over180d']]:opacity-100 [&[data-selected-bucket='sevenTo30d']_[data-bucket='sevenTo30d']]:opacity-100 [&[data-selected-bucket='thirtyTo90d']_[data-bucket='thirtyTo90d']]:opacity-100 [&[data-selected-bucket='under1d']_[data-bucket='under1d']]:opacity-100"
+          className={cn(
+            CHART_HEIGHT_CLASS,
+            "cursor-pointer [&_.recharts-surface]:cursor-pointer [&_[data-bucket]]:transition-opacity [&_[data-bucket]]:duration-200 [&:not([data-selected-bucket=''])_[data-bucket]]:opacity-35 [&[data-selected-bucket='ninetyTo180d']_[data-bucket='ninetyTo180d']]:opacity-100 [&[data-selected-bucket='oneTo7d']_[data-bucket='oneTo7d']]:opacity-100 [&[data-selected-bucket='over180d']_[data-bucket='over180d']]:opacity-100 [&[data-selected-bucket='sevenTo30d']_[data-bucket='sevenTo30d']]:opacity-100 [&[data-selected-bucket='thirtyTo90d']_[data-bucket='thirtyTo90d']]:opacity-100 [&[data-selected-bucket='under1d']_[data-bucket='under1d']]:opacity-100"
+          )}
         >
           <DistributionBarChart
             data={histogramData}

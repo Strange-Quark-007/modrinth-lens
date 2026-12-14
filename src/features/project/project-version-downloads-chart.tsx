@@ -7,7 +7,7 @@ import { type ChartConfig, ChartContainer, ChartTooltip } from '@/components/ui/
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber, formatFullNumber } from '@/lib/format';
 
-import type { ProjectVersionAnalytics } from './project-analytics';
+import type { GroupedVersionDownloadsRow, ProjectVersionAnalytics } from './project-analytics';
 
 const FALLBACK_COLORS = [
   'var(--chart-1)',
@@ -31,6 +31,16 @@ function getLoaderSeriesColor(loaderKey: string, idx: number): string {
 
 interface ProjectVersionDownloadsChartProps {
   analytics: ProjectVersionAnalytics;
+}
+
+interface VersionAxisTickPayload {
+  value?: string;
+}
+
+interface VersionAxisTickProps {
+  x?: number | string;
+  y?: number | string;
+  payload?: VersionAxisTickPayload;
 }
 
 export function ProjectVersionDownloadsChart({ analytics }: ProjectVersionDownloadsChartProps) {
@@ -107,7 +117,7 @@ export function ProjectVersionDownloadsChart({ analytics }: ProjectVersionDownlo
               axisLine={false}
               interval={0}
               height={44}
-              tick={(tickProps: { x?: number | string; y?: number | string; payload?: { value?: string } }) => {
+              tick={(tickProps: VersionAxisTickProps) => {
                 const tx = Number(tickProps.x ?? 0);
                 const ty = Number(tickProps.y ?? 0);
                 const versionLabel = String(tickProps.payload?.value ?? '');
@@ -145,7 +155,7 @@ export function ProjectVersionDownloadsChart({ analytics }: ProjectVersionDownlo
                   return null;
                 }
 
-                const row = entries[0]?.payload as { versionNumber?: string; mcVersions?: string } | undefined;
+                const row = entries[0]?.payload as GroupedVersionDownloadsRow | undefined;
                 const headerLabel = row?.mcVersions
                   ? `${row.versionNumber ?? ''} · MC ${row.mcVersions}`
                   : (row?.versionNumber ?? '');

@@ -1,7 +1,13 @@
 import { cn } from 'cn';
 
 type HeadingLevel = 1 | 2 | 3 | 4;
-type LevelMap = Record<HeadingLevel, { tag: React.ElementType; class: string }>;
+
+interface HeadingMeta {
+  tag: React.ElementType;
+  class: string;
+}
+
+type LevelMap = Record<HeadingLevel, HeadingMeta>;
 type HeadingProps = React.HTMLAttributes<HTMLElement> & {
   level?: HeadingLevel;
   className?: string;

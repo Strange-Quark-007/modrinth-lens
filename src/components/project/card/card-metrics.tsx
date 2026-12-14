@@ -2,6 +2,7 @@
 
 import { Calendar, Download, Gamepad2, Heart, Layers, RotateCcwClock } from 'lucide-react';
 
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber, formatDate, formatFullNumber, formatRelativeTime } from '@/lib/format';
@@ -17,6 +18,9 @@ interface CardMetricsProps {
   dateDisplay?: 'updated' | 'published';
   nowMs?: number;
 }
+
+const METRICS_ROOT_CLASS =
+  'flex min-w-0 flex-col items-start gap-1.5 border-t border-border pt-3 font-mono text-xs tabular-nums text-muted-foreground md:items-end md:border-t-0 md:border-l md:pt-0 md:pl-5';
 
 export function CardMetrics({
   downloads,
@@ -40,7 +44,7 @@ export function CardMetrics({
       : recentGameVersions.join(', ');
 
   return (
-    <div className="flex min-w-0 flex-col items-start gap-1.5 border-t border-border pt-3 font-mono text-xs tabular-nums text-muted-foreground md:items-end md:border-t-0 md:border-l md:pt-0 md:pl-5">
+    <div className={METRICS_ROOT_CLASS}>
       <div className="flex items-center gap-4 text-foreground/90">
         <span
           title={t('explorer.row.downloadsTitle', { count: formatFullNumber(downloads) })}
@@ -106,6 +110,22 @@ export function CardMetrics({
           {formatRelativeTime(updatedAt, nowMs)}
         </span>
       )}
+    </div>
+  );
+}
+
+export function CardMetricsSkeleton() {
+  return (
+    <div className={METRICS_ROOT_CLASS}>
+      <div className="flex items-center gap-4">
+        <Skeleton className="h-4 w-16" />
+        <Skeleton className="h-4 w-14" />
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-4 w-12" />
+      </div>
+      <Skeleton className="h-4 w-28" />
     </div>
   );
 }

@@ -5,7 +5,6 @@ import { useMemo } from 'react';
 
 import { Text } from '@/components/typography/text';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useModrinthProjectVersions } from '@/hooks/modrinth/useProjects';
 import { useT } from '@/i18n/utils';
 import type { Project } from '@/types/modrinth';
@@ -13,6 +12,7 @@ import type { Project } from '@/types/modrinth';
 import { buildTimelineSteps } from './build-timeline-steps';
 import { calculateProjectTimeline } from './timeline-calculations';
 import { TimelineDisclaimer } from './timeline-disclaimer';
+import { TimelineSkeleton } from './timeline-skeleton';
 import { TimelineStepper } from './timeline-stepper';
 import { TimelineSummaryCards } from './timeline-summary-cards';
 
@@ -44,14 +44,7 @@ export function ProjectTimelineModal({ project, open, onOpenChange }: ProjectTim
         </DialogHeader>
 
         {versionsQuery.isLoading ? (
-          <div className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-3">
-              {Array.from({ length: 3 }).map((_, idx) => (
-                <Skeleton key={idx} className="h-22 rounded-lg" />
-              ))}
-            </div>
-            <Skeleton className="h-44 w-full rounded-lg" />
-          </div>
+          <TimelineSkeleton />
         ) : versionsQuery.error ? (
           <Text
             as="p"

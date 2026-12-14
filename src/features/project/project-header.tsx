@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from 'cn';
 import { ArrowUpRight, Box, Calendar, Download, Heart, User as UserIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -30,6 +31,8 @@ interface ProjectHeaderProps {
   isLoading: boolean;
 }
 
+const AVATAR_CLASS = 'size-20 rounded-lg';
+
 export function ProjectHeader({ slug, project, members, isLoading }: ProjectHeaderProps) {
   const { t } = useT();
   const loaderTags = useModrinthLoaderTags();
@@ -41,9 +44,14 @@ export function ProjectHeader({ slug, project, members, isLoading }: ProjectHead
   return (
     <section className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex items-start gap-4">
-        <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted shadow-xs">
+        <div
+          className={cn(
+            'flex shrink-0 items-center justify-center overflow-hidden border border-border bg-muted shadow-xs',
+            AVATAR_CLASS
+          )}
+        >
           {isLoading ? (
-            <Skeleton className="size-20 rounded-lg" />
+            <Skeleton className={AVATAR_CLASS} />
           ) : project?.icon_url ? (
             <Image src={project.icon_url} alt="" width={80} height={80} className="size-20 object-contain" />
           ) : (

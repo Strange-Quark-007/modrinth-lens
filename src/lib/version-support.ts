@@ -100,6 +100,20 @@ export function getLatestStableRelease(tags: GameVersionTag[] | null | undefined
   };
 }
 
+interface ValidVersionTag {
+  tag: GameVersionTag;
+  dateMs: number;
+  series: string;
+}
+
+interface SeriesAggregate {
+  version: string;
+  series: string;
+  earliestMs: number;
+  earliestDate: string;
+  seriesVersions: string[];
+}
+
 /**
  * Return the most recent `count` stable release series, ordered newest-first.
  * Each entry's `date` is the initial release date of that series (earliest stable tag in it).
@@ -109,7 +123,7 @@ export function getRecentReleaseSeries(tags: GameVersionTag[] | null | undefined
     return [];
   }
 
-  const validTags: Array<{ tag: GameVersionTag; dateMs: number; series: string }> = [];
+  const validTags: ValidVersionTag[] = [];
   for (const tag of tags) {
     if (!isStableReleaseTag(tag)) {
       continue;
@@ -124,16 +138,7 @@ export function getRecentReleaseSeries(tags: GameVersionTag[] | null | undefined
 
   validTags.sort((a, b) => b.dateMs - a.dateMs);
 
-  const bySeries = new Map<
-    string,
-    {
-      version: string;
-      series: string;
-      earliestMs: number;
-      earliestDate: string;
-      seriesVersions: string[];
-    }
-  >();
+  const bySeries = new Map<string, SeriesAggregate>();
 
   for (const { tag, dateMs, series } of validTags) {
     const existing = bySeries.get(series);

@@ -21,6 +21,11 @@ export const DEFAULT_EXPLORER_FILTERS: ExplorerFiltersState = {
   limit: 20,
 };
 
+interface SelectOption<T extends string> {
+  value: T;
+  label: string;
+}
+
 const PAGE_SIZE_OPTIONS = [
   { value: '10', label: '10' },
   { value: '20', label: '20' },
@@ -36,7 +41,7 @@ interface SearchFiltersProps {
 export function SearchFilters({ value, onChange }: SearchFiltersProps) {
   const { t } = useT();
 
-  const projectTypeOptions: Array<{ value: ProjectTypeFilter; label: string }> = [
+  const projectTypeOptions: SelectOption<ProjectTypeFilter>[] = [
     { value: 'all', label: t('categories.all') },
     { value: 'mod', label: t('categories.mod') },
     { value: 'modpack', label: t('categories.modpack') },
@@ -46,7 +51,7 @@ export function SearchFilters({ value, onChange }: SearchFiltersProps) {
     { value: 'datapack', label: t('categories.datapack') },
   ];
 
-  const sortOptions: Array<{ value: SearchSortIndex; label: string }> = [
+  const sortOptions: SelectOption<SearchSortIndex>[] = [
     { value: 'downloads', label: t('explorer.sort.downloads') },
     { value: 'follows', label: t('explorer.sort.follows') },
     { value: 'newest', label: t('explorer.sort.newest') },

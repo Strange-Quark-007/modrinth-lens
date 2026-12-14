@@ -28,6 +28,13 @@ export interface ProjectVersionAnalytics {
   loaderKeys: string[];
 }
 
+interface VersionGroup {
+  versionNumber: string;
+  totalDownloads: number;
+  gameVersions: Set<string>;
+  loaderDownloads: Map<string, number>;
+}
+
 function getVersionLoaderKey(loaders: string[] | undefined): string {
   if (!loaders || loaders.length === 0) {
     return 'other';
@@ -63,15 +70,7 @@ export function computeProjectVersionAnalytics(versions: Version[]): ProjectVers
       }
     : null;
 
-  const byVersionNumber = new Map<
-    string,
-    {
-      versionNumber: string;
-      totalDownloads: number;
-      gameVersions: Set<string>;
-      loaderDownloads: Map<string, number>;
-    }
-  >();
+  const byVersionNumber = new Map<string, VersionGroup>();
 
   for (const version of versions) {
     const versionNumber = version.version_number || version.name || version.id;

@@ -20,7 +20,12 @@ export interface TimelineStep {
   connectorNote?: string | null;
 }
 
-function StepInfoTooltip({ info, label }: { info: ReactNode; label: string }) {
+interface StepInfoTooltipProps {
+  info: ReactNode;
+  label: string;
+}
+
+function StepInfoTooltip({ info, label }: StepInfoTooltipProps) {
   return (
     <Tooltip>
       <TooltipTrigger
@@ -41,7 +46,11 @@ function StepInfoTooltip({ info, label }: { info: ReactNode; label: string }) {
   );
 }
 
-function TimelineStepRow({ step }: { step: TimelineStep }) {
+interface TimelineStepRowProps {
+  step: TimelineStep;
+}
+
+function TimelineStepRow({ step }: TimelineStepRowProps) {
   const Icon = step.icon;
 
   return (
@@ -69,7 +78,12 @@ function TimelineStepRow({ step }: { step: TimelineStep }) {
   );
 }
 
-function TimelineConnector({ connector, note }: { connector: string | null; note?: string | null }) {
+interface TimelineConnectorProps {
+  connector: string | null;
+  note?: string | null;
+}
+
+function TimelineConnector({ connector, note }: TimelineConnectorProps) {
   if (!connector && !note) {
     return (
       <div className="flex w-9 justify-center py-0.5">

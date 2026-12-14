@@ -18,6 +18,10 @@ import { UserHeader } from './user-header';
 import { type LifecycleFilter, UserProjectFilters, type UserProjectSort } from './user-project-filters';
 import { UserStats } from './user-stats';
 
+interface UserRouteParams extends Record<string, string | string[]> {
+  username: string;
+}
+
 function getPubDelayMs(project: Project): number {
   return getPositiveDiffMs(project.published, project.approved) ?? -1;
 }
@@ -57,7 +61,7 @@ function sortProjects(projects: Project[], sortBy: UserProjectSort): Project[] {
 }
 
 export function UserPage() {
-  const params = useParams<{ username?: string }>();
+  const params = useParams<UserRouteParams>();
   const username = params.username ? decodeURIComponent(params.username) : '';
   const { t } = useT();
   const { user, projects, stats, isUserLoading, isProjectsLoading, error } = useModrinthUserPortfolio(username);

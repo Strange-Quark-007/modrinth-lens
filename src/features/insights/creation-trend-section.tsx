@@ -11,7 +11,11 @@ import { Button } from '@/components/ui/button';
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { BASE_PROJECT_TYPES } from '@/hooks/modrinth/client';
-import { type CreationRange, useModrinthCreationTrend } from '@/hooks/modrinth/useProjectTrends';
+import {
+  type CreationRange,
+  type CreationTrendPoint,
+  useModrinthCreationTrend,
+} from '@/hooks/modrinth/useProjectTrends';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber } from '@/lib/format';
 import type { ProjectTypeFilter } from '@/types/types';
@@ -137,7 +141,7 @@ export function CreationTrendSection() {
                   <ChartTooltipContent
                     hideLabel
                     formatter={(value, _name, item) => {
-                      const payload = item.payload as { label: string; isCurrent: boolean };
+                      const payload = item.payload as CreationTrendPoint;
                       return (
                         <div className="flex w-full items-center justify-between gap-4 font-mono text-xs">
                           <span className="font-sans text-muted-foreground">

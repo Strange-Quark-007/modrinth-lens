@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from 'cn';
 import { Box } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -18,17 +19,21 @@ interface RecentlyPublishedItemProps {
   nowMs?: number;
 }
 
+const ROW_CLASS = 'flex items-center justify-between gap-3 px-4 py-2.5';
+const ICON_CLASS = 'size-8 shrink-0 rounded-md';
+const BADGE_CLASS = 'shrink-0 rounded-full';
+
 export const RecentlyPublishedSkeleton = () => {
   return (
-    <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+    <div className={ROW_CLASS}>
       <div className="flex items-center gap-3">
-        <Skeleton className="size-8 shrink-0 rounded-md" />
+        <Skeleton className={ICON_CLASS} />
         <div className="space-y-1">
           <Skeleton className="h-4 w-36" />
           <Skeleton className="h-4 w-24" />
         </div>
       </div>
-      <Skeleton className="h-5 w-20 shrink-0 rounded-full" />
+      <Skeleton className={cn('h-5 w-20', BADGE_CLASS)} />
     </div>
   );
 };
@@ -55,12 +60,12 @@ export function RecentlyPublishedItem({ hit, approvedAt, approvalDelayMs, nowMs 
     : richT('hero.recent.byAuthor', authorParams);
 
   return (
-    <div className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-muted">
+    <div className={cn(ROW_CLASS, 'transition-colors hover:bg-muted')}>
       <div className="flex min-w-0 items-center gap-3">
         <Link
           href={projectHref}
           aria-label={hit.title}
-          className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-muted"
+          className={cn(ICON_CLASS, 'flex items-center justify-center overflow-hidden border border-border bg-muted')}
         >
           {hit.icon_url ? (
             <Image src={hit.icon_url} alt="" width={32} height={32} className="max-h-full max-w-full object-contain" />
@@ -78,7 +83,7 @@ export function RecentlyPublishedItem({ hit, approvedAt, approvalDelayMs, nowMs 
         </div>
       </div>
 
-      <Badge variant="outline" className="shrink-0 bg-secondary font-mono text-xs tabular-nums shadow-2xs">
+      <Badge variant="outline" className={cn(BADGE_CLASS, 'bg-secondary font-mono text-xs tabular-nums shadow-2xs')}>
         {approvalDelayMs !== null ? t('hero.recent.publishedIn', { duration: formatDurationMs(approvalDelayMs) }) : '—'}
       </Badge>
     </div>

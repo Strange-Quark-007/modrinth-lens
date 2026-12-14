@@ -21,8 +21,12 @@ import { ProjectStatsCards } from './project-stats-cards';
 import { ProjectTimelineSection } from './project-timeline-section';
 import { ProjectVersionDownloadsChart } from './project-version-downloads-chart';
 
+interface ProjectRouteParams extends Record<string, string | string[]> {
+  slug: string;
+}
+
 export function ProjectPage() {
-  const params = useParams<{ slug?: string }>();
+  const params = useParams<ProjectRouteParams>();
   const slug = params.slug ? decodeURIComponent(params.slug) : '';
   const { t, richT } = useT();
   const nowMs = useNowMs();

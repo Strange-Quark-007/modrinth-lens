@@ -690,7 +690,12 @@ export function getPlatformColor(tag: string): string | undefined {
   return PLATFORM_COLOR_MAP[tag.toLowerCase()];
 }
 
-export function PlatformIcon({ tag, className }: { tag: string; className?: string }) {
+interface PlatformIconProps {
+  tag: string;
+  className?: string;
+}
+
+export function PlatformIcon({ tag, className }: PlatformIconProps) {
   const Icon = PLATFORM_ICON_MAP[tag.toLowerCase() as keyof typeof PLATFORM_ICON_MAP];
   if (!Icon) {
     return null;

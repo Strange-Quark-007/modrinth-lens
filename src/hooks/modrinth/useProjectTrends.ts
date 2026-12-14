@@ -38,6 +38,11 @@ interface ActivityBuckets {
   t730d: number;
 }
 
+interface ActivityBucketDef {
+  key: ActivityBucketKey;
+  facets: string[][];
+}
+
 const DAY_SECONDS = 24 * 3600;
 
 function getTypeFacet(projectType: ProjectTypeFilter): string[] {
@@ -67,7 +72,7 @@ export function useModrinthActivityBreakdown(projectType: ProjectTypeFilter) {
     staleTime: CACHE_TTL.FIFTEEN_MINUTES,
   });
 
-  const bucketDefs: Array<{ key: ActivityBucketKey; facets: string[][] }> = buckets
+  const bucketDefs: ActivityBucketDef[] = buckets
     ? [
         { key: 'last30d', facets: [typeFacet, [`modified_timestamp >= ${buckets.t30d}`]] },
         {
@@ -126,6 +131,11 @@ interface CreationPeriod {
   startSec: number;
   endSec: number;
   isCurrent: boolean;
+}
+
+interface CurrentUtc {
+  year: number;
+  month: number;
 }
 
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
@@ -187,7 +197,7 @@ function buildCreationPeriods(year: number, month: number, range: CreationRange)
 }
 
 export function useModrinthCreationTrend(projectType: ProjectTypeFilter, range: CreationRange) {
-  const { data: currentUtc } = useQuery<{ year: number; month: number }>({
+  const { data: currentUtc } = useQuery<CurrentUtc>({
     queryKey: modrinthKeys.currentUtc(),
     queryFn: () => {
       const now = new Date();

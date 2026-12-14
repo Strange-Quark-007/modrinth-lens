@@ -12,6 +12,14 @@ import type { UserPortfolioStats } from '@/types/types';
 export type UserProjectSort = 'downloads' | 'followers' | 'updated' | 'newest' | 'pubDelayDesc' | 'pubDelayAsc';
 export type LifecycleFilter = 'all' | 'active' | 'inactive' | 'archived';
 
+type SortLabelEntry = [UserProjectSort, string];
+
+interface LifecyclePill {
+  key: LifecycleFilter;
+  label: string;
+  count: number;
+}
+
 const SORT_LABEL_KEYS: Record<UserProjectSort, string> = {
   downloads: 'user.sort.downloads',
   followers: 'user.sort.followers',
@@ -59,14 +67,14 @@ export function UserProjectFilters({
 
   const sortOptions = useMemo(
     () =>
-      (Object.entries(SORT_LABEL_KEYS) as Array<[UserProjectSort, string]>).map(([value, labelKey]) => ({
+      (Object.entries(SORT_LABEL_KEYS) as SortLabelEntry[]).map(([value, labelKey]) => ({
         value,
         label: t(labelKey),
       })),
     [t]
   );
 
-  const lifecyclePills: Array<{ key: LifecycleFilter; label: string; count: number }> = [
+  const lifecyclePills: LifecyclePill[] = [
     { key: 'active', label: t('user.filters.lifecycle.active'), count: stats.activeCount },
     { key: 'inactive', label: t('user.filters.lifecycle.inactive'), count: stats.inactiveCount },
     ...(stats.archivedCount > 0

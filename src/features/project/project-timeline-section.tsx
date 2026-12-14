@@ -2,11 +2,11 @@ import { AlertTriangle, Info } from 'lucide-react';
 
 import type { ProjectTimeline } from '@/components/project/timeline-modal/timeline-calculations';
 import { TimelineDisclaimer } from '@/components/project/timeline-modal/timeline-disclaimer';
+import { TimelineSkeleton } from '@/components/project/timeline-modal/timeline-skeleton';
 import { type TimelineStep, TimelineStepper } from '@/components/project/timeline-modal/timeline-stepper';
 import { TimelineSummaryCards } from '@/components/project/timeline-modal/timeline-summary-cards';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useT } from '@/i18n/utils';
 import type { Project } from '@/types/modrinth';
 
@@ -41,14 +41,7 @@ export function ProjectTimelineSection({
       </div>
 
       {isLoading || isVersionsLoading ? (
-        <div className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, idx) => (
-              <Skeleton key={idx} className="h-22 rounded-lg" />
-            ))}
-          </div>
-          <Skeleton className="h-44 w-full rounded-lg" />
-        </div>
+        <TimelineSkeleton />
       ) : error ? (
         <Text
           as="p"
