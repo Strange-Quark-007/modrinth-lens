@@ -1,7 +1,7 @@
 import { type QueryKey, useQuery, type UseQueryOptions } from '@tanstack/react-query';
 
 import { BASE_URL } from '@/constants/constants';
-import { createApiClient } from '@/hooks/useApi';
+import { createApiClient } from '@/lib/api-client';
 import type { SearchResults } from '@/types/modrinth';
 import type { BaseProjectType, ModrinthSearchParams } from '@/types/types';
 

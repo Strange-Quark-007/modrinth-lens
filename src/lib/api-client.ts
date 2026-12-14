@@ -5,9 +5,6 @@ export interface ApiClientConfig {
   defaultStaleTime?: number;
 }
 
-/**
- * Create a decoupled fetch + React Query client bound to a base URL and default cache policy.
- */
 export function createApiClient({ baseUrl = '', defaultStaleTime }: ApiClientConfig = {}) {
   async function fetcher<T>(endpoint: string, options?: RequestInit): Promise<T | null> {
     const { method = 'GET', ...rest } = options || {};
