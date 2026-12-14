@@ -1,32 +1,54 @@
 'use client';
 
-import { cn } from 'cn';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Bar, BarChart, type BarShapeProps, CartesianGrid, LabelList, Rectangle, XAxis, YAxis } from 'recharts';
 
 import { Heading } from '@/components/typography/heading';
 import { Paragraph } from '@/components/typography/paragraph';
 import { Text } from '@/components/typography/text';
+import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useModrinthProjectTypeCounts } from '@/hooks/modrinth/useLifecycle';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber } from '@/lib/format';
 import type { BaseProjectType } from '@/types/types';
 
+import { LoadersSection } from './loaders-section';
 import { PublicationTimesSection } from './publication-times-section';
 import { VersionSupportSection } from './version-support-section';
 
 const TYPE_COLORS: Record<BaseProjectType, string> = {
-  mod: 'bg-emerald-500',
-  resourcepack: 'bg-sky-500',
-  datapack: 'bg-amber-500',
-  modpack: 'bg-violet-500',
-  shader: 'bg-rose-500',
-  plugin: 'bg-teal-500',
+  mod: '#10b981',
+  resourcepack: '#0ea5e9',
+  datapack: '#f59e0b',
+  modpack: '#8b5cf6',
+  shader: '#f43f5e',
+  plugin: '#14b8a6',
 };
+
+const TYPE_CHART_CONFIG = {
+  count: {
+    label: 'Projects',
+    color: 'var(--chart-1)',
+  },
+} satisfies ChartConfig;
 
 export function InsightsPage() {
   const { t } = useT();
+  const router = useRouter();
   const typeCounts = useModrinthProjectTypeCounts();
+
+  const chartData = typeCounts.items.map((item) => {
+    const count = item.count ?? 0;
+    const shareLabel = item.sharePercent !== null ? `${item.sharePercent.toFixed(1)}%` : '—';
+    return {
+      type: item.type,
+      label: t(`categories.${item.type}`),
+      count,
+      summary: `${formatCompactNumber(count)} (${shareLabel})`,
+      fill: TYPE_COLORS[item.type],
+    };
+  });
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
@@ -58,55 +80,66 @@ export function InsightsPage() {
             {t('insights.composition.error', { message: typeCounts.error.message })}
           </Text>
         ) : (
-          <div className="space-y-5 rounded-lg border border-border bg-card p-5 shadow-xs">
+          <div className="space-y-3 rounded-lg border border-border bg-card p-5 shadow-xs">
             {typeCounts.isLoading ? (
-              <Skeleton className="h-3 w-full rounded-full" />
+              <Skeleton className="h-[240px] w-full rounded-md" />
             ) : (
-              <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted">
-                {typeCounts.items.map((item) => {
-                  if (item.count === null || !typeCounts.sumCount || item.count <= 0) {
-                    return null;
-                  }
-                  const barWidth = (item.count / typeCounts.sumCount) * 100;
-                  return (
-                    <div
-                      key={item.type}
-                      style={{ width: `${Math.max(barWidth, 1)}%` }}
-                      title={`${t(`categories.${item.type}`)}: ${item.sharePercent !== null ? `${item.sharePercent.toFixed(1)}%` : '—'}`}
-                      className={cn('h-full transition-all', TYPE_COLORS[item.type])}
+              <ChartContainer config={TYPE_CHART_CONFIG} className="h-[240px] w-full">
+                <BarChart data={chartData} layout="vertical" margin={{ top: 4, right: 104, left: 8, bottom: 4 }}>
+                  <CartesianGrid horizontal={false} />
+                  <YAxis
+                    dataKey="label"
+                    type="category"
+                    tickLine={false}
+                    axisLine={false}
+                    width={112}
+                    tick={{ fontSize: 12 }}
+                  />
+                  <XAxis type="number" hide />
+                  <ChartTooltip
+                    cursor={{ fill: 'var(--muted)', opacity: 0.35 }}
+                    content={
+                      <ChartTooltipContent
+                        hideLabel
+                        formatter={(value, _name, item) => (
+                          <div className="flex w-full items-center justify-between gap-4 font-mono text-xs">
+                            <span className="font-sans text-muted-foreground">{item.payload.label}</span>
+                            <span className="font-semibold tabular-nums text-foreground">
+                              {Number(value).toLocaleString('en-US')}
+                            </span>
+                          </div>
+                        )}
+                      />
+                    }
+                  />
+                  <Bar
+                    dataKey="count"
+                    radius={4}
+                    barSize={22}
+                    className="cursor-pointer"
+                    shape={(props: BarShapeProps) => (
+                      <Rectangle
+                        {...props}
+                        fill={(props.payload as { fill?: string } | undefined)?.fill ?? props.fill}
+                      />
+                    )}
+                    onClick={(entry) => {
+                      const type = entry?.payload?.type;
+                      if (type) {
+                        router.push(`/explorer?type=${type}`);
+                      }
+                    }}
+                  >
+                    <LabelList
+                      dataKey="summary"
+                      position="right"
+                      offset={8}
+                      className="fill-muted-foreground font-mono text-xs"
                     />
-                  );
-                })}
-              </div>
+                  </Bar>
+                </BarChart>
+              </ChartContainer>
             )}
-
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {typeCounts.items.map((item) => (
-                <Link
-                  key={item.type}
-                  href={`/explorer?type=${item.type}`}
-                  className="flex items-center justify-between gap-3 rounded-md border border-border/80 bg-background/60 px-3.5 py-2.5 transition-colors hover:border-foreground/25 hover:bg-secondary/60"
-                >
-                  <span className="inline-flex min-w-0 items-center gap-2">
-                    <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', TYPE_COLORS[item.type])} />
-                    <span className="truncate text-sm font-medium text-foreground">{t(`categories.${item.type}`)}</span>
-                  </span>
-
-                  {item.isLoading ? (
-                    <Skeleton className="h-5 w-20" />
-                  ) : (
-                    <span className="inline-flex shrink-0 items-baseline gap-2 font-mono text-sm tabular-nums">
-                      <span className="font-semibold text-foreground">
-                        {item.count !== null ? formatCompactNumber(item.count) : '—'}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {item.sharePercent !== null ? `${item.sharePercent.toFixed(1)}%` : '—'}
-                      </span>
-                    </span>
-                  )}
-                </Link>
-              ))}
-            </div>
 
             <Text variant="small" muted className="block text-xs">
               {t('insights.composition.overlapNote')}
@@ -114,6 +147,8 @@ export function InsightsPage() {
           </div>
         )}
       </section>
+
+      <LoadersSection />
 
       <VersionSupportSection />
 

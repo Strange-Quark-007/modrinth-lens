@@ -73,7 +73,7 @@ export function formatDate(iso?: string | null): string {
 /**
  * Format an elapsed duration in milliseconds into a concise label.
  */
-export function formatDurationMs(diffMs: number | null | undefined): string {
+export function formatDurationMs(diffMs: number | null | undefined, compact = false): string {
   if (diffMs === null || diffMs === undefined || Number.isNaN(diffMs)) {
     return '—';
   }
@@ -90,7 +90,7 @@ export function formatDurationMs(diffMs: number | null | undefined): string {
   }
 
   const absDays = absHours / 24;
-  if (absDays >= 30) {
+  if (absDays >= 30 && !compact) {
     const months = (absDays / 30.4375).toFixed(1);
     return `${sign}${Math.round(absDays)}d (${months} mo)`;
   }

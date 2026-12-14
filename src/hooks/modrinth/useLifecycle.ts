@@ -4,6 +4,8 @@ import { useMemo } from 'react';
 import { getPositiveDiffMs } from '@/lib/utils';
 import type { Project, SearchResults } from '@/types/modrinth';
 import type {
+  LoaderCountItem,
+  LoaderProjectType,
   ProjectTypeCountItem,
   ProjectTypeFilter,
   PublicationDelayBuckets,
@@ -31,6 +33,35 @@ function getPercentile(sorted: number[], p: number): number | null {
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
+function bucketDelays(delays: number[]): PublicationDelayBuckets {
+  const buckets: PublicationDelayBuckets = {
+    under1d: 0,
+    oneTo7d: 0,
+    sevenTo30d: 0,
+    thirtyTo90d: 0,
+    ninetyTo180d: 0,
+    over180d: 0,
+  };
+
+  for (const ms of delays) {
+    if (ms < ONE_DAY_MS) {
+      buckets.under1d += 1;
+    } else if (ms < 7 * ONE_DAY_MS) {
+      buckets.oneTo7d += 1;
+    } else if (ms < 30 * ONE_DAY_MS) {
+      buckets.sevenTo30d += 1;
+    } else if (ms < 90 * ONE_DAY_MS) {
+      buckets.thirtyTo90d += 1;
+    } else if (ms < 180 * ONE_DAY_MS) {
+      buckets.ninetyTo180d += 1;
+    } else {
+      buckets.over180d += 1;
+    }
+  }
+
+  return buckets;
+}
+
 export function useModrinthPublicationTracker(limit = 20, projectType: ProjectTypeFilter = 'all') {
   const searchQuery = useModrinthSearch({
     query: '',
@@ -52,15 +83,35 @@ export function useModrinthPublicationTracker(limit = 20, projectType: ProjectTy
       byId.set(p.id, p);
     }
 
-    const items: PublicationTrackerItem[] = hits.map((hit) => {
+    const items: Array<PublicationTrackerItem & { submissionDelayMs: number | null }> = hits.map((hit) => {
       const project = byId.get(hit.project_id);
       const earliestVersion = earliestVersionsQuery.earliestByProjectId.get(hit.project_id);
       const approvalDelayMs = getPositiveDiffMs(earliestVersion?.date_published, project?.approved);
-      return { hit, project, approvalDelayMs };
+      const submissionDelayMs = getPositiveDiffMs(project?.queued, project?.approved);
+      return { hit, project, approvalDelayMs, submissionDelayMs };
     });
 
     const validDelays = items
       .map((item) => item.approvalDelayMs)
+      .filter((ms): ms is number => ms !== null)
+      .sort((a, b) => a - b);
+
+    let minItem: PublicationTrackerItem | null = null;
+    let maxItem: PublicationTrackerItem | null = null;
+    for (const item of items) {
+      if (item.approvalDelayMs === null) {
+        continue;
+      }
+      if (!minItem || item.approvalDelayMs < (minItem.approvalDelayMs ?? Infinity)) {
+        minItem = item;
+      }
+      if (!maxItem || item.approvalDelayMs > (maxItem.approvalDelayMs ?? -Infinity)) {
+        maxItem = item;
+      }
+    }
+
+    const submissionDelays = items
+      .map((item) => item.submissionDelayMs)
       .filter((ms): ms is number => ms !== null)
       .sort((a, b) => a - b);
 
@@ -70,33 +121,20 @@ export function useModrinthPublicationTracker(limit = 20, projectType: ProjectTy
       return bTime - aTime;
     });
 
-    const buckets: PublicationDelayBuckets = {
-      under1d: 0,
-      oneTo7d: 0,
-      sevenTo30d: 0,
-      over30d: 0,
-    };
-
-    for (const ms of validDelays) {
-      if (ms < ONE_DAY_MS) {
-        buckets.under1d += 1;
-      } else if (ms < 7 * ONE_DAY_MS) {
-        buckets.oneTo7d += 1;
-      } else if (ms < 30 * ONE_DAY_MS) {
-        buckets.sevenTo30d += 1;
-      } else {
-        buckets.over30d += 1;
-      }
-    }
-
     return {
       items: sortedByApproved,
       medianMs: getPercentile(validDelays, 0.5),
       p90Ms: getPercentile(validDelays, 0.9),
       minMs: validDelays.length > 0 ? validDelays[0] : null,
       maxMs: validDelays.length > 0 ? validDelays[validDelays.length - 1] : null,
-      buckets,
+      minItem,
+      maxItem,
+      buckets: bucketDelays(validDelays),
       sampleSize: validDelays.length,
+      submissionMedianMs: getPercentile(submissionDelays, 0.5),
+      submissionP90Ms: getPercentile(submissionDelays, 0.9),
+      submissionBuckets: bucketDelays(submissionDelays),
+      submissionSampleSize: submissionDelays.length,
     };
   }, [hits, projects, earliestVersionsQuery.earliestByProjectId]);
 
@@ -255,4 +293,67 @@ export function useModrinthProjectTypeCounts() {
     error,
     dataUpdatedAt,
   };
+}
+
+export const LOADERS_BY_TYPE: Record<LoaderProjectType, readonly string[]> = {
+  mod: ['fabric', 'forge', 'neoforge', 'quilt'],
+  modpack: ['fabric', 'forge', 'neoforge', 'quilt'],
+  plugin: ['paper', 'spigot', 'bukkit', 'folia', 'purpur', 'sponge'],
+  shader: ['iris', 'optifine', 'vanilla'],
+};
+
+export const PLUGIN_PLATFORMS = ['bungeecord', 'geyser', 'velocity', 'waterfall'] as const;
+
+export function useModrinthCategoryCounts(
+  projectType: LoaderProjectType,
+  categories: readonly string[],
+  enabled = true
+) {
+  const totalTypeQuery = useModrinthCountQuery(
+    ['modrinth-count', 'project-type', projectType],
+    [[`project_type:${projectType}`]],
+    { enabled }
+  );
+
+  const queries = useQueries({
+    queries: categories.map((loader) => ({
+      queryKey: ['modrinth-count', 'loader', projectType, loader],
+      queryFn: () =>
+        modrinthFetcher<SearchResults>(
+          buildModrinthFacetCountUrl([[`project_type:${projectType}`], [`categories:${loader}`]])
+        ),
+      staleTime: CACHE_TTL.ONE_HOUR,
+      enabled,
+    })),
+  });
+
+  const isLoading = enabled && (totalTypeQuery.isLoading || queries.some((q) => q.isLoading));
+  const error = totalTypeQuery.error ?? queries.find((q) => q.error)?.error ?? null;
+  const totalCount = totalTypeQuery.data?.total_hits ?? null;
+
+  const items = useMemo<LoaderCountItem[]>(() => {
+    const raw = categories.map((loader, idx) => ({
+      loader,
+      count: queries[idx]?.data?.total_hits ?? null,
+      isLoading: Boolean(queries[idx]?.isLoading),
+    }));
+
+    return [...raw]
+      .sort((a, b) => (b.count ?? -1) - (a.count ?? -1))
+      .map((item) => ({
+        ...item,
+        sharePercent: totalCount && item.count !== null ? (item.count / totalCount) * 100 : null,
+      }));
+  }, [categories, queries, totalCount]);
+
+  return {
+    items,
+    totalCount,
+    isLoading,
+    error,
+  };
+}
+
+export function useModrinthLoaderCounts(projectType: LoaderProjectType) {
+  return useModrinthCategoryCounts(projectType, LOADERS_BY_TYPE[projectType]);
 }

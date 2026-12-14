@@ -1,14 +1,16 @@
 'use client';
 
-import { cn } from 'cn';
 import { useState } from 'react';
+import { Bar, BarChart, type BarShapeProps, CartesianGrid, LabelList, Rectangle, XAxis, YAxis } from 'recharts';
 
 import { InsightCard } from '@/components/insights/insight-card';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
+import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { MODRINTH_URL } from '@/constants/constants';
 import { BASE_PROJECT_TYPES } from '@/hooks/modrinth/client';
 import { useModrinthPublicationTracker } from '@/hooks/modrinth/useLifecycle';
 import { useT } from '@/i18n/utils';
@@ -17,18 +19,29 @@ import type { ProjectTypeFilter } from '@/types/types';
 
 const TYPE_OPTIONS: ProjectTypeFilter[] = ['all', ...BASE_PROJECT_TYPES];
 const SAMPLE_SIZES = [50, 100] as const;
+type DistributionMetric = 'upload' | 'submission';
 
 const BUCKET_META = [
-  { key: 'under1d', color: 'bg-emerald-500', labelKey: 'insights.publication.bucket.under1d' },
-  { key: 'oneTo7d', color: 'bg-sky-500', labelKey: 'insights.publication.bucket.oneTo7d' },
-  { key: 'sevenTo30d', color: 'bg-amber-500', labelKey: 'insights.publication.bucket.sevenTo30d' },
-  { key: 'over30d', color: 'bg-rose-500', labelKey: 'insights.publication.bucket.over30d' },
+  { key: 'under1d', fill: '#10b981', labelKey: 'insights.publication.bucket.under1d' },
+  { key: 'oneTo7d', fill: '#0ea5e9', labelKey: 'insights.publication.bucket.oneTo7d' },
+  { key: 'sevenTo30d', fill: '#8b5cf6', labelKey: 'insights.publication.bucket.sevenTo30d' },
+  { key: 'thirtyTo90d', fill: '#f59e0b', labelKey: 'insights.publication.bucket.thirtyTo90d' },
+  { key: 'ninetyTo180d', fill: '#f97316', labelKey: 'insights.publication.bucket.ninetyTo180d' },
+  { key: 'over180d', fill: '#f43f5e', labelKey: 'insights.publication.bucket.over180d' },
 ] as const;
+
+const HISTOGRAM_CONFIG = {
+  count: {
+    label: 'Projects',
+    color: 'var(--chart-2)',
+  },
+} satisfies ChartConfig;
 
 export function PublicationTimesSection() {
   const { t } = useT();
   const [selectedType, setSelectedType] = useState<ProjectTypeFilter>('all');
   const [sampleSize, setSampleSize] = useState<number>(50);
+  const [distributionMetric, setDistributionMetric] = useState<DistributionMetric>('upload');
 
   const tracker = useModrinthPublicationTracker(sampleSize, selectedType);
   const sampleOptions = SAMPLE_SIZES.map((value) => ({
@@ -36,10 +49,51 @@ export function PublicationTimesSection() {
     label: t('insights.publication.sampleOption', { count: value }),
   }));
 
+  const typeLabel =
+    selectedType === 'all' ? t('insights.publication.typeAll') : t(`categories.${selectedType}`).toLowerCase();
+
   const rangeValue =
-    tracker.minMs !== null && tracker.maxMs !== null
-      ? `${formatDurationMs(tracker.minMs)} – ${formatDurationMs(tracker.maxMs)}`
-      : '—';
+    tracker.minItem && tracker.maxItem ? (
+      <span className="inline-flex items-baseline gap-1.5">
+        <a
+          href={`${MODRINTH_URL}/${tracker.minItem.hit.project_type}/${tracker.minItem.hit.slug}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={tracker.minItem.hit.title}
+          className="underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
+        >
+          {formatDurationMs(tracker.minMs, true)}
+        </a>
+        <span aria-hidden="true" className="text-muted-foreground">
+          –
+        </span>
+        <a
+          href={`${MODRINTH_URL}/${tracker.maxItem.hit.project_type}/${tracker.maxItem.hit.slug}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={tracker.maxItem.hit.title}
+          className="underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
+        >
+          {formatDurationMs(tracker.maxMs, true)}
+        </a>
+      </span>
+    ) : (
+      '—'
+    );
+
+  const activeBuckets = distributionMetric === 'upload' ? tracker.buckets : tracker.submissionBuckets;
+  const activeSampleSize = distributionMetric === 'upload' ? tracker.sampleSize : tracker.submissionSampleSize;
+
+  const histogramData = BUCKET_META.map(({ key, fill, labelKey }) => {
+    const count = activeBuckets[key];
+    const share = activeSampleSize > 0 ? Math.round((count / activeSampleSize) * 100) : 0;
+    return {
+      bucket: t(labelKey),
+      count,
+      summary: `${count} (${share}%)`,
+      fill,
+    };
+  });
 
   return (
     <section className="space-y-4">
@@ -48,7 +102,7 @@ export function PublicationTimesSection() {
           {t('insights.publication.heading')}
         </Heading>
         <Text variant="small" muted className="text-sm">
-          {t('insights.publication.subtitle', { count: sampleSize })}
+          {t('insights.publication.subtitle', { count: sampleSize, type: typeLabel })}
         </Text>
       </div>
 
@@ -101,11 +155,17 @@ export function PublicationTimesSection() {
         </Text>
       ) : (
         <>
-          <dl className="grid gap-3 sm:grid-cols-3">
+          <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <InsightCard
               label={t('stats.median.label')}
               value={formatDurationMs(tracker.medianMs)}
               sublabel={t('insights.publication.measured', { count: tracker.sampleSize, total: sampleSize })}
+              isLoading={tracker.isLoading}
+            />
+            <InsightCard
+              label={t('insights.publication.submissionMedianLabel')}
+              value={formatDurationMs(tracker.submissionMedianMs)}
+              sublabel={t('insights.publication.measured', { count: tracker.submissionSampleSize, total: sampleSize })}
               isLoading={tracker.isLoading}
             />
             <InsightCard
@@ -122,64 +182,87 @@ export function PublicationTimesSection() {
             />
           </dl>
 
-          <div className="space-y-3 rounded-lg border border-border bg-card p-4 shadow-xs">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-medium text-foreground">
-                {t('insights.publication.distributionHeading')}
-              </span>
-              <Text variant="small" muted className="font-mono text-xs">
-                {t('insights.publication.measured', { count: tracker.sampleSize, total: sampleSize })}
-              </Text>
+          <div className="space-y-4 rounded-lg border border-border bg-card p-5 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <div className="text-sm font-medium text-foreground">
+                  {t('insights.publication.distributionHeading')}
+                </div>
+                <Text variant="small" muted className="font-mono text-xs">
+                  {t('insights.publication.measured', { count: activeSampleSize, total: sampleSize })}
+                </Text>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={distributionMetric === 'upload' ? 'default' : 'outline'}
+                  onClick={() => setDistributionMetric('upload')}
+                  className="rounded-full px-3"
+                >
+                  {t('insights.publication.toggleUpload')}
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={distributionMetric === 'submission' ? 'default' : 'outline'}
+                  onClick={() => setDistributionMetric('submission')}
+                  className="rounded-full px-3"
+                >
+                  {t('insights.publication.toggleSubmission')}
+                </Button>
+              </div>
             </div>
 
             {tracker.isLoading ? (
-              <>
-                <Skeleton className="h-2.5 w-full rounded-full" />
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                  {BUCKET_META.map(({ key }) => (
-                    <Skeleton key={key} className="h-4 w-20" />
-                  ))}
-                </div>
-              </>
-            ) : tracker.sampleSize === 0 ? (
-              <Text variant="small" muted className="text-xs">
+              <Skeleton className="h-[220px] w-full rounded-md" />
+            ) : activeSampleSize === 0 ? (
+              <Text variant="small" muted className="block py-8 text-center text-xs">
                 {t('insights.publication.empty')}
               </Text>
             ) : (
-              <>
-                <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-muted">
-                  {BUCKET_META.map(({ key, color, labelKey }) => {
-                    const count = tracker.buckets[key];
-                    const share = (count / tracker.sampleSize) * 100;
-                    if (count === 0) {
-                      return null;
-                    }
-                    return (
-                      <div
-                        key={key}
-                        style={{ width: `${Math.max(share, 1)}%` }}
-                        title={`${t(labelKey)}: ${count} (${share.toFixed(0)}%)`}
-                        className={cn('h-full transition-all', color)}
+              <ChartContainer config={HISTOGRAM_CONFIG} className="h-[220px] w-full">
+                <BarChart data={histogramData} margin={{ top: 20, right: 12, left: 12, bottom: 4 }}>
+                  <CartesianGrid vertical={false} />
+                  <XAxis dataKey="bucket" tickLine={false} axisLine={false} tick={{ fontSize: 12 }} />
+                  <YAxis hide />
+                  <ChartTooltip
+                    cursor={{ fill: 'var(--muted)', opacity: 0.35 }}
+                    content={
+                      <ChartTooltipContent
+                        hideLabel
+                        formatter={(value, _name, item) => (
+                          <div className="flex w-full items-center justify-between gap-4 font-mono text-xs">
+                            <span className="font-sans text-muted-foreground">{item.payload.bucket}</span>
+                            <span className="font-semibold tabular-nums text-foreground">
+                              {Number(value).toLocaleString('en-US')}
+                            </span>
+                          </div>
+                        )}
                       />
-                    );
-                  })}
-                </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
-                  {BUCKET_META.map(({ key, color, labelKey }) => {
-                    const count = tracker.buckets[key];
-                    const share = (count / tracker.sampleSize) * 100;
-                    return (
-                      <span key={key} className="inline-flex items-baseline gap-1.5 leading-none">
-                        <span aria-hidden="true" className={cn('size-2 shrink-0 self-center rounded-full', color)} />
-                        <span className="text-muted-foreground">{t(labelKey)}</span>
-                        <span className="font-mono tabular-nums text-foreground">
-                          {count} ({share.toFixed(0)}%)
-                        </span>
-                      </span>
-                    );
-                  })}
-                </div>
-              </>
+                    }
+                  />
+                  <Bar
+                    dataKey="count"
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={56}
+                    shape={(props: BarShapeProps) => (
+                      <Rectangle
+                        {...props}
+                        fill={(props.payload as { fill?: string } | undefined)?.fill ?? props.fill}
+                      />
+                    )}
+                  >
+                    <LabelList
+                      dataKey="summary"
+                      position="top"
+                      offset={6}
+                      className="fill-muted-foreground font-mono text-xs"
+                    />
+                  </Bar>
+                </BarChart>
+              </ChartContainer>
             )}
           </div>
         </>

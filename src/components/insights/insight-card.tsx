@@ -1,4 +1,5 @@
 import { cn } from 'cn';
+import type { ReactNode } from 'react';
 
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -6,7 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 interface InsightCardProps {
   label: string;
   badge?: string;
-  value: string;
+  value: ReactNode;
   valueCaption?: string;
   sublabel?: string;
   meta?: string;

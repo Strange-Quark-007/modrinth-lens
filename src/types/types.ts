@@ -23,11 +23,22 @@ export interface PublicationDelayBuckets {
   under1d: number;
   oneTo7d: number;
   sevenTo30d: number;
-  over30d: number;
+  thirtyTo90d: number;
+  ninetyTo180d: number;
+  over180d: number;
 }
 
 export interface ProjectTypeCountItem {
   type: BaseProjectType;
+  count: number | null;
+  sharePercent: number | null;
+  isLoading: boolean;
+}
+
+export type LoaderProjectType = 'mod' | 'modpack' | 'plugin' | 'shader';
+
+export interface LoaderCountItem {
+  loader: string;
   count: number | null;
   sharePercent: number | null;
   isLoading: boolean;
