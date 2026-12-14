@@ -203,9 +203,9 @@ export function useModrinthLifecycleCounts() {
     countOptions
   );
 
-  const inactiveQuery = useModrinthCountQuery(
-    ['modrinth-count', 'inactive-1y', oneYearAgo],
-    [BASE_PROJECT_TYPE_FACET, [`modified_timestamp <= ${oneYearAgo}`]],
+  const activeOneYearQuery = useModrinthCountQuery(
+    ['modrinth-count', 'active-1y', oneYearAgo],
+    [BASE_PROJECT_TYPE_FACET, [`modified_timestamp >= ${oneYearAgo}`]],
     countOptions
   );
 
@@ -219,25 +219,24 @@ export function useModrinthLifecycleCounts() {
   const newThisWeek = weeklyQuery.data?.total_hits ?? null;
   const newPrevWeek = prevWeekQuery.data?.total_hits ?? null;
   const newThisMonth = monthlyQuery.data?.total_hits ?? null;
-  const inactiveOneYear = inactiveQuery.data?.total_hits ?? null;
+  const activeOneYear = activeOneYearQuery.data?.total_hits ?? null;
   const updatedLast30 = updatedLast30Query.data?.total_hits ?? null;
 
   const weeklyDelta = newThisWeek !== null && newPrevWeek !== null ? newThisWeek - newPrevWeek : null;
-  const inactivePercent = totalProjects && inactiveOneYear !== null ? (inactiveOneYear / totalProjects) * 100 : null;
-  const updatedLast30Percent = totalProjects && updatedLast30 !== null ? (updatedLast30 / totalProjects) * 100 : null;
+  const updatedLast30Percent = activeOneYear && updatedLast30 !== null ? (updatedLast30 / activeOneYear) * 100 : null;
 
-  const queries = [totalQuery, weeklyQuery, prevWeekQuery, monthlyQuery, inactiveQuery, updatedLast30Query];
+  const queries = [totalQuery, weeklyQuery, prevWeekQuery, monthlyQuery, activeOneYearQuery, updatedLast30Query];
   const isLoading = queries.some((q) => q.isLoading);
   const error = queries.find((q) => q.error)?.error ?? null;
   const dataUpdatedAt = Math.max(...queries.map((q) => q.dataUpdatedAt));
 
   return {
     totalProjects,
+    activeOneYear,
     newThisWeek,
+    newPrevWeek,
     weeklyDelta,
     newThisMonth,
-    inactiveOneYear,
-    inactivePercent,
     updatedLast30,
     updatedLast30Percent,
     isLoading,

@@ -31,9 +31,9 @@ export function OverviewStats() {
   const latestRelease = latestSupport.latestRelease;
   const latestVersion = latestRelease?.series ?? '—';
   const latestReleasedLabel = latestRelease ? formatRelativeTime(latestRelease.date, nowMs) : '—';
-  const hasLatestCounts = latestSupport.supportedCount !== null && counts.totalProjects !== null;
+  const hasLatestCounts = latestSupport.supportedCount !== null && counts.activeOneYear !== null;
   const latestCountsLabel = hasLatestCounts
-    ? `${formatCompactNumber(latestSupport.supportedCount)} / ${formatCompactNumber(counts.totalProjects)}`
+    ? t('stats.latest.meta', { total: formatCompactNumber(counts.activeOneYear) })
     : undefined;
 
   const sampleCount = publicationTracker.sampleSize || 100;
@@ -50,8 +50,11 @@ export function OverviewStats() {
   }
 
   const updated30Sublabel =
-    counts.updatedLast30Percent !== null
-      ? t('stats.updated30.sublabel', { percent: counts.updatedLast30Percent.toFixed(0) })
+    counts.updatedLast30Percent !== null && counts.activeOneYear !== null
+      ? t('stats.updated30.sublabel', {
+          percent: counts.updatedLast30Percent.toFixed(0),
+          total: formatCompactNumber(counts.activeOneYear),
+        })
       : '—';
 
   const stats: OverviewStatItem[] = [
@@ -74,6 +77,10 @@ export function OverviewStats() {
       label: t('stats.weekly.label'),
       value: formatCompactNumber(counts.newThisWeek),
       sublabel: weeklyDeltaLabel,
+      meta:
+        counts.newPrevWeek !== null
+          ? t('stats.weekly.meta', { count: formatCompactNumber(counts.newPrevWeek) })
+          : undefined,
     },
     {
       id: 'updated-30d',
