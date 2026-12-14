@@ -1,5 +1,6 @@
 'use client';
 
+import { Info } from 'lucide-react';
 import { type ComponentProps, memo, type RefObject, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Bar, BarChart, type BarShapeProps, CartesianGrid, LabelList, Rectangle, XAxis, YAxis } from 'recharts';
 
@@ -10,12 +11,13 @@ import {
   ChartPanel,
 } from '@/components/charts/chart-panel';
 import { Text } from '@/components/typography/text';
-import { Button } from '@/components/ui/button';
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useT } from '@/i18n/utils';
 import type { PublicationDelayBuckets } from '@/types/types';
 
-import { BUCKET_META, type DistributionMetric } from './constants';
+import { BUCKET_META } from './constants';
 
 const HISTOGRAM_CONFIG = {
   count: {
@@ -35,47 +37,22 @@ interface HistogramDatum {
 interface DistributionHeaderProps {
   activeSampleSize: number;
   requestedSampleSize: number;
-  distributionMetric: DistributionMetric;
-  onMetricChange: (metric: DistributionMetric) => void;
 }
 
-function DistributionHeader({
-  activeSampleSize,
-  requestedSampleSize,
-  distributionMetric,
-  onMetricChange,
-}: DistributionHeaderProps) {
+function DistributionHeader({ activeSampleSize, requestedSampleSize }: DistributionHeaderProps) {
   const { t } = useT();
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="space-y-0.5">
-        <div className="text-sm font-medium text-foreground">{t('insights.publication.distributionHeading')}</div>
-        <Text variant="small" muted className="font-mono text-xs">
-          {t('insights.publication.measured', { count: activeSampleSize, total: requestedSampleSize })}
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="max-w-2xl space-y-0.5">
+        <div className="text-lg font-medium text-foreground">{t('insights.publication.distributionHeading')}</div>
+        <Text variant="small" muted className="block text-sm leading-relaxed">
+          {t('insights.publication.distributionNote')}
         </Text>
       </div>
-
-      <div className="flex items-center gap-1.5">
-        <Button
-          type="button"
-          size="xs"
-          variant={distributionMetric === 'submission' ? 'default' : 'outline'}
-          onClick={() => onMetricChange('submission')}
-          className="rounded-full px-3"
-        >
-          {t('insights.publication.toggleSubmission')}
-        </Button>
-        <Button
-          type="button"
-          size="xs"
-          variant={distributionMetric === 'upload' ? 'default' : 'outline'}
-          onClick={() => onMetricChange('upload')}
-          className="rounded-full px-3"
-        >
-          {t('insights.publication.toggleUpload')}
-        </Button>
-      </div>
+      <Text variant="small" muted className="shrink-0 font-mono text-xs">
+        {t('insights.publication.measured', { count: activeSampleSize, total: requestedSampleSize })}
+      </Text>
     </div>
   );
 }
@@ -159,8 +136,6 @@ interface PublicationDistributionChartProps {
   buckets: PublicationDelayBuckets;
   activeSampleSize: number;
   requestedSampleSize: number;
-  distributionMetric: DistributionMetric;
-  onMetricChange: (metric: DistributionMetric) => void;
   selectedBucket: keyof PublicationDelayBuckets | null;
   onSelectBucket: (bucket: keyof PublicationDelayBuckets) => void;
   isLoading: boolean;
@@ -170,8 +145,6 @@ export function PublicationDistributionChart({
   buckets,
   activeSampleSize,
   requestedSampleSize,
-  distributionMetric,
-  onMetricChange,
   selectedBucket,
   onSelectBucket,
   isLoading,
@@ -199,21 +172,32 @@ export function PublicationDistributionChart({
     [buckets, activeSampleSize, t]
   );
 
-  const header = (
-    <DistributionHeader
-      activeSampleSize={activeSampleSize}
-      requestedSampleSize={requestedSampleSize}
-      distributionMetric={distributionMetric}
-      onMetricChange={onMetricChange}
-    />
-  );
+  const header = <DistributionHeader activeSampleSize={activeSampleSize} requestedSampleSize={requestedSampleSize} />;
+
+  const footer = isLoading ? (
+    <Skeleton className="h-4 w-64" />
+  ) : activeSampleSize > 0 ? (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <span className="flex w-fit cursor-help items-center gap-1.5 text-xs text-muted-foreground underline-offset-4 hover:underline hover:decoration-dotted">
+            <Info className="size-3.5 shrink-0" aria-hidden="true" />
+            {t('insights.publication.bucketHint')}
+          </span>
+        }
+      />
+      <TooltipContent>{t('insights.publication.bucketHintTooltip')}</TooltipContent>
+    </Tooltip>
+  ) : undefined;
 
   return (
-    <ChartPanel isLoading={isLoading} skeletonClassName="h-[220px] w-full rounded-md" header={header}>
+    <ChartPanel isLoading={isLoading} skeletonClassName="h-[220px] w-full rounded-md" header={header} footer={footer}>
       {activeSampleSize === 0 ? (
-        <Text variant="small" muted className="block py-8 text-center text-xs">
-          {t('insights.publication.empty')}
-        </Text>
+        <div className="flex h-[220px] items-center justify-center">
+          <Text variant="small" muted className="block text-center text-xs">
+            {t('insights.publication.empty')}
+          </Text>
+        </div>
       ) : (
         <ChartContainer
           config={HISTOGRAM_CONFIG}

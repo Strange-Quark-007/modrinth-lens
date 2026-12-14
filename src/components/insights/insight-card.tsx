@@ -66,12 +66,12 @@ export function InsightCard({
           ) : (
             <>
               {sublabel && (
-                <Text variant="small" muted className="text-xs leading-snug">
+                <Text variant="small" muted className="text-xs leading-4">
                   {sublabel}
                 </Text>
               )}
               {meta && (
-                <Text variant="small" muted className="shrink-0 font-mono text-xs leading-snug">
+                <Text variant="small" muted className="shrink-0 font-mono text-xs leading-4">
                   {meta}
                 </Text>
               )}

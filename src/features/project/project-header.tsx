@@ -19,6 +19,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { MODRINTH_URL } from '@/constants/constants';
 import { useT } from '@/i18n/utils';
 import { formatDate, formatMonthYear } from '@/lib/format';
+import { getProjectTypeTags } from '@/lib/project-types';
 import type { Project, TeamMember } from '@/types/modrinth';
 
 interface ProjectHeaderProps {
@@ -64,11 +65,12 @@ export function ProjectHeader({ slug, project, members, isLoading }: ProjectHead
                 <Paragraph className="max-w-2xl text-sm text-muted-foreground">{project.description}</Paragraph>
               )}
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                {project?.project_type && (
-                  <Badge variant="outline" className="h-6 border-border bg-secondary px-2.5 text-xs">
-                    {getPlatformLabel(project.project_type)}
-                  </Badge>
-                )}
+                {project &&
+                  getProjectTypeTags(project).map((type) => (
+                    <Badge key={type} variant="outline" className="h-6 border-border bg-secondary px-2.5 text-xs">
+                      {getPlatformLabel(type)}
+                    </Badge>
+                  ))}
                 {loaders.map((tag) => {
                   const color = getPlatformColor(tag);
                   return (

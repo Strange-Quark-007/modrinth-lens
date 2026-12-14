@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { getProjectTypeTags } from '@/lib/project-types';
 import type { Project, User } from '@/types/modrinth';
 import type { TopProjectShare, UserPortfolioStats } from '@/types/types';
 
@@ -93,7 +94,9 @@ export function useModrinthUserPortfolio(idOrUsername: string) {
         }
       }
 
-      typeCounts[project.project_type] = (typeCounts[project.project_type] ?? 0) + 1;
+      for (const type of getProjectTypeTags(project)) {
+        typeCounts[type] = (typeCounts[type] ?? 0) + 1;
+      }
     }
 
     const topProjects: TopProjectShare[] =

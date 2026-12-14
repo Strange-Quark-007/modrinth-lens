@@ -9,28 +9,24 @@ import type { PublicationTrackerItem } from '@/types/types';
 
 interface PublicationSummaryCardsProps {
   medianMs: number | null;
-  submissionMedianMs: number | null;
   p90Ms: number | null;
   minMs: number | null;
   maxMs: number | null;
   minItem: PublicationTrackerItem | null;
   maxItem: PublicationTrackerItem | null;
   sampleSize: number;
-  submissionSampleSize: number;
   requestedSampleSize: number;
   isLoading: boolean;
 }
 
 export function PublicationSummaryCards({
   medianMs,
-  submissionMedianMs,
   p90Ms,
   minMs,
   maxMs,
   minItem,
   maxItem,
   sampleSize,
-  submissionSampleSize,
   requestedSampleSize,
   isLoading,
 }: PublicationSummaryCardsProps) {
@@ -62,17 +58,11 @@ export function PublicationSummaryCards({
     );
 
   return (
-    <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <InsightCard
         label={t('stats.median.label')}
         value={formatDurationMs(medianMs)}
         sublabel={t('insights.publication.measured', { count: sampleSize, total: requestedSampleSize })}
-        isLoading={isLoading}
-      />
-      <InsightCard
-        label={t('insights.publication.submissionMedianLabel')}
-        value={formatDurationMs(submissionMedianMs)}
-        sublabel={t('insights.publication.measured', { count: submissionSampleSize, total: requestedSampleSize })}
         isLoading={isLoading}
       />
       <InsightCard

@@ -1,3 +1,4 @@
+import { getProjectTypeTags } from '@/lib/project-types';
 import type { GameVersionTag, Project } from '@/types/modrinth';
 
 export interface LatestReleaseInfo {
@@ -185,6 +186,7 @@ export function computeAuthorVersionSupport(projects: Project[], series: string)
   let totalCount = 0;
   let uniformProjectType: string | null = null;
   let hasMixedTypes = false;
+  let seenFirstProject = false;
 
   for (const project of projects) {
     if (!project.game_versions || project.game_versions.length === 0) {
@@ -195,9 +197,11 @@ export function computeAuthorVersionSupport(projects: Project[], series: string)
       supportedCount += 1;
     }
     if (!hasMixedTypes) {
-      if (uniformProjectType === null) {
-        uniformProjectType = project.project_type;
-      } else if (uniformProjectType !== project.project_type) {
+      const tags = getProjectTypeTags(project);
+      if (!seenFirstProject) {
+        seenFirstProject = true;
+        uniformProjectType = tags.length === 1 ? tags[0] : null;
+      } else if (uniformProjectType === null || tags.length !== 1 || tags[0] !== uniformProjectType) {
         uniformProjectType = null;
         hasMixedTypes = true;
       }

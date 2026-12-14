@@ -4,8 +4,6 @@ import type { ProjectTypeFilter } from '@/types/types';
 export const TYPE_OPTIONS: ProjectTypeFilter[] = ['all', ...BASE_PROJECT_TYPES];
 export const SAMPLE_SIZES = [50, 100] as const;
 
-export type DistributionMetric = 'upload' | 'submission';
-
 export const BUCKET_META = [
   { key: 'under1d', fill: '#10b981', labelKey: 'insights.publication.bucket.under1d' },
   { key: 'oneTo7d', fill: '#0ea5e9', labelKey: 'insights.publication.bucket.oneTo7d' },

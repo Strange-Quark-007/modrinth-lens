@@ -9,6 +9,7 @@ import { useModrinthEarliestVersions } from '@/hooks/modrinth/useProjects';
 import { isProjectInactive, useModrinthUserPortfolio } from '@/hooks/modrinth/useUserPortfolio';
 import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
+import { getProjectTypeTags } from '@/lib/project-types';
 import { getPositiveDiffMs } from '@/lib/utils';
 import type { Project } from '@/types/modrinth';
 
@@ -69,7 +70,7 @@ export function UserPage() {
   const activeType = selectedType === 'all' || stats.typeCounts[selectedType] ? selectedType : 'all';
 
   const visibleProjects = useMemo(() => {
-    const byType = activeType === 'all' ? projects : projects.filter((p) => p.project_type === activeType);
+    const byType = activeType === 'all' ? projects : projects.filter((p) => getProjectTypeTags(p).includes(activeType));
     const byLifecycle = byType.filter((project) => {
       switch (lifecycleFilter) {
         case 'active':

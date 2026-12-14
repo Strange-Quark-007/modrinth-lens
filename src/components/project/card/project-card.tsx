@@ -1,6 +1,7 @@
 'use client';
 
 import { Skeleton } from '@/components/ui/skeleton';
+import { getProjectTypeTags } from '@/lib/project-types';
 import type { Project, ProjectResult, Version } from '@/types/modrinth';
 
 import { CardMetrics } from './card-metrics';
@@ -42,7 +43,9 @@ export function ProjectCard({
         description={hit?.description ?? project?.description ?? ''}
         author={hit?.author}
         showAuthor={showAuthor}
-        projectTypes={hit?.all_project_types?.length ? hit.all_project_types : [projectType]}
+        projectTypes={
+          hit?.all_project_types?.length ? hit.all_project_types : project ? getProjectTypeTags(project) : [projectType]
+        }
         status={project?.status}
         loaders={project?.loaders ?? []}
       />

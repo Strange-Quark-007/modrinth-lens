@@ -11,7 +11,7 @@ import { useT } from '@/i18n/utils';
 import type { ProjectTypeFilter, PublicationDelayBuckets } from '@/types/types';
 
 import { type BucketProjectEntry, BucketProjectsCard } from './bucket-projects-card';
-import { BUCKET_META, type DistributionMetric, SAMPLE_SIZES, TYPE_OPTIONS } from './constants';
+import { BUCKET_META, SAMPLE_SIZES, TYPE_OPTIONS } from './constants';
 import { PublicationDistributionChart } from './publication-distribution-chart';
 import { PublicationSummaryCards } from './publication-summary-cards';
 
@@ -19,7 +19,6 @@ export function PublicationTimesSection() {
   const { t } = useT();
   const [selectedType, setSelectedType] = useState<ProjectTypeFilter>('all');
   const [sampleSize, setSampleSize] = useState<number>(50);
-  const [distributionMetric, setDistributionMetric] = useState<DistributionMetric>('submission');
   const [selectedBucket, setSelectedBucket] = useState<keyof PublicationDelayBuckets | null>(null);
 
   const tracker = useModrinthPublicationTracker(sampleSize, selectedType);
@@ -31,17 +30,15 @@ export function PublicationTimesSection() {
   const typeLabel =
     selectedType === 'all' ? t('insights.publication.typeAll') : t(`categories.${selectedType}`).toLowerCase();
 
-  const activeBuckets = distributionMetric === 'upload' ? tracker.buckets : tracker.submissionBuckets;
-  const activeSampleSize = distributionMetric === 'upload' ? tracker.sampleSize : tracker.submissionSampleSize;
+  const activeBuckets = tracker.buckets;
+  const activeSampleSize = tracker.sampleSize;
 
   const selectedBucketMeta = selectedBucket ? BUCKET_META.find((b) => b.key === selectedBucket) : null;
   const selectedBucketEntries: BucketProjectEntry[] = selectedBucket
-    ? tracker.items
-        .flatMap((item) => {
-          const delayMs = distributionMetric === 'upload' ? item.approvalDelayMs : item.submissionDelayMs;
-          return delayMs !== null && getDelayBucketKey(delayMs) === selectedBucket ? [{ item, delayMs }] : [];
-        })
-        .sort((a, b) => b.delayMs - a.delayMs)
+    ? tracker.items.flatMap((item) => {
+        const delayMs = item.approvalDelayMs;
+        return delayMs !== null && getDelayBucketKey(delayMs) === selectedBucket ? [{ item, delayMs }] : [];
+      })
     : [];
 
   const handleSelectBucket = useCallback((key: keyof PublicationDelayBuckets) => {
@@ -115,14 +112,12 @@ export function PublicationTimesSection() {
         <>
           <PublicationSummaryCards
             medianMs={tracker.medianMs}
-            submissionMedianMs={tracker.submissionMedianMs}
             p90Ms={tracker.p90Ms}
             minMs={tracker.minMs}
             maxMs={tracker.maxMs}
             minItem={tracker.minItem}
             maxItem={tracker.maxItem}
             sampleSize={tracker.sampleSize}
-            submissionSampleSize={tracker.submissionSampleSize}
             requestedSampleSize={sampleSize}
             isLoading={tracker.isLoading}
           />
@@ -130,7 +125,7 @@ export function PublicationTimesSection() {
           <div
             className={
               selectedBucket && selectedBucketMeta
-                ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_450px] lg:items-stretch'
+                ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_550px] lg:items-stretch'
                 : undefined
             }
           >
@@ -138,11 +133,6 @@ export function PublicationTimesSection() {
               buckets={activeBuckets}
               activeSampleSize={activeSampleSize}
               requestedSampleSize={sampleSize}
-              distributionMetric={distributionMetric}
-              onMetricChange={(metric) => {
-                setDistributionMetric(metric);
-                setSelectedBucket(null);
-              }}
               selectedBucket={selectedBucket}
               onSelectBucket={handleSelectBucket}
               isLoading={tracker.isLoading}
@@ -153,6 +143,7 @@ export function PublicationTimesSection() {
                 label={t(selectedBucketMeta.labelKey)}
                 color={selectedBucketMeta.fill}
                 entries={selectedBucketEntries}
+                showType={selectedType === 'all'}
                 onClose={() => setSelectedBucket(null)}
               />
             )}

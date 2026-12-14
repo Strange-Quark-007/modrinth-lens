@@ -90,12 +90,11 @@ export function useModrinthPublicationTracker(limit = 20, projectType: ProjectTy
       byId.set(p.id, p);
     }
 
-    const items: Array<PublicationTrackerItem & { submissionDelayMs: number | null }> = hits.map((hit) => {
+    const items: PublicationTrackerItem[] = hits.map((hit) => {
       const project = byId.get(hit.project_id);
       const earliestVersion = earliestVersionsQuery.earliestByProjectId.get(hit.project_id);
       const approvalDelayMs = getPositiveDiffMs(earliestVersion?.date_published, project?.approved);
-      const submissionDelayMs = getPositiveDiffMs(project?.queued, project?.approved);
-      return { hit, project, approvalDelayMs, submissionDelayMs };
+      return { hit, project, approvalDelayMs };
     });
 
     const validDelays = items
@@ -117,11 +116,6 @@ export function useModrinthPublicationTracker(limit = 20, projectType: ProjectTy
       }
     }
 
-    const submissionDelays = items
-      .map((item) => item.submissionDelayMs)
-      .filter((ms): ms is number => ms !== null)
-      .sort((a, b) => a - b);
-
     const sortedByApproved = [...items].sort((a, b) => {
       const aTime = a.project?.approved ? new Date(a.project.approved).getTime() : 0;
       const bTime = b.project?.approved ? new Date(b.project.approved).getTime() : 0;
@@ -138,10 +132,6 @@ export function useModrinthPublicationTracker(limit = 20, projectType: ProjectTy
       maxItem,
       buckets: bucketDelays(validDelays),
       sampleSize: validDelays.length,
-      submissionMedianMs: getPercentile(submissionDelays, 0.5),
-      submissionP90Ms: getPercentile(submissionDelays, 0.9),
-      submissionBuckets: bucketDelays(submissionDelays),
-      submissionSampleSize: submissionDelays.length,
     };
   }, [hits, projects, earliestVersionsQuery.earliestByProjectId]);
 
