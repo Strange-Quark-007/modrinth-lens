@@ -416,4 +416,4 @@ export type {
   WithdrawPayoutErrors,
   WithdrawPayoutResponse,
   WithdrawPayoutResponses,
-} from "./types.gen";
+} from './types.gen';

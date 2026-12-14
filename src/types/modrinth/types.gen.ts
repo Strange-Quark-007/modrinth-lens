@@ -2,10 +2,10 @@
 
 export type ClientOptions = {
   baseUrl:
-    | "https://api.modrinth.com/v2"
-    | "https://staging-api.modrinth.com/v2"
-    | "https://api.modrinth.com"
-    | "https://staging-api.modrinth.com"
+    | 'https://api.modrinth.com/v2'
+    | 'https://staging-api.modrinth.com/v2'
+    | 'https://api.modrinth.com'
+    | 'https://staging-api.modrinth.com'
     | (string & {});
 };
 
@@ -33,7 +33,7 @@ export type BaseVersion = {
   /**
    * The release channel for this version
    */
-  version_type?: "release" | "beta" | "alpha";
+  version_type?: 'release' | 'beta' | 'alpha';
   /**
    * The mod loaders that this version supports. In case of resource packs, use "minecraft"
    */
@@ -42,9 +42,8 @@ export type BaseVersion = {
    * Whether the version is featured or not
    */
   featured?: boolean;
-  status?:
-    "listed" | "archived" | "draft" | "unlisted" | "scheduled" | "unknown";
-  requested_status?: "listed" | "archived" | "draft" | "unlisted";
+  status?: 'listed' | 'archived' | 'draft' | 'unlisted' | 'scheduled' | 'unknown';
+  requested_status?: 'listed' | 'archived' | 'draft' | 'unlisted';
 };
 
 export type VersionDependency = {
@@ -63,7 +62,7 @@ export type VersionDependency = {
   /**
    * The type of dependency that this version has
    */
-  dependency_type: "required" | "optional" | "incompatible" | "embedded";
+  dependency_type: 'required' | 'optional' | 'incompatible' | 'embedded';
 };
 
 export type EditableVersion = BaseVersion & {
@@ -90,59 +89,59 @@ export type EditableFileType = {
 };
 
 export type FileTypeEnum =
-  | "required-resource-pack"
-  | "optional-resource-pack"
-  | "sources-jar"
-  | "dev-jar"
-  | "javadoc-jar"
-  | "unknown"
-  | "signature";
+  | 'required-resource-pack'
+  | 'optional-resource-pack'
+  | 'sources-jar'
+  | 'dev-jar'
+  | 'javadoc-jar'
+  | 'unknown'
+  | 'signature';
 
 /**
  * The environment a project or version supports. For an explanation of each environment, see the blog post here: https://modrinth.com/news/article/new-environments/#new-system
  */
 export type EnvironmentEnum =
-  | "client_and_server"
-  | "client_only"
-  | "client_only_server_optional"
-  | "singleplayer_only"
-  | "server_only"
-  | "server_only_client_optional"
-  | "dedicated_server_only"
-  | "client_or_server"
-  | "client_or_server_prefers_both"
-  | "unknown";
+  | 'client_and_server'
+  | 'client_only'
+  | 'client_only_server_optional'
+  | 'singleplayer_only'
+  | 'server_only'
+  | 'server_only_client_optional'
+  | 'dedicated_server_only'
+  | 'client_or_server'
+  | 'client_or_server_prefers_both'
+  | 'unknown';
 
 export type DisclosureTypeEnum =
-  | "ai_content"
-  | "ai_content_code"
-  | "ai_content_assets"
-  | "ai_content_text"
-  | "ai_functionality"
-  | "advertisements"
-  | "epilepsy_triggers"
-  | "system_interactions"
-  | "telemetry"
-  | "telemetry_opt_in"
-  | "telemetry_opt_out"
-  | "telemetry_always_active"
-  | "derivative_work"
-  | "paid_features"
-  | "archived";
+  | 'ai_content'
+  | 'ai_content_code'
+  | 'ai_content_assets'
+  | 'ai_content_text'
+  | 'ai_functionality'
+  | 'advertisements'
+  | 'epilepsy_triggers'
+  | 'system_interactions'
+  | 'telemetry'
+  | 'telemetry_opt_in'
+  | 'telemetry_opt_out'
+  | 'telemetry_always_active'
+  | 'derivative_work'
+  | 'paid_features'
+  | 'archived';
 
 /**
  * The environment a version supports. For an explanation of each environment, see the blog post here: https://modrinth.com/news/article/new-environments/#new-system
  */
 export type EnvironmentInputEnum =
-  | "client_and_server"
-  | "client_only"
-  | "client_only_server_optional"
-  | "singleplayer_only"
-  | "server_only"
-  | "server_only_client_optional"
-  | "dedicated_server_only"
-  | "client_or_server"
-  | "client_or_server_prefers_both";
+  | 'client_and_server'
+  | 'client_only'
+  | 'client_only_server_optional'
+  | 'singleplayer_only'
+  | 'server_only'
+  | 'server_only_client_optional'
+  | 'dedicated_server_only'
+  | 'client_or_server'
+  | 'client_or_server_prefers_both';
 
 export type CreatableVersion = BaseVersion & {
   /**
@@ -233,7 +232,7 @@ export type VersionFileHashes = {
 export type GetLatestVersionFromHashBody = {
   loaders: Array<string>;
   game_versions: Array<string>;
-  version_types?: Array<"release" | "alpha" | "beta">;
+  version_types?: Array<'release' | 'alpha' | 'beta'>;
 };
 
 /**
@@ -248,13 +247,13 @@ export type HashVersionMap = {
  */
 export type HashList = {
   hashes: Array<string>;
-  algorithm: "sha1" | "sha512";
+  algorithm: 'sha1' | 'sha512';
 };
 
 export type GetLatestVersionsFromHashesBody = HashList & {
   loaders: Array<string>;
   game_versions: Array<string>;
-  version_types?: Array<"release" | "alpha" | "beta">;
+  version_types?: Array<'release' | 'alpha' | 'beta'>;
 };
 
 export type ProjectResult = {
@@ -265,13 +264,11 @@ export type ProjectResult = {
   /**
    * The project type of the project
    */
-  project_type: "mod" | "modpack" | "resourcepack" | "shader";
+  project_type: 'mod' | 'modpack' | 'resourcepack' | 'shader';
   /**
    * All project types across every version of the project, unlike `project_type` which only reflects a version-specific type
    */
-  all_project_types: Array<
-    "mod" | "resourcepack" | "datapack" | "shader" | "modpack" | "plugin"
-  >;
+  all_project_types: Array<'mod' | 'resourcepack' | 'datapack' | 'shader' | 'modpack' | 'plugin'>;
   /**
    * The title or name of the project
    */
@@ -365,13 +362,13 @@ export type ProjectResult = {
    *
    * @deprecated
    */
-  client_side: "required" | "optional" | "unsupported" | "unknown";
+  client_side: 'required' | 'optional' | 'unsupported' | 'unknown';
   /**
    * Deprecated - use `environment` instead. The server side support of the project
    *
    * @deprecated
    */
-  server_side: "required" | "optional" | "unsupported" | "unknown";
+  server_side: 'required' | 'optional' | 'unsupported' | 'unknown';
 };
 
 export type NonSearchProject = {
@@ -403,20 +400,20 @@ export type NonSearchProject = {
    * The status of the project
    */
   status?:
-    | "approved"
-    | "archived"
-    | "rejected"
-    | "draft"
-    | "unlisted"
-    | "processing"
-    | "withheld"
-    | "scheduled"
-    | "private"
-    | "unknown";
+    | 'approved'
+    | 'archived'
+    | 'rejected'
+    | 'draft'
+    | 'unlisted'
+    | 'processing'
+    | 'withheld'
+    | 'scheduled'
+    | 'private'
+    | 'unknown';
   /**
    * The requested status when submitting for review or scheduling the project for release. Approved status refers to "Public" visibility.
    */
-  requested_status?: "approved" | "archived" | "unlisted" | "private" | "draft";
+  requested_status?: 'approved' | 'archived' | 'unlisted' | 'private' | 'draft';
   /**
    * An optional link to where to submit bugs or issues with the project
    */
@@ -442,13 +439,13 @@ export type NonSearchProject = {
    *
    * @deprecated
    */
-  client_side?: "required" | "optional" | "unsupported";
+  client_side?: 'required' | 'optional' | 'unsupported';
   /**
    * Deprecated - use `environment` instead.
    *
    * @deprecated
    */
-  server_side?: "required" | "optional" | "unsupported";
+  server_side?: 'required' | 'optional' | 'unsupported';
 };
 
 export type ProjectDonationUrl = {
@@ -492,7 +489,7 @@ export type CreatableProject = ModifiableProject & {
   /**
    * The project type of the project
    */
-  project_type: "mod" | "modpack";
+  project_type: 'mod' | 'modpack';
   /**
    * A list of initial versions to upload with the created project. Deprecated - please upload version files after initial upload.
    *
@@ -561,20 +558,20 @@ export type Project = {
    * The status of the project
    */
   status:
-    | "approved"
-    | "archived"
-    | "rejected"
-    | "draft"
-    | "unlisted"
-    | "processing"
-    | "withheld"
-    | "scheduled"
-    | "private"
-    | "unknown";
+    | 'approved'
+    | 'archived'
+    | 'rejected'
+    | 'draft'
+    | 'unlisted'
+    | 'processing'
+    | 'withheld'
+    | 'scheduled'
+    | 'private'
+    | 'unknown';
   /**
    * The project type of the project
    */
-  project_type: "mod" | "modpack" | "resourcepack" | "shader";
+  project_type: 'mod' | 'modpack' | 'resourcepack' | 'shader';
   /**
    * A list of the featured categories that the project has.
    */
@@ -624,7 +621,7 @@ export type Project = {
    * The ID of the moderation thread associated with this project
    */
   thread_id: string;
-  monetization_status: "monetized" | "demonetized" | "force-demonetized";
+  monetization_status: 'monetized' | 'demonetized' | 'force-demonetized';
   /**
    * The slug of a project, used for vanity URLs. Regex: ```^[\w!@$()`.+,"\-']{3,64}$```
    */
@@ -636,7 +633,7 @@ export type Project = {
   /**
    * The requested status when submitting for review or scheduling the project for release. Approved status refers to "Public" visibility.
    */
-  requested_status?: "approved" | "archived" | "unlisted" | "private" | "draft";
+  requested_status?: 'approved' | 'archived' | 'unlisted' | 'private' | 'draft';
   /**
    * The date the project was first published
    */
@@ -682,13 +679,13 @@ export type Project = {
    *
    * @deprecated
    */
-  client_side: "required" | "optional" | "unsupported" | "unknown";
+  client_side: 'required' | 'optional' | 'unsupported' | 'unknown';
   /**
    * Deprecated - use `environment` instead.
    *
    * @deprecated
    */
-  server_side: "required" | "optional" | "unsupported" | "unknown";
+  server_side: 'required' | 'optional' | 'unsupported' | 'unknown';
   /**
    * Deprecated - The link to the long description of the project. Always null, only kept for legacy compatibility.
    *
@@ -830,16 +827,7 @@ export type CreateProjectBody = {
   /**
    * Project icon file
    */
-  icon?:
-    | "*.png"
-    | "*.jpg"
-    | "*.jpeg"
-    | "*.bmp"
-    | "*.gif"
-    | "*.webp"
-    | "*.svg"
-    | "*.svgz"
-    | "*.rgb";
+  icon?: '*.png' | '*.jpg' | '*.jpeg' | '*.bmp' | '*.gif' | '*.webp' | '*.svg' | '*.svgz' | '*.rgb';
 };
 
 export type ProjectIdentifier = {
@@ -851,7 +839,7 @@ export type Schedule = {
   /**
    * The requested status when scheduling the project for release
    */
-  requested_status: "approved" | "archived" | "unlisted" | "private" | "draft";
+  requested_status: 'approved' | 'archived' | 'unlisted' | 'private' | 'draft';
 };
 
 export type SearchResults = {
@@ -908,11 +896,11 @@ export type UserPayoutData = {
   /**
    * The wallet that the user has selected
    */
-  payout_wallet?: "paypal" | "venmo";
+  payout_wallet?: 'paypal' | 'venmo';
   /**
    * The type of the user's wallet
    */
-  payout_wallet_type?: "email" | "phone" | "user_handle";
+  payout_wallet_type?: 'email' | 'phone' | 'user_handle';
   /**
    * The user's payout address
    */
@@ -935,7 +923,7 @@ export type User = EditableUser & {
   /**
    * The user's role
    */
-  role: "admin" | "moderator" | "developer";
+  role: 'admin' | 'moderator' | 'developer';
   /**
    * Any badges applicable to this user. These are currently unused and undisplayed, and as such are subject to change
    *
@@ -1016,8 +1004,7 @@ export type Notification = {
   /**
    * The type of notification
    */
-  type?:
-    "project_update" | "team_invite" | "status_change" | "moderator_message";
+  type?: 'project_update' | 'team_invite' | 'status_change' | 'moderator_message';
   /**
    * The title of the notification
    */
@@ -1070,7 +1057,7 @@ export type CreatableReport = {
   /**
    * The type of the item being reported
    */
-  item_type: "project" | "user" | "version";
+  item_type: 'project' | 'user' | 'version';
   /**
    * The extended explanation of the report
    */
@@ -1105,7 +1092,7 @@ export type Thread = {
    * The ID of the thread
    */
   id: string;
-  type: "project" | "report" | "direct_message";
+  type: 'project' | 'report' | 'direct_message';
   /**
    * The ID of the associated project if a project thread
    */
@@ -1141,7 +1128,7 @@ export type ThreadMessageBody = {
   /**
    * The type of message
    */
-  type: "status_change" | "text" | "thread_closure" | "deleted";
+  type: 'status_change' | 'text' | 'thread_closure' | 'deleted';
   /**
    * The actual message text. **Only present for `text` message type**
    */
@@ -1158,30 +1145,30 @@ export type ThreadMessageBody = {
    * The old status of the project. **Only present for `status_change` message type**
    */
   old_status?:
-    | "approved"
-    | "archived"
-    | "rejected"
-    | "draft"
-    | "unlisted"
-    | "processing"
-    | "withheld"
-    | "scheduled"
-    | "private"
-    | "unknown";
+    | 'approved'
+    | 'archived'
+    | 'rejected'
+    | 'draft'
+    | 'unlisted'
+    | 'processing'
+    | 'withheld'
+    | 'scheduled'
+    | 'private'
+    | 'unknown';
   /**
    * The new status of the project. **Only present for `status_change` message type**
    */
   new_status?:
-    | "approved"
-    | "archived"
-    | "rejected"
-    | "draft"
-    | "unlisted"
-    | "processing"
-    | "withheld"
-    | "scheduled"
-    | "private"
-    | "unknown";
+    | 'approved'
+    | 'archived'
+    | 'rejected'
+    | 'draft'
+    | 'unlisted'
+    | 'processing'
+    | 'withheld'
+    | 'scheduled'
+    | 'private'
+    | 'unknown';
 };
 
 export type TeamMember = {
@@ -1267,7 +1254,7 @@ export type GameVersionTag = {
   /**
    * The type of the game version
    */
-  version_type: "release" | "snapshot" | "alpha" | "beta";
+  version_type: 'release' | 'snapshot' | 'alpha' | 'beta';
   /**
    * The date of the game version release
    */
@@ -1399,11 +1386,11 @@ export type ForgeUpdateCheckerPromos = {
   /**
    * The mod version that is recommended for `{version}`. Excludes versions with the `alpha` and `beta` version types.
    */
-  "{version}-recommended"?: string;
+  '{version}-recommended'?: string;
   /**
    * The latest mod version for `{version}`. Shows versions with the `alpha` and `beta` version types.
    */
-  "{version}-latest"?: string;
+  '{version}-latest'?: string;
 };
 
 /**
@@ -1449,7 +1436,7 @@ export type NotificationIdentifier = string;
 /**
  * The algorithm of the hash
  */
-export type AlgorithmIdentifier = "sha1" | "sha512";
+export type AlgorithmIdentifier = 'sha1' | 'sha512';
 
 /**
  * Whether to return multiple results when looking for this hash
@@ -1549,7 +1536,7 @@ export type SearchProjectsData = {
     /**
      * The sorting method used for sorting search results
      */
-    index?: "relevance" | "downloads" | "follows" | "newest" | "updated";
+    index?: 'relevance' | 'downloads' | 'follows' | 'newest' | 'updated';
     /**
      * The offset into the search. Skips this number of results
      */
@@ -1559,7 +1546,7 @@ export type SearchProjectsData = {
      */
     limit?: number;
   };
-  url: "/search";
+  url: '/search';
 };
 
 export type SearchProjectsErrors = {
@@ -1569,8 +1556,7 @@ export type SearchProjectsErrors = {
   400: InvalidInputError;
 };
 
-export type SearchProjectsError =
-  SearchProjectsErrors[keyof SearchProjectsErrors];
+export type SearchProjectsError = SearchProjectsErrors[keyof SearchProjectsErrors];
 
 export type SearchProjectsResponses = {
   /**
@@ -1579,8 +1565,7 @@ export type SearchProjectsResponses = {
   200: SearchResults;
 };
 
-export type SearchProjectsResponse =
-  SearchProjectsResponses[keyof SearchProjectsResponses];
+export type SearchProjectsResponse = SearchProjectsResponses[keyof SearchProjectsResponses];
 
 export type DeleteProjectData = {
   body?: never;
@@ -1588,10 +1573,10 @@ export type DeleteProjectData = {
     /**
      * The ID or slug of the project
      */
-    "id|slug": string;
+    'id|slug': string;
   };
   query?: never;
-  url: "/project/{id|slug}";
+  url: '/project/{id|slug}';
 };
 
 export type DeleteProjectErrors = {
@@ -1614,8 +1599,7 @@ export type DeleteProjectResponses = {
   204: void;
 };
 
-export type DeleteProjectResponse =
-  DeleteProjectResponses[keyof DeleteProjectResponses];
+export type DeleteProjectResponse = DeleteProjectResponses[keyof DeleteProjectResponses];
 
 export type GetProjectData = {
   body?: never;
@@ -1623,10 +1607,10 @@ export type GetProjectData = {
     /**
      * The ID or slug of the project
      */
-    "id|slug": string;
+    'id|slug': string;
   };
   query?: never;
-  url: "/project/{id|slug}";
+  url: '/project/{id|slug}';
 };
 
 export type GetProjectErrors = {
@@ -1654,10 +1638,10 @@ export type ModifyProjectData = {
     /**
      * The ID or slug of the project
      */
-    "id|slug": string;
+    'id|slug': string;
   };
   query?: never;
-  url: "/project/{id|slug}";
+  url: '/project/{id|slug}';
 };
 
 export type ModifyProjectErrors = {
@@ -1680,8 +1664,7 @@ export type ModifyProjectResponses = {
   204: void;
 };
 
-export type ModifyProjectResponse =
-  ModifyProjectResponses[keyof ModifyProjectResponses];
+export type ModifyProjectResponse = ModifyProjectResponses[keyof ModifyProjectResponses];
 
 export type GetProjectsData = {
   body?: never;
@@ -1692,7 +1675,7 @@ export type GetProjectsData = {
      */
     ids: string;
   };
-  url: "/projects";
+  url: '/projects';
 };
 
 export type GetProjectsResponses = {
@@ -1702,8 +1685,7 @@ export type GetProjectsResponses = {
   200: Array<Project>;
 };
 
-export type GetProjectsResponse =
-  GetProjectsResponses[keyof GetProjectsResponses];
+export type GetProjectsResponse = GetProjectsResponses[keyof GetProjectsResponses];
 
 export type PatchProjectsData = {
   /**
@@ -1717,7 +1699,7 @@ export type PatchProjectsData = {
      */
     ids: string;
   };
-  url: "/projects";
+  url: '/projects';
 };
 
 export type PatchProjectsErrors = {
@@ -1740,8 +1722,7 @@ export type PatchProjectsResponses = {
   204: void;
 };
 
-export type PatchProjectsResponse =
-  PatchProjectsResponses[keyof PatchProjectsResponses];
+export type PatchProjectsResponse = PatchProjectsResponses[keyof PatchProjectsResponses];
 
 export type RandomProjectsData = {
   body?: never;
@@ -1752,7 +1733,7 @@ export type RandomProjectsData = {
      */
     count: number;
   };
-  url: "/projects_random";
+  url: '/projects_random';
 };
 
 export type RandomProjectsErrors = {
@@ -1762,8 +1743,7 @@ export type RandomProjectsErrors = {
   400: InvalidInputError;
 };
 
-export type RandomProjectsError =
-  RandomProjectsErrors[keyof RandomProjectsErrors];
+export type RandomProjectsError = RandomProjectsErrors[keyof RandomProjectsErrors];
 
 export type RandomProjectsResponses = {
   /**
@@ -1772,8 +1752,7 @@ export type RandomProjectsResponses = {
   200: Array<Project>;
 };
 
-export type RandomProjectsResponse =
-  RandomProjectsResponses[keyof RandomProjectsResponses];
+export type RandomProjectsResponse = RandomProjectsResponses[keyof RandomProjectsResponses];
 
 export type CreateProjectData = {
   /**
@@ -1782,7 +1761,7 @@ export type CreateProjectData = {
   body?: CreateProjectBody;
   path?: never;
   query?: never;
-  url: "/project";
+  url: '/project';
 };
 
 export type CreateProjectErrors = {
@@ -1805,8 +1784,7 @@ export type CreateProjectResponses = {
   200: Project;
 };
 
-export type CreateProjectResponse =
-  CreateProjectResponses[keyof CreateProjectResponses];
+export type CreateProjectResponse = CreateProjectResponses[keyof CreateProjectResponses];
 
 export type DeleteProjectIconData = {
   body?: never;
@@ -1814,10 +1792,10 @@ export type DeleteProjectIconData = {
     /**
      * The ID or slug of the project
      */
-    "id|slug": string;
+    'id|slug': string;
   };
   query?: never;
-  url: "/project/{id|slug}/icon";
+  url: '/project/{id|slug}/icon';
 };
 
 export type DeleteProjectIconErrors = {
@@ -1831,8 +1809,7 @@ export type DeleteProjectIconErrors = {
   401: AuthError;
 };
 
-export type DeleteProjectIconError =
-  DeleteProjectIconErrors[keyof DeleteProjectIconErrors];
+export type DeleteProjectIconError = DeleteProjectIconErrors[keyof DeleteProjectIconErrors];
 
 export type DeleteProjectIconResponses = {
   /**
@@ -1841,8 +1818,7 @@ export type DeleteProjectIconResponses = {
   204: void;
 };
 
-export type DeleteProjectIconResponse =
-  DeleteProjectIconResponses[keyof DeleteProjectIconResponses];
+export type DeleteProjectIconResponse = DeleteProjectIconResponses[keyof DeleteProjectIconResponses];
 
 export type ChangeProjectIconData = {
   body?: Image;
@@ -1850,16 +1826,15 @@ export type ChangeProjectIconData = {
     /**
      * The ID or slug of the project
      */
-    "id|slug": string;
+    'id|slug': string;
   };
   query: {
     /**
      * Image extension
      */
-    ext:
-      "png" | "jpg" | "jpeg" | "bmp" | "gif" | "webp" | "svg" | "svgz" | "rgb";
+    ext: 'png' | 'jpg' | 'jpeg' | 'bmp' | 'gif' | 'webp' | 'svg' | 'svgz' | 'rgb';
   };
-  url: "/project/{id|slug}/icon";
+  url: '/project/{id|slug}/icon';
 };
 
 export type ChangeProjectIconErrors = {
@@ -1869,8 +1844,7 @@ export type ChangeProjectIconErrors = {
   400: InvalidInputError;
 };
 
-export type ChangeProjectIconError =
-  ChangeProjectIconErrors[keyof ChangeProjectIconErrors];
+export type ChangeProjectIconError = ChangeProjectIconErrors[keyof ChangeProjectIconErrors];
 
 export type ChangeProjectIconResponses = {
   /**
@@ -1879,8 +1853,7 @@ export type ChangeProjectIconResponses = {
   204: void;
 };
 
-export type ChangeProjectIconResponse =
-  ChangeProjectIconResponses[keyof ChangeProjectIconResponses];
+export type ChangeProjectIconResponse = ChangeProjectIconResponses[keyof ChangeProjectIconResponses];
 
 export type CheckProjectValidityData = {
   body?: never;
@@ -1888,10 +1861,10 @@ export type CheckProjectValidityData = {
     /**
      * The ID or slug of the project
      */
-    "id|slug": string;
+    'id|slug': string;
   };
   query?: never;
-  url: "/project/{id|slug}/check";
+  url: '/project/{id|slug}/check';
 };
 
 export type CheckProjectValidityErrors = {
@@ -1908,8 +1881,7 @@ export type CheckProjectValidityResponses = {
   200: ProjectIdentifier;
 };
 
-export type CheckProjectValidityResponse =
-  CheckProjectValidityResponses[keyof CheckProjectValidityResponses];
+export type CheckProjectValidityResponse = CheckProjectValidityResponses[keyof CheckProjectValidityResponses];
 
 export type DeleteGalleryImageData = {
   body?: never;
@@ -1917,7 +1889,7 @@ export type DeleteGalleryImageData = {
     /**
      * The ID or slug of the project
      */
-    "id|slug": string;
+    'id|slug': string;
   };
   query: {
     /**
@@ -1925,7 +1897,7 @@ export type DeleteGalleryImageData = {
      */
     url: string;
   };
-  url: "/project/{id|slug}/gallery";
+  url: '/project/{id|slug}/gallery';
 };
 
 export type DeleteGalleryImageErrors = {
@@ -1939,8 +1911,7 @@ export type DeleteGalleryImageErrors = {
   401: AuthError;
 };
 
-export type DeleteGalleryImageError =
-  DeleteGalleryImageErrors[keyof DeleteGalleryImageErrors];
+export type DeleteGalleryImageError = DeleteGalleryImageErrors[keyof DeleteGalleryImageErrors];
 
 export type DeleteGalleryImageResponses = {
   /**
@@ -1949,8 +1920,7 @@ export type DeleteGalleryImageResponses = {
   204: void;
 };
 
-export type DeleteGalleryImageResponse =
-  DeleteGalleryImageResponses[keyof DeleteGalleryImageResponses];
+export type DeleteGalleryImageResponse = DeleteGalleryImageResponses[keyof DeleteGalleryImageResponses];
 
 export type ModifyGalleryImageData = {
   body?: never;
@@ -1958,7 +1928,7 @@ export type ModifyGalleryImageData = {
     /**
      * The ID or slug of the project
      */
-    "id|slug": string;
+    'id|slug': string;
   };
   query: {
     /**
@@ -1982,7 +1952,7 @@ export type ModifyGalleryImageData = {
      */
     ordering?: number;
   };
-  url: "/project/{id|slug}/gallery";
+  url: '/project/{id|slug}/gallery';
 };
 
 export type ModifyGalleryImageErrors = {
@@ -1996,8 +1966,7 @@ export type ModifyGalleryImageErrors = {
   404: unknown;
 };
 
-export type ModifyGalleryImageError =
-  ModifyGalleryImageErrors[keyof ModifyGalleryImageErrors];
+export type ModifyGalleryImageError = ModifyGalleryImageErrors[keyof ModifyGalleryImageErrors];
 
 export type ModifyGalleryImageResponses = {
   /**
@@ -2006,8 +1975,7 @@ export type ModifyGalleryImageResponses = {
   204: void;
 };
 
-export type ModifyGalleryImageResponse =
-  ModifyGalleryImageResponses[keyof ModifyGalleryImageResponses];
+export type ModifyGalleryImageResponse = ModifyGalleryImageResponses[keyof ModifyGalleryImageResponses];
 
 export type AddGalleryImageData = {
   body?: Image;
@@ -2015,14 +1983,13 @@ export type AddGalleryImageData = {
     /**
      * The ID or slug of the project
      */
-    "id|slug": string;
+    'id|slug': string;
   };
   query: {
     /**
      * Image extension
      */
-    ext:
-      "png" | "jpg" | "jpeg" | "bmp" | "gif" | "webp" | "svg" | "svgz" | "rgb";
+    ext: 'png' | 'jpg' | 'jpeg' | 'bmp' | 'gif' | 'webp' | 'svg' | 'svgz' | 'rgb';
     /**
      * Whether an image is featured
      */
@@ -2040,7 +2007,7 @@ export type AddGalleryImageData = {
      */
     ordering?: number;
   };
-  url: "/project/{id|slug}/gallery";
+  url: '/project/{id|slug}/gallery';
 };
 
 export type AddGalleryImageErrors = {
@@ -2058,8 +2025,7 @@ export type AddGalleryImageErrors = {
   404: unknown;
 };
 
-export type AddGalleryImageError =
-  AddGalleryImageErrors[keyof AddGalleryImageErrors];
+export type AddGalleryImageError = AddGalleryImageErrors[keyof AddGalleryImageErrors];
 
 export type AddGalleryImageResponses = {
   /**
@@ -2068,8 +2034,7 @@ export type AddGalleryImageResponses = {
   204: void;
 };
 
-export type AddGalleryImageResponse =
-  AddGalleryImageResponses[keyof AddGalleryImageResponses];
+export type AddGalleryImageResponse = AddGalleryImageResponses[keyof AddGalleryImageResponses];
 
 export type GetDependenciesData = {
   body?: never;
@@ -2077,10 +2042,10 @@ export type GetDependenciesData = {
     /**
      * The ID or slug of the project
      */
-    "id|slug": string;
+    'id|slug': string;
   };
   query?: never;
-  url: "/project/{id|slug}/dependencies";
+  url: '/project/{id|slug}/dependencies';
 };
 
 export type GetDependenciesErrors = {
@@ -2097,8 +2062,7 @@ export type GetDependenciesResponses = {
   200: ProjectDependencyList;
 };
 
-export type GetDependenciesResponse =
-  GetDependenciesResponses[keyof GetDependenciesResponses];
+export type GetDependenciesResponse = GetDependenciesResponses[keyof GetDependenciesResponses];
 
 export type UnfollowProjectData = {
   body?: never;
@@ -2106,10 +2070,10 @@ export type UnfollowProjectData = {
     /**
      * The ID or slug of the project
      */
-    "id|slug": string;
+    'id|slug': string;
   };
   query?: never;
-  url: "/project/{id|slug}/follow";
+  url: '/project/{id|slug}/follow';
 };
 
 export type UnfollowProjectErrors = {
@@ -2123,8 +2087,7 @@ export type UnfollowProjectErrors = {
   401: AuthError;
 };
 
-export type UnfollowProjectError =
-  UnfollowProjectErrors[keyof UnfollowProjectErrors];
+export type UnfollowProjectError = UnfollowProjectErrors[keyof UnfollowProjectErrors];
 
 export type UnfollowProjectResponses = {
   /**
@@ -2133,8 +2096,7 @@ export type UnfollowProjectResponses = {
   204: void;
 };
 
-export type UnfollowProjectResponse =
-  UnfollowProjectResponses[keyof UnfollowProjectResponses];
+export type UnfollowProjectResponse = UnfollowProjectResponses[keyof UnfollowProjectResponses];
 
 export type FollowProjectData = {
   body?: never;
@@ -2142,10 +2104,10 @@ export type FollowProjectData = {
     /**
      * The ID or slug of the project
      */
-    "id|slug": string;
+    'id|slug': string;
   };
   query?: never;
-  url: "/project/{id|slug}/follow";
+  url: '/project/{id|slug}/follow';
 };
 
 export type FollowProjectErrors = {
@@ -2168,8 +2130,7 @@ export type FollowProjectResponses = {
   204: void;
 };
 
-export type FollowProjectResponse =
-  FollowProjectResponses[keyof FollowProjectResponses];
+export type FollowProjectResponse = FollowProjectResponses[keyof FollowProjectResponses];
 
 export type ScheduleProjectData = {
   /**
@@ -2180,10 +2141,10 @@ export type ScheduleProjectData = {
     /**
      * The ID or slug of the project
      */
-    "id|slug": string;
+    'id|slug': string;
   };
   query?: never;
-  url: "/project/{id|slug}/schedule";
+  url: '/project/{id|slug}/schedule';
 };
 
 export type ScheduleProjectErrors = {
@@ -2197,8 +2158,7 @@ export type ScheduleProjectErrors = {
   401: AuthError;
 };
 
-export type ScheduleProjectError =
-  ScheduleProjectErrors[keyof ScheduleProjectErrors];
+export type ScheduleProjectError = ScheduleProjectErrors[keyof ScheduleProjectErrors];
 
 export type ScheduleProjectResponses = {
   /**
@@ -2207,8 +2167,7 @@ export type ScheduleProjectResponses = {
   204: void;
 };
 
-export type ScheduleProjectResponse =
-  ScheduleProjectResponses[keyof ScheduleProjectResponses];
+export type ScheduleProjectResponse = ScheduleProjectResponses[keyof ScheduleProjectResponses];
 
 export type GetProjectVersionsData = {
   body?: never;
@@ -2216,7 +2175,7 @@ export type GetProjectVersionsData = {
     /**
      * The ID or slug of the project
      */
-    "id|slug": string;
+    'id|slug': string;
   };
   query?: {
     /**
@@ -2236,7 +2195,7 @@ export type GetProjectVersionsData = {
      */
     include_changelog?: boolean;
   };
-  url: "/project/{id|slug}/version";
+  url: '/project/{id|slug}/version';
 };
 
 export type GetProjectVersionsErrors = {
@@ -2253,8 +2212,7 @@ export type GetProjectVersionsResponses = {
   200: Array<Version>;
 };
 
-export type GetProjectVersionsResponse =
-  GetProjectVersionsResponses[keyof GetProjectVersionsResponses];
+export type GetProjectVersionsResponse = GetProjectVersionsResponses[keyof GetProjectVersionsResponses];
 
 export type DeleteVersionData = {
   body?: never;
@@ -2265,7 +2223,7 @@ export type DeleteVersionData = {
     id: string;
   };
   query?: never;
-  url: "/version/{id}";
+  url: '/version/{id}';
 };
 
 export type DeleteVersionErrors = {
@@ -2288,8 +2246,7 @@ export type DeleteVersionResponses = {
   204: void;
 };
 
-export type DeleteVersionResponse =
-  DeleteVersionResponses[keyof DeleteVersionResponses];
+export type DeleteVersionResponse = DeleteVersionResponses[keyof DeleteVersionResponses];
 
 export type GetVersionData = {
   body?: never;
@@ -2300,7 +2257,7 @@ export type GetVersionData = {
     id: string;
   };
   query?: never;
-  url: "/version/{id}";
+  url: '/version/{id}';
 };
 
 export type GetVersionErrors = {
@@ -2331,7 +2288,7 @@ export type ModifyVersionData = {
     id: string;
   };
   query?: never;
-  url: "/version/{id}";
+  url: '/version/{id}';
 };
 
 export type ModifyVersionErrors = {
@@ -2354,8 +2311,7 @@ export type ModifyVersionResponses = {
   204: void;
 };
 
-export type ModifyVersionResponse =
-  ModifyVersionResponses[keyof ModifyVersionResponses];
+export type ModifyVersionResponse = ModifyVersionResponses[keyof ModifyVersionResponses];
 
 export type GetVersionFromIdOrNumberData = {
   body?: never;
@@ -2363,14 +2319,14 @@ export type GetVersionFromIdOrNumberData = {
     /**
      * The ID or slug of the project
      */
-    "id|slug": string;
+    'id|slug': string;
     /**
      * The version ID or version number
      */
-    "id|number": string;
+    'id|number': string;
   };
   query?: never;
-  url: "/project/{id|slug}/version/{id|number}";
+  url: '/project/{id|slug}/version/{id|number}';
 };
 
 export type GetVersionFromIdOrNumberErrors = {
@@ -2397,7 +2353,7 @@ export type CreateVersionData = {
   body?: CreateVersionBody;
   path?: never;
   query?: never;
-  url: "/version";
+  url: '/version';
 };
 
 export type CreateVersionErrors = {
@@ -2420,8 +2376,7 @@ export type CreateVersionResponses = {
   200: Version;
 };
 
-export type CreateVersionResponse =
-  CreateVersionResponses[keyof CreateVersionResponses];
+export type CreateVersionResponse = CreateVersionResponses[keyof CreateVersionResponses];
 
 export type ScheduleVersionData = {
   /**
@@ -2435,7 +2390,7 @@ export type ScheduleVersionData = {
     id: string;
   };
   query?: never;
-  url: "/version/{id}/schedule";
+  url: '/version/{id}/schedule';
 };
 
 export type ScheduleVersionErrors = {
@@ -2449,8 +2404,7 @@ export type ScheduleVersionErrors = {
   401: AuthError;
 };
 
-export type ScheduleVersionError =
-  ScheduleVersionErrors[keyof ScheduleVersionErrors];
+export type ScheduleVersionError = ScheduleVersionErrors[keyof ScheduleVersionErrors];
 
 export type ScheduleVersionResponses = {
   /**
@@ -2459,8 +2413,7 @@ export type ScheduleVersionResponses = {
   204: void;
 };
 
-export type ScheduleVersionResponse =
-  ScheduleVersionResponses[keyof ScheduleVersionResponses];
+export type ScheduleVersionResponse = ScheduleVersionResponses[keyof ScheduleVersionResponses];
 
 export type GetVersionsData = {
   body?: never;
@@ -2471,7 +2424,7 @@ export type GetVersionsData = {
      */
     ids: string;
   };
-  url: "/versions";
+  url: '/versions';
 };
 
 export type GetVersionsResponses = {
@@ -2481,8 +2434,7 @@ export type GetVersionsResponses = {
   200: Array<Version>;
 };
 
-export type GetVersionsResponse =
-  GetVersionsResponses[keyof GetVersionsResponses];
+export type GetVersionsResponse = GetVersionsResponses[keyof GetVersionsResponses];
 
 export type AddFilesToVersionData = {
   /**
@@ -2498,7 +2450,7 @@ export type AddFilesToVersionData = {
     id: string;
   };
   query?: never;
-  url: "/version/{id}/file";
+  url: '/version/{id}/file';
 };
 
 export type AddFilesToVersionErrors = {
@@ -2512,8 +2464,7 @@ export type AddFilesToVersionErrors = {
   404: unknown;
 };
 
-export type AddFilesToVersionError =
-  AddFilesToVersionErrors[keyof AddFilesToVersionErrors];
+export type AddFilesToVersionError = AddFilesToVersionErrors[keyof AddFilesToVersionErrors];
 
 export type AddFilesToVersionResponses = {
   /**
@@ -2522,8 +2473,7 @@ export type AddFilesToVersionResponses = {
   204: void;
 };
 
-export type AddFilesToVersionResponse =
-  AddFilesToVersionResponses[keyof AddFilesToVersionResponses];
+export type AddFilesToVersionResponse = AddFilesToVersionResponses[keyof AddFilesToVersionResponses];
 
 export type DeleteFileFromHashData = {
   body?: never;
@@ -2537,13 +2487,13 @@ export type DeleteFileFromHashData = {
     /**
      * The algorithm of the hash
      */
-    algorithm: "sha1" | "sha512";
+    algorithm: 'sha1' | 'sha512';
     /**
      * Version ID to delete the version from, if multiple files of the same hash exist
      */
     version_id?: string;
   };
-  url: "/version_file/{hash}";
+  url: '/version_file/{hash}';
 };
 
 export type DeleteFileFromHashErrors = {
@@ -2557,8 +2507,7 @@ export type DeleteFileFromHashErrors = {
   404: unknown;
 };
 
-export type DeleteFileFromHashError =
-  DeleteFileFromHashErrors[keyof DeleteFileFromHashErrors];
+export type DeleteFileFromHashError = DeleteFileFromHashErrors[keyof DeleteFileFromHashErrors];
 
 export type DeleteFileFromHashResponses = {
   /**
@@ -2567,8 +2516,7 @@ export type DeleteFileFromHashResponses = {
   204: void;
 };
 
-export type DeleteFileFromHashResponse =
-  DeleteFileFromHashResponses[keyof DeleteFileFromHashResponses];
+export type DeleteFileFromHashResponse = DeleteFileFromHashResponses[keyof DeleteFileFromHashResponses];
 
 export type VersionFromHashData = {
   body?: never;
@@ -2582,13 +2530,13 @@ export type VersionFromHashData = {
     /**
      * The algorithm of the hash
      */
-    algorithm: "sha1" | "sha512";
+    algorithm: 'sha1' | 'sha512';
     /**
      * Whether to return multiple results when looking for this hash
      */
     multiple?: boolean;
   };
-  url: "/version_file/{hash}";
+  url: '/version_file/{hash}';
 };
 
 export type VersionFromHashErrors = {
@@ -2605,8 +2553,7 @@ export type VersionFromHashResponses = {
   200: Version;
 };
 
-export type VersionFromHashResponse =
-  VersionFromHashResponses[keyof VersionFromHashResponses];
+export type VersionFromHashResponse = VersionFromHashResponses[keyof VersionFromHashResponses];
 
 export type GetLatestVersionFromHashData = {
   /**
@@ -2623,9 +2570,9 @@ export type GetLatestVersionFromHashData = {
     /**
      * The algorithm of the hash
      */
-    algorithm: "sha1" | "sha512";
+    algorithm: 'sha1' | 'sha512';
   };
-  url: "/version_file/{hash}/update";
+  url: '/version_file/{hash}/update';
 };
 
 export type GetLatestVersionFromHashErrors = {
@@ -2656,7 +2603,7 @@ export type VersionsFromHashesData = {
   body?: HashList;
   path?: never;
   query?: never;
-  url: "/version_files";
+  url: '/version_files';
 };
 
 export type VersionsFromHashesErrors = {
@@ -2673,8 +2620,7 @@ export type VersionsFromHashesResponses = {
   200: HashVersionMap;
 };
 
-export type VersionsFromHashesResponse =
-  VersionsFromHashesResponses[keyof VersionsFromHashesResponses];
+export type VersionsFromHashesResponse = VersionsFromHashesResponses[keyof VersionsFromHashesResponses];
 
 export type GetLatestVersionsFromHashesData = {
   /**
@@ -2683,7 +2629,7 @@ export type GetLatestVersionsFromHashesData = {
   body?: GetLatestVersionsFromHashesBody;
   path?: never;
   query?: never;
-  url: "/version_files/update";
+  url: '/version_files/update';
 };
 
 export type GetLatestVersionsFromHashesErrors = {
@@ -2709,10 +2655,10 @@ export type GetUserData = {
     /**
      * The ID or username of the user
      */
-    "id|username": string;
+    'id|username': string;
   };
   query?: never;
-  url: "/user/{id|username}";
+  url: '/user/{id|username}';
 };
 
 export type GetUserErrors = {
@@ -2740,10 +2686,10 @@ export type ModifyUserData = {
     /**
      * The ID or username of the user
      */
-    "id|username": string;
+    'id|username': string;
   };
   query?: never;
-  url: "/user/{id|username}";
+  url: '/user/{id|username}';
 };
 
 export type ModifyUserErrors = {
@@ -2772,7 +2718,7 @@ export type GetUserFromAuthData = {
   body?: never;
   path?: never;
   query?: never;
-  url: "/user";
+  url: '/user';
 };
 
 export type GetUserFromAuthErrors = {
@@ -2782,8 +2728,7 @@ export type GetUserFromAuthErrors = {
   401: AuthError;
 };
 
-export type GetUserFromAuthError =
-  GetUserFromAuthErrors[keyof GetUserFromAuthErrors];
+export type GetUserFromAuthError = GetUserFromAuthErrors[keyof GetUserFromAuthErrors];
 
 export type GetUserFromAuthResponses = {
   /**
@@ -2792,8 +2737,7 @@ export type GetUserFromAuthResponses = {
   200: User;
 };
 
-export type GetUserFromAuthResponse =
-  GetUserFromAuthResponses[keyof GetUserFromAuthResponses];
+export type GetUserFromAuthResponse = GetUserFromAuthResponses[keyof GetUserFromAuthResponses];
 
 export type GetUsersData = {
   body?: never;
@@ -2804,7 +2748,7 @@ export type GetUsersData = {
      */
     ids: string;
   };
-  url: "/users";
+  url: '/users';
 };
 
 export type GetUsersResponses = {
@@ -2822,10 +2766,10 @@ export type DeleteUserIconData = {
     /**
      * The ID or username of the user
      */
-    "id|username": string;
+    'id|username': string;
   };
   query?: never;
-  url: "/user/{id|username}/icon";
+  url: '/user/{id|username}/icon';
 };
 
 export type DeleteUserIconErrors = {
@@ -2839,8 +2783,7 @@ export type DeleteUserIconErrors = {
   404: unknown;
 };
 
-export type DeleteUserIconError =
-  DeleteUserIconErrors[keyof DeleteUserIconErrors];
+export type DeleteUserIconError = DeleteUserIconErrors[keyof DeleteUserIconErrors];
 
 export type DeleteUserIconResponses = {
   /**
@@ -2849,8 +2792,7 @@ export type DeleteUserIconResponses = {
   204: void;
 };
 
-export type DeleteUserIconResponse =
-  DeleteUserIconResponses[keyof DeleteUserIconResponses];
+export type DeleteUserIconResponse = DeleteUserIconResponses[keyof DeleteUserIconResponses];
 
 export type ChangeUserIconData = {
   body?: Image;
@@ -2858,10 +2800,10 @@ export type ChangeUserIconData = {
     /**
      * The ID or username of the user
      */
-    "id|username": string;
+    'id|username': string;
   };
   query?: never;
-  url: "/user/{id|username}/icon";
+  url: '/user/{id|username}/icon';
 };
 
 export type ChangeUserIconErrors = {
@@ -2875,8 +2817,7 @@ export type ChangeUserIconErrors = {
   404: unknown;
 };
 
-export type ChangeUserIconError =
-  ChangeUserIconErrors[keyof ChangeUserIconErrors];
+export type ChangeUserIconError = ChangeUserIconErrors[keyof ChangeUserIconErrors];
 
 export type ChangeUserIconResponses = {
   /**
@@ -2885,8 +2826,7 @@ export type ChangeUserIconResponses = {
   204: void;
 };
 
-export type ChangeUserIconResponse =
-  ChangeUserIconResponses[keyof ChangeUserIconResponses];
+export type ChangeUserIconResponse = ChangeUserIconResponses[keyof ChangeUserIconResponses];
 
 export type GetUserProjectsData = {
   body?: never;
@@ -2894,10 +2834,10 @@ export type GetUserProjectsData = {
     /**
      * The ID or username of the user
      */
-    "id|username": string;
+    'id|username': string;
   };
   query?: never;
-  url: "/user/{id|username}/projects";
+  url: '/user/{id|username}/projects';
 };
 
 export type GetUserProjectsErrors = {
@@ -2914,8 +2854,7 @@ export type GetUserProjectsResponses = {
   200: Array<Project>;
 };
 
-export type GetUserProjectsResponse =
-  GetUserProjectsResponses[keyof GetUserProjectsResponses];
+export type GetUserProjectsResponse = GetUserProjectsResponses[keyof GetUserProjectsResponses];
 
 export type GetFollowedProjectsData = {
   body?: never;
@@ -2923,10 +2862,10 @@ export type GetFollowedProjectsData = {
     /**
      * The ID or username of the user
      */
-    "id|username": string;
+    'id|username': string;
   };
   query?: never;
-  url: "/user/{id|username}/follows";
+  url: '/user/{id|username}/follows';
 };
 
 export type GetFollowedProjectsErrors = {
@@ -2940,8 +2879,7 @@ export type GetFollowedProjectsErrors = {
   404: unknown;
 };
 
-export type GetFollowedProjectsError =
-  GetFollowedProjectsErrors[keyof GetFollowedProjectsErrors];
+export type GetFollowedProjectsError = GetFollowedProjectsErrors[keyof GetFollowedProjectsErrors];
 
 export type GetFollowedProjectsResponses = {
   /**
@@ -2950,8 +2888,7 @@ export type GetFollowedProjectsResponses = {
   200: Array<Project>;
 };
 
-export type GetFollowedProjectsResponse =
-  GetFollowedProjectsResponses[keyof GetFollowedProjectsResponses];
+export type GetFollowedProjectsResponse = GetFollowedProjectsResponses[keyof GetFollowedProjectsResponses];
 
 export type GetPayoutHistoryData = {
   body?: never;
@@ -2959,10 +2896,10 @@ export type GetPayoutHistoryData = {
     /**
      * The ID or username of the user
      */
-    "id|username": string;
+    'id|username': string;
   };
   query?: never;
-  url: "/user/{id|username}/payouts";
+  url: '/user/{id|username}/payouts';
 };
 
 export type GetPayoutHistoryErrors = {
@@ -2976,8 +2913,7 @@ export type GetPayoutHistoryErrors = {
   404: unknown;
 };
 
-export type GetPayoutHistoryError =
-  GetPayoutHistoryErrors[keyof GetPayoutHistoryErrors];
+export type GetPayoutHistoryError = GetPayoutHistoryErrors[keyof GetPayoutHistoryErrors];
 
 export type GetPayoutHistoryResponses = {
   /**
@@ -2986,8 +2922,7 @@ export type GetPayoutHistoryResponses = {
   200: UserPayoutHistory;
 };
 
-export type GetPayoutHistoryResponse =
-  GetPayoutHistoryResponses[keyof GetPayoutHistoryResponses];
+export type GetPayoutHistoryResponse = GetPayoutHistoryResponses[keyof GetPayoutHistoryResponses];
 
 export type WithdrawPayoutData = {
   body?: never;
@@ -2995,7 +2930,7 @@ export type WithdrawPayoutData = {
     /**
      * The ID or username of the user
      */
-    "id|username": string;
+    'id|username': string;
   };
   query: {
     /**
@@ -3003,7 +2938,7 @@ export type WithdrawPayoutData = {
      */
     amount: number;
   };
-  url: "/user/{id|username}/payouts";
+  url: '/user/{id|username}/payouts';
 };
 
 export type WithdrawPayoutErrors = {
@@ -3017,8 +2952,7 @@ export type WithdrawPayoutErrors = {
   404: unknown;
 };
 
-export type WithdrawPayoutError =
-  WithdrawPayoutErrors[keyof WithdrawPayoutErrors];
+export type WithdrawPayoutError = WithdrawPayoutErrors[keyof WithdrawPayoutErrors];
 
 export type WithdrawPayoutResponses = {
   /**
@@ -3027,8 +2961,7 @@ export type WithdrawPayoutResponses = {
   204: void;
 };
 
-export type WithdrawPayoutResponse =
-  WithdrawPayoutResponses[keyof WithdrawPayoutResponses];
+export type WithdrawPayoutResponse = WithdrawPayoutResponses[keyof WithdrawPayoutResponses];
 
 export type GetUserNotificationsData = {
   body?: never;
@@ -3036,10 +2969,10 @@ export type GetUserNotificationsData = {
     /**
      * The ID or username of the user
      */
-    "id|username": string;
+    'id|username': string;
   };
   query?: never;
-  url: "/user/{id|username}/notifications";
+  url: '/user/{id|username}/notifications';
 };
 
 export type GetUserNotificationsErrors = {
@@ -3053,8 +2986,7 @@ export type GetUserNotificationsErrors = {
   404: unknown;
 };
 
-export type GetUserNotificationsError =
-  GetUserNotificationsErrors[keyof GetUserNotificationsErrors];
+export type GetUserNotificationsError = GetUserNotificationsErrors[keyof GetUserNotificationsErrors];
 
 export type GetUserNotificationsResponses = {
   /**
@@ -3063,8 +2995,7 @@ export type GetUserNotificationsResponses = {
   200: Array<Notification>;
 };
 
-export type GetUserNotificationsResponse =
-  GetUserNotificationsResponses[keyof GetUserNotificationsResponses];
+export type GetUserNotificationsResponse = GetUserNotificationsResponses[keyof GetUserNotificationsResponses];
 
 export type DeleteNotificationData = {
   body?: never;
@@ -3075,7 +3006,7 @@ export type DeleteNotificationData = {
     id: string;
   };
   query?: never;
-  url: "/notification/{id}";
+  url: '/notification/{id}';
 };
 
 export type DeleteNotificationErrors = {
@@ -3089,8 +3020,7 @@ export type DeleteNotificationErrors = {
   404: unknown;
 };
 
-export type DeleteNotificationError =
-  DeleteNotificationErrors[keyof DeleteNotificationErrors];
+export type DeleteNotificationError = DeleteNotificationErrors[keyof DeleteNotificationErrors];
 
 export type DeleteNotificationResponses = {
   /**
@@ -3099,8 +3029,7 @@ export type DeleteNotificationResponses = {
   204: void;
 };
 
-export type DeleteNotificationResponse =
-  DeleteNotificationResponses[keyof DeleteNotificationResponses];
+export type DeleteNotificationResponse = DeleteNotificationResponses[keyof DeleteNotificationResponses];
 
 export type GetNotificationData = {
   body?: never;
@@ -3111,7 +3040,7 @@ export type GetNotificationData = {
     id: string;
   };
   query?: never;
-  url: "/notification/{id}";
+  url: '/notification/{id}';
 };
 
 export type GetNotificationErrors = {
@@ -3125,8 +3054,7 @@ export type GetNotificationErrors = {
   404: unknown;
 };
 
-export type GetNotificationError =
-  GetNotificationErrors[keyof GetNotificationErrors];
+export type GetNotificationError = GetNotificationErrors[keyof GetNotificationErrors];
 
 export type GetNotificationResponses = {
   /**
@@ -3135,8 +3063,7 @@ export type GetNotificationResponses = {
   200: Notification;
 };
 
-export type GetNotificationResponse =
-  GetNotificationResponses[keyof GetNotificationResponses];
+export type GetNotificationResponse = GetNotificationResponses[keyof GetNotificationResponses];
 
 export type ReadNotificationData = {
   body?: never;
@@ -3147,7 +3074,7 @@ export type ReadNotificationData = {
     id: string;
   };
   query?: never;
-  url: "/notification/{id}";
+  url: '/notification/{id}';
 };
 
 export type ReadNotificationErrors = {
@@ -3161,8 +3088,7 @@ export type ReadNotificationErrors = {
   404: unknown;
 };
 
-export type ReadNotificationError =
-  ReadNotificationErrors[keyof ReadNotificationErrors];
+export type ReadNotificationError = ReadNotificationErrors[keyof ReadNotificationErrors];
 
 export type ReadNotificationResponses = {
   /**
@@ -3171,8 +3097,7 @@ export type ReadNotificationResponses = {
   204: void;
 };
 
-export type ReadNotificationResponse =
-  ReadNotificationResponses[keyof ReadNotificationResponses];
+export type ReadNotificationResponse = ReadNotificationResponses[keyof ReadNotificationResponses];
 
 export type DeleteNotificationsData = {
   body?: never;
@@ -3183,7 +3108,7 @@ export type DeleteNotificationsData = {
      */
     ids: string;
   };
-  url: "/notifications";
+  url: '/notifications';
 };
 
 export type DeleteNotificationsErrors = {
@@ -3197,8 +3122,7 @@ export type DeleteNotificationsErrors = {
   404: unknown;
 };
 
-export type DeleteNotificationsError =
-  DeleteNotificationsErrors[keyof DeleteNotificationsErrors];
+export type DeleteNotificationsError = DeleteNotificationsErrors[keyof DeleteNotificationsErrors];
 
 export type DeleteNotificationsResponses = {
   /**
@@ -3207,8 +3131,7 @@ export type DeleteNotificationsResponses = {
   204: void;
 };
 
-export type DeleteNotificationsResponse =
-  DeleteNotificationsResponses[keyof DeleteNotificationsResponses];
+export type DeleteNotificationsResponse = DeleteNotificationsResponses[keyof DeleteNotificationsResponses];
 
 export type GetNotificationsData = {
   body?: never;
@@ -3219,7 +3142,7 @@ export type GetNotificationsData = {
      */
     ids: string;
   };
-  url: "/notifications";
+  url: '/notifications';
 };
 
 export type GetNotificationsErrors = {
@@ -3233,8 +3156,7 @@ export type GetNotificationsErrors = {
   404: unknown;
 };
 
-export type GetNotificationsError =
-  GetNotificationsErrors[keyof GetNotificationsErrors];
+export type GetNotificationsError = GetNotificationsErrors[keyof GetNotificationsErrors];
 
 export type GetNotificationsResponses = {
   /**
@@ -3243,8 +3165,7 @@ export type GetNotificationsResponses = {
   200: Array<Notification>;
 };
 
-export type GetNotificationsResponse =
-  GetNotificationsResponses[keyof GetNotificationsResponses];
+export type GetNotificationsResponse = GetNotificationsResponses[keyof GetNotificationsResponses];
 
 export type ReadNotificationsData = {
   body?: never;
@@ -3255,7 +3176,7 @@ export type ReadNotificationsData = {
      */
     ids: string;
   };
-  url: "/notifications";
+  url: '/notifications';
 };
 
 export type ReadNotificationsErrors = {
@@ -3269,8 +3190,7 @@ export type ReadNotificationsErrors = {
   404: unknown;
 };
 
-export type ReadNotificationsError =
-  ReadNotificationsErrors[keyof ReadNotificationsErrors];
+export type ReadNotificationsError = ReadNotificationsErrors[keyof ReadNotificationsErrors];
 
 export type ReadNotificationsResponses = {
   /**
@@ -3279,8 +3199,7 @@ export type ReadNotificationsResponses = {
   204: void;
 };
 
-export type ReadNotificationsResponse =
-  ReadNotificationsResponses[keyof ReadNotificationsResponses];
+export type ReadNotificationsResponse = ReadNotificationsResponses[keyof ReadNotificationsResponses];
 
 export type GetOpenReportsData = {
   body?: never;
@@ -3288,7 +3207,7 @@ export type GetOpenReportsData = {
   query?: {
     count?: number;
   };
-  url: "/report";
+  url: '/report';
 };
 
 export type GetOpenReportsErrors = {
@@ -3302,8 +3221,7 @@ export type GetOpenReportsErrors = {
   404: unknown;
 };
 
-export type GetOpenReportsError =
-  GetOpenReportsErrors[keyof GetOpenReportsErrors];
+export type GetOpenReportsError = GetOpenReportsErrors[keyof GetOpenReportsErrors];
 
 export type GetOpenReportsResponses = {
   /**
@@ -3312,8 +3230,7 @@ export type GetOpenReportsResponses = {
   200: Array<Report>;
 };
 
-export type GetOpenReportsResponse =
-  GetOpenReportsResponses[keyof GetOpenReportsResponses];
+export type GetOpenReportsResponse = GetOpenReportsResponses[keyof GetOpenReportsResponses];
 
 export type SubmitReportData = {
   /**
@@ -3322,7 +3239,7 @@ export type SubmitReportData = {
   body?: CreatableReport;
   path?: never;
   query?: never;
-  url: "/report";
+  url: '/report';
 };
 
 export type SubmitReportErrors = {
@@ -3345,8 +3262,7 @@ export type SubmitReportResponses = {
   200: Report;
 };
 
-export type SubmitReportResponse =
-  SubmitReportResponses[keyof SubmitReportResponses];
+export type SubmitReportResponse = SubmitReportResponses[keyof SubmitReportResponses];
 
 export type GetReportData = {
   body?: never;
@@ -3357,7 +3273,7 @@ export type GetReportData = {
     id: string;
   };
   query?: never;
-  url: "/report/{id}";
+  url: '/report/{id}';
 };
 
 export type GetReportErrors = {
@@ -3403,7 +3319,7 @@ export type ModifyReportData = {
     id: string;
   };
   query?: never;
-  url: "/report/{id}";
+  url: '/report/{id}';
 };
 
 export type ModifyReportErrors = {
@@ -3430,8 +3346,7 @@ export type ModifyReportResponses = {
   204: void;
 };
 
-export type ModifyReportResponse =
-  ModifyReportResponses[keyof ModifyReportResponses];
+export type ModifyReportResponse = ModifyReportResponses[keyof ModifyReportResponses];
 
 export type GetReportsData = {
   body?: never;
@@ -3442,7 +3357,7 @@ export type GetReportsData = {
      */
     ids: string;
   };
-  url: "/reports";
+  url: '/reports';
 };
 
 export type GetReportsErrors = {
@@ -3476,7 +3391,7 @@ export type GetThreadData = {
     id: string;
   };
   query?: never;
-  url: "/thread/{id}";
+  url: '/thread/{id}';
 };
 
 export type GetThreadErrors = {
@@ -3507,7 +3422,7 @@ export type SendThreadMessageData = {
     id: string;
   };
   query?: never;
-  url: "/thread/{id}";
+  url: '/thread/{id}';
 };
 
 export type SendThreadMessageErrors = {
@@ -3521,8 +3436,7 @@ export type SendThreadMessageErrors = {
   404: unknown;
 };
 
-export type SendThreadMessageError =
-  SendThreadMessageErrors[keyof SendThreadMessageErrors];
+export type SendThreadMessageError = SendThreadMessageErrors[keyof SendThreadMessageErrors];
 
 export type SendThreadMessageResponses = {
   /**
@@ -3531,8 +3445,7 @@ export type SendThreadMessageResponses = {
   200: Thread;
 };
 
-export type SendThreadMessageResponse =
-  SendThreadMessageResponses[keyof SendThreadMessageResponses];
+export type SendThreadMessageResponse = SendThreadMessageResponses[keyof SendThreadMessageResponses];
 
 export type GetThreadsData = {
   body?: never;
@@ -3543,7 +3456,7 @@ export type GetThreadsData = {
      */
     ids: string;
   };
-  url: "/threads";
+  url: '/threads';
 };
 
 export type GetThreadsErrors = {
@@ -3571,7 +3484,7 @@ export type DeleteThreadMessageData = {
     id: string;
   };
   query?: never;
-  url: "/message/{id}";
+  url: '/message/{id}';
 };
 
 export type DeleteThreadMessageErrors = {
@@ -3585,8 +3498,7 @@ export type DeleteThreadMessageErrors = {
   404: unknown;
 };
 
-export type DeleteThreadMessageError =
-  DeleteThreadMessageErrors[keyof DeleteThreadMessageErrors];
+export type DeleteThreadMessageError = DeleteThreadMessageErrors[keyof DeleteThreadMessageErrors];
 
 export type DeleteThreadMessageResponses = {
   /**
@@ -3595,8 +3507,7 @@ export type DeleteThreadMessageResponses = {
   204: void;
 };
 
-export type DeleteThreadMessageResponse =
-  DeleteThreadMessageResponses[keyof DeleteThreadMessageResponses];
+export type DeleteThreadMessageResponse = DeleteThreadMessageResponses[keyof DeleteThreadMessageResponses];
 
 export type GetProjectTeamMembersData = {
   body?: never;
@@ -3604,10 +3515,10 @@ export type GetProjectTeamMembersData = {
     /**
      * The ID or slug of the project
      */
-    "id|slug": string;
+    'id|slug': string;
   };
   query?: never;
-  url: "/project/{id|slug}/members";
+  url: '/project/{id|slug}/members';
 };
 
 export type GetProjectTeamMembersErrors = {
@@ -3624,8 +3535,7 @@ export type GetProjectTeamMembersResponses = {
   200: Array<TeamMember>;
 };
 
-export type GetProjectTeamMembersResponse =
-  GetProjectTeamMembersResponses[keyof GetProjectTeamMembersResponses];
+export type GetProjectTeamMembersResponse = GetProjectTeamMembersResponses[keyof GetProjectTeamMembersResponses];
 
 export type GetTeamMembersData = {
   body?: never;
@@ -3636,7 +3546,7 @@ export type GetTeamMembersData = {
     id: string;
   };
   query?: never;
-  url: "/team/{id}/members";
+  url: '/team/{id}/members';
 };
 
 export type GetTeamMembersResponses = {
@@ -3646,8 +3556,7 @@ export type GetTeamMembersResponses = {
   200: Array<TeamMember>;
 };
 
-export type GetTeamMembersResponse =
-  GetTeamMembersResponses[keyof GetTeamMembersResponses];
+export type GetTeamMembersResponse = GetTeamMembersResponses[keyof GetTeamMembersResponses];
 
 export type AddTeamMemberData = {
   /**
@@ -3661,7 +3570,7 @@ export type AddTeamMemberData = {
     id: string;
   };
   query?: never;
-  url: "/team/{id}/members";
+  url: '/team/{id}/members';
 };
 
 export type AddTeamMemberErrors = {
@@ -3684,8 +3593,7 @@ export type AddTeamMemberResponses = {
   204: void;
 };
 
-export type AddTeamMemberResponse =
-  AddTeamMemberResponses[keyof AddTeamMemberResponses];
+export type AddTeamMemberResponse = AddTeamMemberResponses[keyof AddTeamMemberResponses];
 
 export type GetTeamsData = {
   body?: never;
@@ -3696,7 +3604,7 @@ export type GetTeamsData = {
      */
     ids: string;
   };
-  url: "/teams";
+  url: '/teams';
 };
 
 export type GetTeamsResponses = {
@@ -3717,7 +3625,7 @@ export type JoinTeamData = {
     id: string;
   };
   query?: never;
-  url: "/team/{id}/join";
+  url: '/team/{id}/join';
 };
 
 export type JoinTeamErrors = {
@@ -3752,10 +3660,10 @@ export type DeleteTeamMemberData = {
     /**
      * The ID or username of the user
      */
-    "id|username": string;
+    'id|username': string;
   };
   query?: never;
-  url: "/team/{id}/members/{id|username}";
+  url: '/team/{id}/members/{id|username}';
 };
 
 export type DeleteTeamMemberErrors = {
@@ -3769,8 +3677,7 @@ export type DeleteTeamMemberErrors = {
   404: unknown;
 };
 
-export type DeleteTeamMemberError =
-  DeleteTeamMemberErrors[keyof DeleteTeamMemberErrors];
+export type DeleteTeamMemberError = DeleteTeamMemberErrors[keyof DeleteTeamMemberErrors];
 
 export type DeleteTeamMemberResponses = {
   /**
@@ -3779,8 +3686,7 @@ export type DeleteTeamMemberResponses = {
   204: void;
 };
 
-export type DeleteTeamMemberResponse =
-  DeleteTeamMemberResponses[keyof DeleteTeamMemberResponses];
+export type DeleteTeamMemberResponse = DeleteTeamMemberResponses[keyof DeleteTeamMemberResponses];
 
 export type ModifyTeamMemberData = {
   /**
@@ -3795,10 +3701,10 @@ export type ModifyTeamMemberData = {
     /**
      * The ID or username of the user
      */
-    "id|username": string;
+    'id|username': string;
   };
   query?: never;
-  url: "/team/{id}/members/{id|username}";
+  url: '/team/{id}/members/{id|username}';
 };
 
 export type ModifyTeamMemberErrors = {
@@ -3812,8 +3718,7 @@ export type ModifyTeamMemberErrors = {
   404: unknown;
 };
 
-export type ModifyTeamMemberError =
-  ModifyTeamMemberErrors[keyof ModifyTeamMemberErrors];
+export type ModifyTeamMemberError = ModifyTeamMemberErrors[keyof ModifyTeamMemberErrors];
 
 export type ModifyTeamMemberResponses = {
   /**
@@ -3822,8 +3727,7 @@ export type ModifyTeamMemberResponses = {
   204: void;
 };
 
-export type ModifyTeamMemberResponse =
-  ModifyTeamMemberResponses[keyof ModifyTeamMemberResponses];
+export type ModifyTeamMemberResponse = ModifyTeamMemberResponses[keyof ModifyTeamMemberResponses];
 
 export type TransferTeamOwnershipData = {
   /**
@@ -3837,7 +3741,7 @@ export type TransferTeamOwnershipData = {
     id: string;
   };
   query?: never;
-  url: "/team/{id}/owner";
+  url: '/team/{id}/owner';
 };
 
 export type TransferTeamOwnershipErrors = {
@@ -3851,8 +3755,7 @@ export type TransferTeamOwnershipErrors = {
   404: unknown;
 };
 
-export type TransferTeamOwnershipError =
-  TransferTeamOwnershipErrors[keyof TransferTeamOwnershipErrors];
+export type TransferTeamOwnershipError = TransferTeamOwnershipErrors[keyof TransferTeamOwnershipErrors];
 
 export type TransferTeamOwnershipResponses = {
   /**
@@ -3861,14 +3764,13 @@ export type TransferTeamOwnershipResponses = {
   204: void;
 };
 
-export type TransferTeamOwnershipResponse =
-  TransferTeamOwnershipResponses[keyof TransferTeamOwnershipResponses];
+export type TransferTeamOwnershipResponse = TransferTeamOwnershipResponses[keyof TransferTeamOwnershipResponses];
 
 export type CategoryListData = {
   body?: never;
   path?: never;
   query?: never;
-  url: "/tag/category";
+  url: '/tag/category';
 };
 
 export type CategoryListResponses = {
@@ -3878,14 +3780,13 @@ export type CategoryListResponses = {
   200: Array<CategoryTag>;
 };
 
-export type CategoryListResponse =
-  CategoryListResponses[keyof CategoryListResponses];
+export type CategoryListResponse = CategoryListResponses[keyof CategoryListResponses];
 
 export type LoaderListData = {
   body?: never;
   path?: never;
   query?: never;
-  url: "/tag/loader";
+  url: '/tag/loader';
 };
 
 export type LoaderListResponses = {
@@ -3901,7 +3802,7 @@ export type VersionListData = {
   body?: never;
   path?: never;
   query?: never;
-  url: "/tag/game_version";
+  url: '/tag/game_version';
 };
 
 export type VersionListResponses = {
@@ -3911,14 +3812,13 @@ export type VersionListResponses = {
   200: Array<GameVersionTag>;
 };
 
-export type VersionListResponse =
-  VersionListResponses[keyof VersionListResponses];
+export type VersionListResponse = VersionListResponses[keyof VersionListResponses];
 
 export type LicenseListData = {
   body?: never;
   path?: never;
   query?: never;
-  url: "/tag/license";
+  url: '/tag/license';
 };
 
 export type LicenseListResponses = {
@@ -3928,8 +3828,7 @@ export type LicenseListResponses = {
   200: Array<LicenseTag>;
 };
 
-export type LicenseListResponse =
-  LicenseListResponses[keyof LicenseListResponses];
+export type LicenseListResponse = LicenseListResponses[keyof LicenseListResponses];
 
 export type LicenseTextData = {
   body?: never;
@@ -3940,7 +3839,7 @@ export type LicenseTextData = {
     id: string;
   };
   query?: never;
-  url: "/tag/license/{id}";
+  url: '/tag/license/{id}';
 };
 
 export type LicenseTextErrors = {
@@ -3959,14 +3858,13 @@ export type LicenseTextResponses = {
   200: License;
 };
 
-export type LicenseTextResponse =
-  LicenseTextResponses[keyof LicenseTextResponses];
+export type LicenseTextResponse = LicenseTextResponses[keyof LicenseTextResponses];
 
 export type DonationPlatformListData = {
   body?: never;
   path?: never;
   query?: never;
-  url: "/tag/donation_platform";
+  url: '/tag/donation_platform';
 };
 
 export type DonationPlatformListResponses = {
@@ -3976,14 +3874,13 @@ export type DonationPlatformListResponses = {
   200: Array<DonationPlatformTag>;
 };
 
-export type DonationPlatformListResponse =
-  DonationPlatformListResponses[keyof DonationPlatformListResponses];
+export type DonationPlatformListResponse = DonationPlatformListResponses[keyof DonationPlatformListResponses];
 
 export type ReportTypeListData = {
   body?: never;
   path?: never;
   query?: never;
-  url: "/tag/report_type";
+  url: '/tag/report_type';
 };
 
 export type ReportTypeListResponses = {
@@ -3993,14 +3890,13 @@ export type ReportTypeListResponses = {
   200: Array<string>;
 };
 
-export type ReportTypeListResponse =
-  ReportTypeListResponses[keyof ReportTypeListResponses];
+export type ReportTypeListResponse = ReportTypeListResponses[keyof ReportTypeListResponses];
 
 export type ProjectTypeListData = {
   body?: never;
   path?: never;
   query?: never;
-  url: "/tag/project_type";
+  url: '/tag/project_type';
 };
 
 export type ProjectTypeListResponses = {
@@ -4010,14 +3906,13 @@ export type ProjectTypeListResponses = {
   200: Array<string>;
 };
 
-export type ProjectTypeListResponse =
-  ProjectTypeListResponses[keyof ProjectTypeListResponses];
+export type ProjectTypeListResponse = ProjectTypeListResponses[keyof ProjectTypeListResponses];
 
 export type SideTypeListData = {
   body?: never;
   path?: never;
   query?: never;
-  url: "/tag/side_type";
+  url: '/tag/side_type';
 };
 
 export type SideTypeListResponses = {
@@ -4027,8 +3922,7 @@ export type SideTypeListResponses = {
   200: Array<string>;
 };
 
-export type SideTypeListResponse =
-  SideTypeListResponses[keyof SideTypeListResponses];
+export type SideTypeListResponse = SideTypeListResponses[keyof SideTypeListResponses];
 
 export type ForgeUpdatesData = {
   body?: never;
@@ -4036,15 +3930,15 @@ export type ForgeUpdatesData = {
     /**
      * The ID or slug of the project
      */
-    "id|slug": string;
+    'id|slug': string;
   };
   query?: {
     /**
      * Whether to include NeoForge versions. Can be `only` (NeoForge-only versions), `include` (both Forge and NeoForge versions), or omitted (Forge-only versions).
      */
-    neoforge?: "only" | "include";
+    neoforge?: 'only' | 'include';
   };
-  url: "/updates/{id|slug}/forge_updates.json";
+  url: '/updates/{id|slug}/forge_updates.json';
 };
 
 export type ForgeUpdatesErrors = {
@@ -4063,14 +3957,13 @@ export type ForgeUpdatesResponses = {
   200: ForgeUpdates;
 };
 
-export type ForgeUpdatesResponse =
-  ForgeUpdatesResponses[keyof ForgeUpdatesResponses];
+export type ForgeUpdatesResponse = ForgeUpdatesResponses[keyof ForgeUpdatesResponses];
 
 export type StatisticsData = {
   body?: never;
   path?: never;
   query?: never;
-  url: "/statistics";
+  url: '/statistics';
 };
 
 export type StatisticsResponses = {
