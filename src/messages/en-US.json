@@ -128,7 +128,7 @@
   "insights.description": "Discover trends in project creation, updates, publication timelines, and the wider Modrinth ecosystem.",
   "insights.composition.heading": "Projects By Type",
   "insights.composition.total": "{count} indexed projects (servers excluded)",
-  "insights.composition.overlapNote": "Projects with multiple types (such as Mod + Data Pack) are counted in each matching type.",
+  "insights.composition.overlapNote": "Projects with multiple types (such as Mod + Plugins + Data Pack) are counted in each matching type.",
   "insights.composition.error": "Failed to load project breakdown: {message}",
   "insights.versionSupport.subtitle": "Active {type} updated in the last 12 months that list each release as supported",
   "insights.publication.heading": "Publication Times",
