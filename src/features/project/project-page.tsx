@@ -78,12 +78,6 @@ export function ProjectPage() {
   const latestGameVersion = project ? getLatestGameVersion(project.game_versions) : null;
   const topVersion = analytics.mostDownloadedVersion;
 
-  const licenseLabel = project?.license?.id
-    ? project.license.id === 'LicenseRef-All-Rights-Reserved'
-      ? 'ARR'
-      : project.license.id.replace(/^LicenseRef-/, '')
-    : '—';
-
   const loaderSeries = analytics.loaderKeys.map((key, idx) => ({
     key,
     label: getLoaderSeriesLabel(key),
@@ -144,7 +138,6 @@ export function ProjectPage() {
           label={t('project.stats.updated.label')}
           value={project?.updated ? formatRelativeTime(project.updated, nowMs) : '—'}
           sublabel={project?.updated ? formatDate(project.updated) : '—'}
-          meta={licenseLabel}
           isLoading={isLoading}
         />
       </dl>

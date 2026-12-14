@@ -138,7 +138,7 @@ export function formatRelativeTime(iso?: string | null, nowMs?: number): string 
     return '—';
   }
 
-  const rtf = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto', style: 'short' });
+  const rtf = new Intl.RelativeTimeFormat('en-US', { numeric: 'always', style: 'short' });
   const absSeconds = Math.abs(diffSeconds);
 
   const formatUnit = (value: number, unit: Intl.RelativeTimeFormatUnit) => rtf.format(value, unit).replace(/\./g, '');

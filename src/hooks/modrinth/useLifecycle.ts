@@ -33,6 +33,25 @@ function getPercentile(sorted: number[], p: number): number | null {
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
+export function getDelayBucketKey(ms: number): keyof PublicationDelayBuckets {
+  if (ms < ONE_DAY_MS) {
+    return 'under1d';
+  }
+  if (ms < 7 * ONE_DAY_MS) {
+    return 'oneTo7d';
+  }
+  if (ms < 30 * ONE_DAY_MS) {
+    return 'sevenTo30d';
+  }
+  if (ms < 90 * ONE_DAY_MS) {
+    return 'thirtyTo90d';
+  }
+  if (ms < 180 * ONE_DAY_MS) {
+    return 'ninetyTo180d';
+  }
+  return 'over180d';
+}
+
 function bucketDelays(delays: number[]): PublicationDelayBuckets {
   const buckets: PublicationDelayBuckets = {
     under1d: 0,
@@ -44,19 +63,7 @@ function bucketDelays(delays: number[]): PublicationDelayBuckets {
   };
 
   for (const ms of delays) {
-    if (ms < ONE_DAY_MS) {
-      buckets.under1d += 1;
-    } else if (ms < 7 * ONE_DAY_MS) {
-      buckets.oneTo7d += 1;
-    } else if (ms < 30 * ONE_DAY_MS) {
-      buckets.sevenTo30d += 1;
-    } else if (ms < 90 * ONE_DAY_MS) {
-      buckets.thirtyTo90d += 1;
-    } else if (ms < 180 * ONE_DAY_MS) {
-      buckets.ninetyTo180d += 1;
-    } else {
-      buckets.over180d += 1;
-    }
+    buckets[getDelayBucketKey(ms)] += 1;
   }
 
   return buckets;

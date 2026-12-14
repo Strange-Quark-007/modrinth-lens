@@ -24,7 +24,7 @@ export function VersionSupportSection() {
   }
 
   return (
-    <section className="space-y-4">
+    <section id="version-support" className="scroll-mt-20 space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <Heading level={2} className="border-b-0 pb-0 text-2xl font-semibold">
           {t('stats.versionSupport.heading')}
