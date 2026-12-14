@@ -38,7 +38,9 @@ export function InsightCard({
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <dt className="text-sm font-medium text-muted-foreground">{label}</dt>
+        <dt className="text-sm font-medium text-muted-foreground">
+          {isLoading && !label ? <Skeleton className="my-0.5 h-4 w-24" /> : label}
+        </dt>
         {badge && (
           <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">{badge}</span>
         )}

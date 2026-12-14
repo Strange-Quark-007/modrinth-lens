@@ -1,5 +1,6 @@
 'use client';
 
+import { Skeleton } from '@/components/ui/skeleton';
 import type { Project, ProjectResult, Version } from '@/types/modrinth';
 
 import { CardMetrics } from './card-metrics';
@@ -33,7 +34,7 @@ export function ProjectCard({
   const gameVersions = project?.game_versions?.length ? project.game_versions : (hit?.versions ?? []);
 
   return (
-    <div className="group grid grid-cols-1 gap-4 rounded-lg border border-border bg-card p-4 shadow-xs transition-all hover:border-foreground/25 hover:shadow-sm md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-5">
+    <div className="group grid grid-cols-1 gap-4 rounded-lg border border-border bg-card p-4 shadow-xs transition-all hover:border-foreground/25 hover:shadow-sm md:grid-cols-[minmax(0,8fr)_minmax(0,3fr)_minmax(0,2fr)] md:items-center md:gap-5">
       <CardSummary
         projectHref={projectHref}
         iconUrl={hit?.icon_url ?? project?.icon_url}
@@ -63,6 +64,40 @@ export function ProjectCard({
         dateDisplay={dateDisplay}
         nowMs={nowMs}
       />
+    </div>
+  );
+}
+
+export function ProjectCardSkeleton() {
+  return (
+    <div className="grid grid-cols-1 gap-4 rounded-lg border border-border bg-card p-4 shadow-xs md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-5">
+      <div className="flex min-w-0 items-start gap-3.5">
+        <Skeleton className="size-16 shrink-0 rounded-lg" />
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <Skeleton className="h-6 w-44" />
+          <div className="h-10 space-y-1.5 py-0.5">
+            <Skeleton className="h-4 w-full max-w-md" />
+            <Skeleton className="h-4 w-3/4 max-w-xs" />
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Skeleton className="h-6 w-14 rounded-full" />
+            <Skeleton className="h-6 w-20 rounded-full" />
+            <Skeleton className="h-6 w-20 rounded-full" />
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-4 w-36" />
+        <Skeleton className="h-6 w-24 rounded-full" />
+      </div>
+
+      <div className="space-y-1.5 md:justify-self-end">
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-4 w-32" />
+      </div>
     </div>
   );
 }

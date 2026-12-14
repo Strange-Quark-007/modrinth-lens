@@ -70,6 +70,14 @@ function TimelineStepRow({ step }: { step: TimelineStep }) {
 }
 
 function TimelineConnector({ connector, note }: { connector: string | null; note?: string | null }) {
+  if (!connector && !note) {
+    return (
+      <div className="flex w-9 justify-center py-0.5">
+        <div className="h-4 w-px bg-muted-foreground/60" />
+      </div>
+    );
+  }
+
   return (
     <div className="flex items-center gap-3.5 py-0.5">
       <div className="flex w-9 shrink-0 flex-col items-center">
@@ -80,14 +88,12 @@ function TimelineConnector({ connector, note }: { connector: string | null; note
 
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-muted-foreground">
         {connector && <span>{connector}</span>}
-        {note && (
-          <>
-            <span className="text-muted-foreground/60" aria-hidden="true">
-              |
-            </span>
-            <span>{note}</span>
-          </>
+        {connector && note && (
+          <span className="text-muted-foreground/60" aria-hidden="true">
+            |
+          </span>
         )}
+        {note && <span>{note}</span>}
       </div>
     </div>
   );

@@ -3,9 +3,8 @@
 import { useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
-import { ProjectCard } from '@/components/project/card/project-card';
+import { ProjectCard, ProjectCardSkeleton } from '@/components/project/card/project-card';
 import { Text } from '@/components/typography/text';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useModrinthEarliestVersions } from '@/hooks/modrinth/useProjects';
 import { isProjectInactive, useModrinthUserPortfolio } from '@/hooks/modrinth/useUserPortfolio';
 import { useNowMs } from '@/hooks/useNowMs';
@@ -113,7 +112,7 @@ export function UserPage() {
       {isProjectsLoading ? (
         <div className="space-y-3">
           {Array.from({ length: 5 }).map((_, idx) => (
-            <Skeleton key={idx} className="h-28 w-full rounded-lg" />
+            <ProjectCardSkeleton key={idx} />
           ))}
         </div>
       ) : visibleProjects.length === 0 ? (

@@ -50,14 +50,14 @@ export function CardSummary({
       <Link
         href={projectHref}
         aria-label={title}
-        className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/80 bg-muted shadow-sm"
+        className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/80 bg-muted shadow-sm"
       >
         {iconUrl ? (
           <Image
             src={iconUrl}
             alt=""
-            width={64}
-            height={64}
+            width={80}
+            height={80}
             className="max-h-full max-w-full object-contain drop-shadow-xs"
           />
         ) : (
@@ -87,7 +87,7 @@ export function CardSummary({
           )}
         </div>
 
-        <Text variant="small" muted className="line-clamp-2 block text-xs leading-relaxed">
+        <Text variant="small" muted className="line-clamp-2 h-10 text-xs leading-relaxed">
           {description}
         </Text>
 

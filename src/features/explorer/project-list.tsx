@@ -2,10 +2,9 @@
 
 import { useMemo } from 'react';
 
-import { ProjectCard } from '@/components/project/card/project-card';
+import { ProjectCard, ProjectCardSkeleton } from '@/components/project/card/project-card';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useModrinthEarliestVersions, useModrinthProjects, useModrinthSearch } from '@/hooks/modrinth/useProjects';
 import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
@@ -106,21 +105,7 @@ export function ProjectList({ filters, page, onPageChange }: ProjectListProps) {
 
       <div className="space-y-2.5">
         {searchQuery.isLoading ? (
-          Array.from({ length: Math.min(filters.limit, 8) }).map((_, idx) => (
-            <div
-              key={idx}
-              className="flex items-center justify-between gap-4 rounded-lg border border-border bg-card p-4"
-            >
-              <div className="flex items-center gap-3.5">
-                <Skeleton className="size-16 rounded-lg" />
-                <div className="space-y-2">
-                  <Skeleton className="h-4 w-44" />
-                  <Skeleton className="h-3 w-72" />
-                </div>
-              </div>
-              <Skeleton className="h-4 w-40" />
-            </div>
-          ))
+          Array.from({ length: Math.min(filters.limit, 8) }).map((_, idx) => <ProjectCardSkeleton key={idx} />)
         ) : hits.length === 0 ? (
           <div className="rounded-lg border border-border bg-card p-8 text-center">
             <Text variant="small" muted>

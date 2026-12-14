@@ -39,8 +39,11 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
   const versionSupportLoading = isLoading || isVersionLoading;
 
   const baselineSublabel =
-    shouldShowModBaseline && globalModSupport.isAvailable && globalModSupport.percent !== null
-      ? t('user.stats.versionSupport.baseline', { percent: globalModSupport.percent.toFixed(0) })
+    shouldShowModBaseline && latestRelease && globalModSupport.isAvailable && globalModSupport.percent !== null
+      ? t('user.stats.versionSupport.baseline', {
+          percent: globalModSupport.percent.toFixed(0),
+          series: latestRelease.series,
+        })
       : undefined;
 
   const otherDownloads = Math.max(
@@ -76,16 +79,16 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
       )}
 
       <div className="rounded-lg border border-border bg-card p-4 shadow-xs">
-        <dt className="text-sm font-medium text-muted-foreground">{t('user.stats.topShare.label')}</dt>
+        <dt className="text-base font-medium text-muted-foreground">{t('user.stats.topShare.label')}</dt>
         <dd className="mt-1.5 flex items-baseline gap-2">
           {isLoading ? (
-            <Skeleton className="h-7 w-20" />
+            <Skeleton className="h-8 w-20" />
           ) : stats.topProjects[0] ? (
             <>
               <span className="font-mono text-2xl font-semibold tabular-nums text-foreground">
                 {stats.topProjects[0].sharePercent.toFixed(0)}%
               </span>
-              <Text variant="small" muted className="truncate text-xs">
+              <Text variant="small" muted className="truncate text-sm">
                 {richT('user.stats.topShare.caption', { title: stats.topProjects[0].title })}
               </Text>
             </>
@@ -95,7 +98,10 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
         </dd>
         <div className="mt-2 space-y-2 border-t border-border pt-2">
           {isLoading ? (
-            <Skeleton className="h-3.5 w-32" />
+            <>
+              <Skeleton className="h-2 w-full rounded-full" />
+              <Skeleton className="h-4 w-48" />
+            </>
           ) : stats.topProjects.length === 0 ? (
             <Text variant="small" muted className="text-xs leading-snug">
               {t('user.stats.topShare.fallback')}

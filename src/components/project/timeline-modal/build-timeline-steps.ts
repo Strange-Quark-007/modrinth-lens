@@ -43,8 +43,38 @@ export function buildTimelineSteps({ project, timeline, t, richT }: BuildTimelin
     t
   );
 
-  const uploadDuration = timeline.validQueued ? timeline.uploadToQueueMs : timeline.uploadToApprovalMs;
+  const uploadDuration =
+    timeline.validQueued && !timeline.queuedBeforeUpload ? timeline.uploadToQueueMs : timeline.uploadToApprovalMs;
   const uploadConnector = uploadDuration !== null ? `+ ${formatDurationMs(uploadDuration)}` : null;
+
+  const createdConnector = timeline.queuedBeforeUpload
+    ? timeline.draftToQueueMs !== null
+      ? `+ ${formatDurationMs(timeline.draftToQueueMs)}`
+      : null
+    : timeline.emptyDraftMs !== null
+      ? `+ ${formatDurationMs(timeline.emptyDraftMs)}`
+      : null;
+
+  const queuedStep: TimelineStep | null =
+    timeline.validQueued && project.queued
+      ? {
+          key: 'queued',
+          icon: Clock,
+          iconClass:
+            'border-amber-500/60 bg-amber-500/20 text-amber-700 dark:border-amber-400/50 dark:bg-amber-500/25 dark:text-amber-300',
+          label: t('timeline.stage.queued'),
+          info: richT('timeline.stage.queuedInfo'),
+          infoLabel: t('timeline.stage.queued'),
+          timestamp: project.queued,
+          connector: timeline.queuedBeforeUpload
+            ? timeline.queueToUploadMs !== null
+              ? `+ ${formatDurationMs(timeline.queueToUploadMs)}`
+              : null
+            : timeline.queueToApprovalMs !== null
+              ? `+ ${t('timeline.connector.latestCycle', { duration: formatDurationMs(timeline.queueToApprovalMs) })}`
+              : null,
+        }
+      : null;
 
   const steps: TimelineStep[] = [
     {
@@ -54,12 +84,13 @@ export function buildTimelineSteps({ project, timeline, t, richT }: BuildTimelin
         'border-violet-500/60 bg-violet-500/20 text-violet-700 dark:border-violet-400/50 dark:bg-violet-500/25 dark:text-violet-300',
       label: t('timeline.stage.created'),
       timestamp: project.published,
-      connector:
-        timeline.emptyDraftMs !== null
-          ? `+ ${t('timeline.connector.beforeFirstUpload', { duration: formatDurationMs(timeline.emptyDraftMs) })}`
-          : null,
+      connector: createdConnector,
     },
   ];
+
+  if (timeline.queuedBeforeUpload && queuedStep) {
+    steps.push(queuedStep);
+  }
 
   if (timeline.earliestVersion) {
     steps.push({
@@ -71,25 +102,12 @@ export function buildTimelineSteps({ project, timeline, t, richT }: BuildTimelin
       sublabel: timeline.earliestVersionLabel,
       timestamp: timeline.earliestVersion.date_published,
       connector: uploadConnector,
-      connectorNote: timeline.validQueued ? uploadToQueueNote : uploadNote,
+      connectorNote: timeline.validQueued && !timeline.queuedBeforeUpload ? uploadToQueueNote : uploadNote,
     });
   }
 
-  if (timeline.validQueued && project.queued) {
-    steps.push({
-      key: 'queued',
-      icon: Clock,
-      iconClass:
-        'border-amber-500/60 bg-amber-500/20 text-amber-700 dark:border-amber-400/50 dark:bg-amber-500/25 dark:text-amber-300',
-      label: t('timeline.stage.queued'),
-      info: richT('timeline.stage.queuedInfo'),
-      infoLabel: t('timeline.stage.queued'),
-      timestamp: project.queued,
-      connector:
-        timeline.queueToApprovalMs !== null
-          ? `+ ${t('timeline.connector.latestCycle', { duration: formatDurationMs(timeline.queueToApprovalMs) })}`
-          : null,
-    });
+  if (!timeline.queuedBeforeUpload && queuedStep) {
+    steps.push(queuedStep);
   }
 
   if (project.approved) {

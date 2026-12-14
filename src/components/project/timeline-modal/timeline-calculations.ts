@@ -9,6 +9,9 @@ export interface ProjectTimeline {
   uploadToQueueMs: number | null;
   uploadToApprovalMs: number | null;
   validQueued: boolean;
+  queuedBeforeUpload: boolean;
+  draftToQueueMs: number | null;
+  queueToUploadMs: number | null;
   queueToApprovalMs: number | null;
   totalAgeMs: number | null;
   uploadsBeforeApproval: number;
@@ -36,6 +39,9 @@ export function calculateProjectTimeline(project: Project, versions: Version[]):
   const emptyDraftMs = hasPublished && hasEarliest && earliestMs >= publishedMs ? earliestMs - publishedMs : null;
   const uploadToApprovalMs = hasEarliest && hasApproved && !deletedInitialVersion ? approvedMs - earliestMs : null;
   const validQueued = hasQueued && hasApproved && queuedMs <= approvedMs;
+  const queuedBeforeUpload = validQueued && hasEarliest && queuedMs < earliestMs;
+  const draftToQueueMs = queuedBeforeUpload && hasPublished && queuedMs >= publishedMs ? queuedMs - publishedMs : null;
+  const queueToUploadMs = queuedBeforeUpload ? earliestMs - queuedMs : null;
   const uploadToQueueMs = validQueued && hasEarliest && queuedMs >= earliestMs ? queuedMs - earliestMs : null;
   const queueToApprovalMs = validQueued ? approvedMs - queuedMs : null;
   const totalAgeMs = hasPublished && hasApproved && approvedMs >= publishedMs ? approvedMs - publishedMs : null;
@@ -63,6 +69,9 @@ export function calculateProjectTimeline(project: Project, versions: Version[]):
     uploadToQueueMs,
     uploadToApprovalMs,
     validQueued,
+    queuedBeforeUpload,
+    draftToQueueMs,
+    queueToUploadMs,
     queueToApprovalMs,
     totalAgeMs,
     uploadsBeforeApproval,

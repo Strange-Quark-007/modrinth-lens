@@ -191,7 +191,7 @@
   "user.stats.versionSupport.label": "Version support",
   "user.stats.versionSupport.value": "{supported} of {total}",
   "user.stats.versionSupport.caption": "list {series} as supported",
-  "user.stats.versionSupport.baseline": "Modrinth: {percent}%",
+  "user.stats.versionSupport.baseline": "Modrinth average: {percent}% of mods support {series}",
   "user.stats.versionSupport.fallback": "No projects with game versions listed",
   "user.filters.lifecycle.active": "Active",
   "user.filters.lifecycle.inactive": "Not Updated in 12+ Months",
