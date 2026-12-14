@@ -14,6 +14,14 @@ import {
 } from './client';
 
 export type ActivityBucketKey = 'last30d' | 'oneTo3m' | 'threeTo6m' | 'sixTo12m' | 'oneTo2y' | 'over2y';
+export type CreationRange = '6m' | '1y' | '2y' | 'all';
+
+export interface CreationTrendPoint {
+  key: string;
+  label: string;
+  count: number;
+  isCurrent: boolean;
+}
 
 export interface FacetBreakdownItem<K extends string> {
   key: K;
@@ -105,6 +113,131 @@ export function useModrinthActivityBreakdown(projectType: ProjectTypeFilter) {
 
   return {
     items,
+    totalCount,
+    isLoading,
+    error,
+  };
+}
+
+interface CreationPeriod {
+  key: string;
+  label: string;
+  startSec: number;
+  endSec: number;
+  isCurrent: boolean;
+}
+
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
+
+function buildCreationPeriods(year: number, month: number, range: CreationRange): CreationPeriod[] {
+  if (range === '6m' || range === '1y') {
+    const count = range === '6m' ? 6 : 12;
+    const periods: CreationPeriod[] = [];
+    for (let offset = count - 1; offset >= 0; offset -= 1) {
+      const start = new Date(Date.UTC(year, month - offset, 1));
+      const end = new Date(Date.UTC(year, month - offset + 1, 1));
+      const sy = start.getUTCFullYear();
+      const sm = start.getUTCMonth();
+      periods.push({
+        key: `${sy}-${String(sm + 1).padStart(2, '0')}`,
+        label: `${SHORT_MONTHS[sm]} ${String(sy).slice(-2)}`,
+        startSec: Math.floor(start.getTime() / 1000),
+        endSec: Math.floor(end.getTime() / 1000),
+        isCurrent: offset === 0,
+      });
+    }
+    return periods;
+  }
+
+  if (range === '2y') {
+    const currentQuarter = Math.floor(month / 3);
+    const periods: CreationPeriod[] = [];
+    for (let offset = 7; offset >= 0; offset -= 1) {
+      const totalQuarters = year * 4 + currentQuarter - offset;
+      const qYear = Math.floor(totalQuarters / 4);
+      const qIndex = ((totalQuarters % 4) + 4) % 4;
+      const start = new Date(Date.UTC(qYear, qIndex * 3, 1));
+      const end = new Date(Date.UTC(qYear, (qIndex + 1) * 3, 1));
+      periods.push({
+        key: `${qYear}-Q${qIndex + 1}`,
+        label: `Q${qIndex + 1} ${String(qYear).slice(-2)}`,
+        startSec: Math.floor(start.getTime() / 1000),
+        endSec: Math.floor(end.getTime() / 1000),
+        isCurrent: offset === 0,
+      });
+    }
+    return periods;
+  }
+
+  const startYear = 2020;
+  const periods: CreationPeriod[] = [];
+  for (let y = startYear; y <= year; y += 1) {
+    const start = new Date(Date.UTC(y, 0, 1));
+    const end = new Date(Date.UTC(y + 1, 0, 1));
+    periods.push({
+      key: String(y),
+      label: String(y),
+      startSec: Math.floor(start.getTime() / 1000),
+      endSec: Math.floor(end.getTime() / 1000),
+      isCurrent: y === year,
+    });
+  }
+  return periods;
+}
+
+export function useModrinthCreationTrend(projectType: ProjectTypeFilter, range: CreationRange) {
+  const { data: currentUtc } = useQuery<{ year: number; month: number }>({
+    queryKey: ['modrinth-current-utc-ym'],
+    queryFn: () => {
+      const now = new Date();
+      return { year: now.getUTCFullYear(), month: now.getUTCMonth() };
+    },
+    staleTime: CACHE_TTL.ONE_HOUR,
+  });
+
+  const periods = useMemo(
+    () => (currentUtc ? buildCreationPeriods(currentUtc.year, currentUtc.month, range) : []),
+    [currentUtc, range]
+  );
+
+  const typeFacet = getTypeFacet(projectType);
+  const enabled = periods.length > 0;
+
+  const queries = useQueries({
+    queries: periods.map((period) => ({
+      queryKey: ['modrinth-count', 'creation', projectType, period.key],
+      queryFn: () =>
+        modrinthFetcher<SearchResults>(
+          buildModrinthFacetCountUrl([
+            typeFacet,
+            [`created_timestamp >= ${period.startSec}`],
+            [`created_timestamp < ${period.endSec}`],
+          ])
+        ),
+      staleTime: period.isCurrent ? CACHE_TTL.FIFTEEN_MINUTES : CACHE_TTL.FOREVER,
+      enabled,
+    })),
+  });
+
+  const isLoading = !enabled || queries.some((q) => q.isLoading);
+  const error = queries.find((q) => q.error)?.error ?? null;
+
+  const { points, totalCount } = useMemo(() => {
+    const list: CreationTrendPoint[] = periods.map((period, idx) => ({
+      key: period.key,
+      label: period.label,
+      count: queries[idx]?.data?.total_hits ?? 0,
+      isCurrent: period.isCurrent,
+    }));
+
+    const allLoaded = enabled && queries.every((q) => q.data?.total_hits !== undefined);
+    const total = allLoaded ? list.reduce((sum, item) => sum + item.count, 0) : null;
+
+    return { points: list, totalCount: total };
+  }, [periods, queries, enabled]);
+
+  return {
+    points,
     totalCount,
     isLoading,
     error,

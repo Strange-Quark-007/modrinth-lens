@@ -218,5 +218,17 @@
   "insights.activity.bucket.threeTo6m": "3–6 mo ago",
   "insights.activity.bucket.sixTo12m": "6–12 mo ago",
   "insights.activity.bucket.oneTo2y": "1–2 yr ago",
-  "insights.activity.bucket.over2y": "2+ yr ago"
+  "insights.activity.bucket.over2y": "2+ yr ago",
+  "insights.creation.heading": "Project Creation",
+  "insights.creation.allTypes": "projects",
+  "insights.creation.total": "{count} {type} created",
+  "insights.creation.rangeAria": "Time range",
+  "insights.creation.rangePrefix": "Range:",
+  "insights.creation.range.6m": "6 Months (Monthly)",
+  "insights.creation.range.1y": "1 Year (Monthly)",
+  "insights.creation.range.2y": "2 Years (Quarterly)",
+  "insights.creation.range.all": "All Time (Yearly)",
+  "insights.creation.inProgress": "in progress",
+  "insights.creation.error": "Failed to load project creation trend: {message}",
+  "insights.creation.note": "Based on each project's creation date in UTC. The latest period is still in progress."
 }

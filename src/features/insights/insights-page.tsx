@@ -5,6 +5,7 @@ import { Paragraph } from '@/components/typography/paragraph';
 import { useT } from '@/i18n/utils';
 
 import { ActivitySection } from './activity-section';
+import { CreationTrendSection } from './creation-trend-section';
 import { LoadersSection } from './loaders-section';
 import { ProjectTypesSection } from './project-types-section';
 import { PublicationTimesSection } from './publication-times/publication-times-section';
@@ -16,6 +17,7 @@ export function InsightsPage() {
   const sections = [
     { id: 'project-types', label: t('insights.composition.heading') },
     { id: 'loaders', label: t('insights.loaders.heading') },
+    { id: 'creation-trend', label: t('insights.creation.heading') },
     { id: 'activity', label: t('insights.activity.heading') },
     { id: 'version-support', label: t('stats.versionSupport.heading') },
     { id: 'publication-times', label: t('insights.publication.heading') },
@@ -49,6 +51,7 @@ export function InsightsPage() {
       </header>
       <ProjectTypesSection />
       <LoadersSection />
+      <CreationTrendSection />
       <ActivitySection />
       <VersionSupportSection />
       <PublicationTimesSection />
