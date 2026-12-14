@@ -4,11 +4,11 @@ import { useMemo, useState } from 'react';
 
 import { ChartPanel } from '@/components/charts/chart-panel';
 import { HorizontalBarChart } from '@/components/charts/horizontal-bar-chart';
+import { CategoryPills } from '@/components/filters/category-pills';
 import { getPlatformColor, getPlatformLabel } from '@/components/icons/platform-icons';
 import { Heading } from '@/components/typography/heading';
 import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
-import { Button } from '@/components/ui/button';
 import { useModrinthCategoryCounts, useModrinthLoaderTags } from '@/hooks/modrinth/useProjectCounts';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber } from '@/lib/format';
@@ -103,23 +103,7 @@ export function LoadersSection() {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        {LOADER_TYPE_OPTIONS.map((type) => {
-          const isActive = selectedType === type;
-          return (
-            <Button
-              key={type}
-              type="button"
-              variant={isActive ? 'default' : 'outline'}
-              size="xs"
-              onClick={() => setSelectedType(type)}
-              className="rounded-full px-3"
-            >
-              {t(`categories.${type}`)}
-            </Button>
-          );
-        })}
-      </div>
+      <CategoryPills options={LOADER_TYPE_OPTIONS} selected={selectedType} onSelect={setSelectedType} />
 
       {error ? (
         <Text variant="small" className="text-destructive">

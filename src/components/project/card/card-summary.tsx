@@ -5,12 +5,8 @@ import { Box } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import {
-  getPlatformColor,
-  getPlatformLabel,
-  isKnownPlatformTag,
-  PlatformIcon,
-} from '@/components/icons/platform-icons';
+import { getPlatformLabel, isKnownPlatformTag } from '@/components/icons/platform-icons';
+import { LoaderBadge, ProjectTypeBadge } from '@/components/project/platform-badges';
 import { Text } from '@/components/typography/text';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -100,29 +96,12 @@ export function CardSummary({
 
         <div className="flex flex-wrap items-center gap-1.5">
           {projectTypes.map((type) => (
-            <Badge key={type} variant="outline" className={cn(SUMMARY_BADGE_CLASS, 'border-border bg-secondary')}>
-              {getPlatformLabel(type)}
-            </Badge>
+            <ProjectTypeBadge key={type} type={type} />
           ))}
-          {status && status !== 'approved' && (
-            <Badge variant="outline" className={cn(SUMMARY_BADGE_CLASS, 'bg-secondary')}>
-              {getPlatformLabel(status)}
-            </Badge>
-          )}
-          {visibleLoaders.map((tag) => {
-            const color = getPlatformColor(tag);
-            return (
-              <Badge
-                key={tag}
-                variant="outline"
-                style={color ? { color } : undefined}
-                className={cn(SUMMARY_BADGE_CLASS, 'gap-1.5 bg-secondary [&>svg]:size-4!')}
-              >
-                <PlatformIcon tag={tag} className="size-4 shrink-0" />
-                {getPlatformLabel(tag)}
-              </Badge>
-            );
-          })}
+          {status && status !== 'approved' && <ProjectTypeBadge type={status} />}
+          {visibleLoaders.map((tag) => (
+            <LoaderBadge key={tag} tag={tag} />
+          ))}
           {extraLoaderCount > 0 && (
             <Tooltip>
               <TooltipTrigger

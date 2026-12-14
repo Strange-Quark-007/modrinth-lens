@@ -1,10 +1,7 @@
-import { AlertTriangle, Info } from 'lucide-react';
-
+import { ProjectTimelineContent } from '@/components/project/timeline-modal/project-timeline-content';
 import type { ProjectTimeline } from '@/components/project/timeline-modal/timeline-calculations';
-import { TimelineDisclaimer } from '@/components/project/timeline-modal/timeline-disclaimer';
 import { TimelineSkeleton } from '@/components/project/timeline-modal/timeline-skeleton';
-import { type TimelineStep, TimelineStepper } from '@/components/project/timeline-modal/timeline-stepper';
-import { TimelineSummaryCards } from '@/components/project/timeline-modal/timeline-summary-cards';
+import type { TimelineStep } from '@/components/project/timeline-modal/timeline-stepper';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { useT } from '@/i18n/utils';
@@ -27,7 +24,7 @@ export function ProjectTimelineSection({
   isVersionsLoading,
   error,
 }: ProjectTimelineSectionProps) {
-  const { t, richT } = useT();
+  const { t } = useT();
 
   return (
     <section className="space-y-4">
@@ -52,40 +49,7 @@ export function ProjectTimelineSection({
         </Text>
       ) : project && timeline ? (
         <div className="space-y-4">
-          <TimelineSummaryCards
-            emptyDraftMs={timeline.emptyDraftMs}
-            uploadToApprovalMs={timeline.uploadToApprovalMs}
-            totalAgeMs={timeline.totalAgeMs}
-          />
-
-          {timeline.deletedInitialVersion && timeline.earliestVersionLabel && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-700 dark:text-amber-300">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <span>
-                {richT('timeline.deletedFirstNote', {
-                  version: timeline.earliestVersionLabel,
-                  classNames: { code: 'rounded bg-amber-500/15 px-1 py-0.5 font-mono text-xs' },
-                })}
-              </span>
-            </div>
-          )}
-
-          {timeline.versionCount === 0 && (
-            <Text variant="small" muted className="block text-sm">
-              {t('timeline.noVersions')}
-            </Text>
-          )}
-
-          <TimelineStepper steps={steps} />
-
-          {!project.approved && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-700 dark:text-amber-300">
-              <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <span>{t('timeline.missingApprovedNote')}</span>
-            </div>
-          )}
-
-          <TimelineDisclaimer />
+          <ProjectTimelineContent project={project} timeline={timeline} steps={steps} />
         </div>
       ) : null}
     </section>

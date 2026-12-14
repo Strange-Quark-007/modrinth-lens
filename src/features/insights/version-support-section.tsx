@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 
+import { CategoryPills } from '@/components/filters/category-pills';
 import { InsightCard } from '@/components/insights/insight-card';
 import { Heading } from '@/components/typography/heading';
 import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
-import { Button } from '@/components/ui/button';
 import { BASE_PROJECT_TYPES } from '@/hooks/modrinth/client';
 import { useModrinthRecentVersionSupport } from '@/hooks/modrinth/useVersionSupport';
 import { useNowMs } from '@/hooks/useNowMs';
@@ -35,23 +35,7 @@ export function VersionSupportSection() {
         </Text>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        {BASE_PROJECT_TYPES.map((type) => {
-          const isActive = selectedType === type;
-          return (
-            <Button
-              key={type}
-              type="button"
-              variant={isActive ? 'default' : 'outline'}
-              size="xs"
-              onClick={() => setSelectedType(type)}
-              className="rounded-full px-3"
-            >
-              {t(`categories.${type}`)}
-            </Button>
-          );
-        })}
-      </div>
+      <CategoryPills options={BASE_PROJECT_TYPES} selected={selectedType} onSelect={setSelectedType} />
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {versionSupport.isLoading && versionSupport.items.length === 0

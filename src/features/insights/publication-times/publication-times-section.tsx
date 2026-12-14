@@ -2,16 +2,17 @@
 
 import { useCallback, useState } from 'react';
 
+import { CategoryPills } from '@/components/filters/category-pills';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
-import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { PROJECT_TYPE_FILTERS } from '@/hooks/modrinth/client';
 import { getDelayBucketKey, useModrinthPublicationTracker } from '@/hooks/modrinth/usePublicationTimes';
 import { useT } from '@/i18n/utils';
 import type { ProjectTypeFilter, PublicationDelayBuckets } from '@/types/types';
 
 import { type BucketProjectEntry, BucketProjectsCard } from './bucket-projects-card';
-import { BUCKET_META, SAMPLE_SIZES, TYPE_OPTIONS } from './constants';
+import { BUCKET_META, SAMPLE_SIZES } from './constants';
 import { PublicationDistributionChart } from './publication-distribution-chart';
 import { PublicationSummaryCards } from './publication-summary-cards';
 
@@ -57,27 +58,14 @@ export function PublicationTimesSection() {
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {TYPE_OPTIONS.map((type) => {
-            const isActive = selectedType === type;
-
-            return (
-              <Button
-                key={type}
-                type="button"
-                variant={isActive ? 'default' : 'outline'}
-                size="xs"
-                onClick={() => {
-                  setSelectedType(type);
-                  setSelectedBucket(null);
-                }}
-                className="rounded-full px-3"
-              >
-                {t(`categories.${type}`)}
-              </Button>
-            );
-          })}
-        </div>
+        <CategoryPills
+          options={PROJECT_TYPE_FILTERS}
+          selected={selectedType}
+          onSelect={(type) => {
+            setSelectedType(type);
+            setSelectedBucket(null);
+          }}
+        />
 
         <Select
           modal={false}

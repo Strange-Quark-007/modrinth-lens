@@ -1,7 +1,3 @@
-import { BASE_PROJECT_TYPES } from '@/hooks/modrinth/client';
-import type { ProjectTypeFilter } from '@/types/types';
-
-export const TYPE_OPTIONS: ProjectTypeFilter[] = ['all', ...BASE_PROJECT_TYPES];
 export const SAMPLE_SIZES = [50, 100] as const;
 
 export const BUCKET_META = [

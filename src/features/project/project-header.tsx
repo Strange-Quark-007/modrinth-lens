@@ -5,16 +5,11 @@ import { ArrowUpRight, Box, Calendar, Download, Heart, User as UserIcon } from '
 import Image from 'next/image';
 import Link from 'next/link';
 
-import {
-  getPlatformColor,
-  getPlatformLabel,
-  isKnownPlatformTag,
-  PlatformIcon,
-} from '@/components/icons/platform-icons';
+import { isKnownPlatformTag } from '@/components/icons/platform-icons';
+import { LoaderBadge, ProjectTypeBadge } from '@/components/project/platform-badges';
 import { Heading } from '@/components/typography/heading';
 import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Paragraph } from '@/components/typography/paragraph';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MODRINTH_URL } from '@/constants/constants';
@@ -77,24 +72,11 @@ export function ProjectHeader({ slug, project, members, isLoading }: ProjectHead
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                 {project &&
                   getProjectTypeTags(project, loaderTags.data ?? undefined).map((type) => (
-                    <Badge key={type} variant="outline" className="h-6 border-border bg-secondary px-2.5 text-xs">
-                      {getPlatformLabel(type)}
-                    </Badge>
+                    <ProjectTypeBadge key={type} type={type} />
                   ))}
-                {loaders.map((tag) => {
-                  const color = getPlatformColor(tag);
-                  return (
-                    <Badge
-                      key={tag}
-                      variant="outline"
-                      style={color ? { color } : undefined}
-                      className="h-6 gap-1.5 bg-secondary px-2.5 text-xs [&>svg]:size-4!"
-                    >
-                      <PlatformIcon tag={tag} className="size-4 shrink-0" />
-                      {getPlatformLabel(tag)}
-                    </Badge>
-                  );
-                })}
+                {loaders.map((tag) => (
+                  <LoaderBadge key={tag} tag={tag} />
+                ))}
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-xs text-muted-foreground">
                 {owner?.user.username && (

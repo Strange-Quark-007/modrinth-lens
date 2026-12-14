@@ -1,6 +1,5 @@
 'use client';
 
-import { AlertTriangle, Info } from 'lucide-react';
 import { useMemo } from 'react';
 
 import { Text } from '@/components/typography/text';
@@ -10,11 +9,9 @@ import { useT } from '@/i18n/utils';
 import type { Project } from '@/types/modrinth';
 
 import { buildTimelineSteps } from './build-timeline-steps';
+import { ProjectTimelineContent } from './project-timeline-content';
 import { calculateProjectTimeline } from './timeline-calculations';
-import { TimelineDisclaimer } from './timeline-disclaimer';
 import { TimelineSkeleton } from './timeline-skeleton';
-import { TimelineStepper } from './timeline-stepper';
-import { TimelineSummaryCards } from './timeline-summary-cards';
 
 interface ProjectTimelineModalProps {
   project: Project;
@@ -55,40 +52,7 @@ export function ProjectTimelineModal({ project, open, onOpenChange }: ProjectTim
           </Text>
         ) : (
           <div className="space-y-5">
-            <TimelineSummaryCards
-              emptyDraftMs={timeline.emptyDraftMs}
-              uploadToApprovalMs={timeline.uploadToApprovalMs}
-              totalAgeMs={timeline.totalAgeMs}
-            />
-
-            {timeline.deletedInitialVersion && timeline.earliestVersionLabel && (
-              <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-700 dark:text-amber-300">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <span>
-                  {richT('timeline.deletedFirstNote', {
-                    version: timeline.earliestVersionLabel,
-                    classNames: { code: 'rounded bg-amber-500/15 px-1 py-0.5 font-mono text-xs' },
-                  })}
-                </span>
-              </div>
-            )}
-
-            {timeline.versionCount === 0 && (
-              <Text variant="small" muted className="block text-sm">
-                {t('timeline.noVersions')}
-              </Text>
-            )}
-
-            <TimelineStepper steps={steps} />
-
-            {!project.approved && (
-              <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-700 dark:text-amber-300">
-                <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <span>{t('timeline.missingApprovedNote')}</span>
-              </div>
-            )}
-
-            <TimelineDisclaimer />
+            <ProjectTimelineContent project={project} timeline={timeline} steps={steps} />
           </div>
         )}
       </DialogContent>

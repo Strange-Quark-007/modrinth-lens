@@ -21,6 +21,53 @@ const DEFAULT_CHART_CONFIG = {
   },
 } satisfies ChartConfig;
 
+function HorizontalBarTooltip() {
+  return (
+    <ChartTooltipContent
+      hideLabel
+      formatter={(value, _name, item) => (
+        <div className="flex w-full items-center justify-between gap-4 font-mono text-xs">
+          <span className="font-sans text-muted-foreground">{item.payload.label}</span>
+          <span className="font-semibold tabular-nums text-foreground">{Number(value).toLocaleString('en-US')}</span>
+        </div>
+      )}
+    />
+  );
+}
+
+function HorizontalBarShape(props: BarShapeProps) {
+  return <Rectangle {...props} fill={(props.payload as HorizontalBarDatum | undefined)?.fill ?? props.fill} />;
+}
+
+interface HorizontalBarSeriesProps<T extends HorizontalBarDatum> {
+  barClassName?: string;
+  onBarClick?: (datum: T) => void;
+}
+
+function HorizontalBarSeries<T extends HorizontalBarDatum>({ barClassName, onBarClick }: HorizontalBarSeriesProps<T>) {
+  return (
+    <Bar
+      dataKey="count"
+      radius={4}
+      barSize={22}
+      className={barClassName}
+      shape={HorizontalBarShape}
+      onClick={
+        onBarClick
+          ? (entry) => {
+              const datum = entry?.payload as T | undefined;
+              if (datum) {
+                onBarClick(datum);
+              }
+            }
+          : undefined
+      }
+    >
+      <LabelList dataKey="summary" position="right" offset={8} className={CHART_LABEL_LIST_CLASS} />
+    </Bar>
+  );
+}
+
 interface HorizontalBarChartProps<T extends HorizontalBarDatum> {
   data: T[];
   title?: string;
@@ -60,43 +107,8 @@ export function HorizontalBarChart<T extends HorizontalBarDatum>({
               tick={CHART_AXIS_TICK}
             />
             <XAxis type="number" hide />
-            <ChartTooltip
-              cursor={CHART_TOOLTIP_CURSOR}
-              content={
-                <ChartTooltipContent
-                  hideLabel
-                  formatter={(value, _name, item) => (
-                    <div className="flex w-full items-center justify-between gap-4 font-mono text-xs">
-                      <span className="font-sans text-muted-foreground">{item.payload.label}</span>
-                      <span className="font-semibold tabular-nums text-foreground">
-                        {Number(value).toLocaleString('en-US')}
-                      </span>
-                    </div>
-                  )}
-                />
-              }
-            />
-            <Bar
-              dataKey="count"
-              radius={4}
-              barSize={22}
-              className={barClassName}
-              shape={(props: BarShapeProps) => (
-                <Rectangle {...props} fill={(props.payload as T | undefined)?.fill ?? props.fill} />
-              )}
-              onClick={
-                onBarClick
-                  ? (entry) => {
-                      const datum = entry?.payload as T | undefined;
-                      if (datum) {
-                        onBarClick(datum);
-                      }
-                    }
-                  : undefined
-              }
-            >
-              <LabelList dataKey="summary" position="right" offset={8} className={CHART_LABEL_LIST_CLASS} />
-            </Bar>
+            <ChartTooltip cursor={CHART_TOOLTIP_CURSOR} content={<HorizontalBarTooltip />} />
+            <HorizontalBarSeries barClassName={barClassName} onBarClick={onBarClick} />
           </BarChart>
         </ChartContainer>
       )}

@@ -3,7 +3,7 @@ import { type QueryKey, useQuery, type UseQueryOptions } from '@tanstack/react-q
 import { BASE_URL } from '@/constants/constants';
 import { createApiClient } from '@/lib/api-client';
 import type { SearchResults } from '@/types/modrinth';
-import type { BaseProjectType, ModrinthSearchParams } from '@/types/types';
+import type { BaseProjectType, ModrinthSearchParams, ProjectTypeFilter } from '@/types/types';
 
 import { modrinthKeys } from './query-keys';
 
@@ -29,6 +29,7 @@ export const BASE_PROJECT_TYPES: readonly BaseProjectType[] = [
   'datapack',
 ] as const;
 export const BASE_PROJECT_TYPE_FACET = BASE_PROJECT_TYPES.map((type) => `project_type:${type}`);
+export const PROJECT_TYPE_FILTERS: readonly ProjectTypeFilter[] = ['all', ...BASE_PROJECT_TYPES];
 
 export const { fetcher: modrinthFetcher, useApiQuery: useModrinthQuery } = createApiClient({
   baseUrl: BASE_URL,

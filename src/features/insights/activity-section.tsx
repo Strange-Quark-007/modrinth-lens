@@ -4,17 +4,15 @@ import { useState } from 'react';
 
 import { ChartPanel } from '@/components/charts/chart-panel';
 import { HorizontalBarChart } from '@/components/charts/horizontal-bar-chart';
+import { CategoryPills } from '@/components/filters/category-pills';
 import { Heading } from '@/components/typography/heading';
 import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
-import { Button } from '@/components/ui/button';
-import { BASE_PROJECT_TYPES } from '@/hooks/modrinth/client';
+import { PROJECT_TYPE_FILTERS } from '@/hooks/modrinth/client';
 import { type ActivityBucketKey, useModrinthActivityBreakdown } from '@/hooks/modrinth/useProjectTrends';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber } from '@/lib/format';
 import type { ProjectTypeFilter } from '@/types/types';
-
-const TYPE_OPTIONS: ProjectTypeFilter[] = ['all', ...BASE_PROJECT_TYPES];
 
 const ACTIVITY_COLORS: Record<ActivityBucketKey, string> = {
   last30d: '#10b981',
@@ -62,23 +60,7 @@ export function ActivitySection() {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        {TYPE_OPTIONS.map((type) => {
-          const isActive = selectedType === type;
-          return (
-            <Button
-              key={type}
-              type="button"
-              variant={isActive ? 'default' : 'outline'}
-              size="xs"
-              onClick={() => setSelectedType(type)}
-              className="rounded-full px-3"
-            >
-              {t(`categories.${type}`)}
-            </Button>
-          );
-        })}
-      </div>
+      <CategoryPills options={PROJECT_TYPE_FILTERS} selected={selectedType} onSelect={setSelectedType} />
 
       {activity.error ? (
         <Text variant="small" className="text-destructive">
