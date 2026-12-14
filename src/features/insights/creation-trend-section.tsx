@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { BASE_PROJECT_TYPES } from '@/hooks/modrinth/client';
-import { type CreationRange, useModrinthCreationTrend } from '@/hooks/modrinth/useEcosystem';
+import { type CreationRange, useModrinthCreationTrend } from '@/hooks/modrinth/useProjectTrends';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber } from '@/lib/format';
 import type { ProjectTypeFilter } from '@/types/types';
@@ -86,7 +86,7 @@ export function CreationTrendSection() {
             }
           }}
         >
-          <SelectTrigger aria-label={t('insights.creation.rangeAria')} className="w-full sm:w-52">
+          <SelectTrigger aria-label={t('insights.creation.rangeAria')} className="w-full sm:w-52 md:w-64">
             <span className="text-muted-foreground">{t('insights.creation.rangePrefix')}</span>
             <SelectValue />
           </SelectTrigger>

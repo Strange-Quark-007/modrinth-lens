@@ -5,6 +5,8 @@ import { createApiClient } from '@/lib/api-client';
 import type { SearchResults } from '@/types/modrinth';
 import type { BaseProjectType, ModrinthSearchParams } from '@/types/types';
 
+import { modrinthKeys } from './query-keys';
+
 export const CACHE_TTL = {
   TEN_MINUTES: 10 * 60 * 1000,
   FIFTEEN_MINUTES: 15 * 60 * 1000,
@@ -74,7 +76,7 @@ export function getHourlyUnixBucket(nowMs: number, offsetSeconds = 0): number {
 
 export function useHourlyTimestampBucket(offsetSeconds = 0) {
   return useQuery<number>({
-    queryKey: ['modrinth-hourly-bucket', offsetSeconds],
+    queryKey: modrinthKeys.hourlyBucket(offsetSeconds),
     queryFn: () => getHourlyUnixBucket(Date.now(), offsetSeconds),
     staleTime: CACHE_TTL.ONE_HOUR,
   });

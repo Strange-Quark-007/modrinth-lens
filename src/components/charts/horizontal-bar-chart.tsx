@@ -44,7 +44,7 @@ export function HorizontalBarChart<T extends HorizontalBarDatum>({
 
   return (
     <div className="space-y-2">
-      {title && <div className="text-sm font-medium text-foreground">{title}</div>}
+      {title && <div className="text-lg font-medium text-foreground">{title}</div>}
       {isLoading ? (
         <Skeleton style={{ height: chartHeight }} className="w-full rounded-md" />
       ) : (

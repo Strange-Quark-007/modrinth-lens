@@ -1,5 +1,5 @@
 import { getProjectTypeTags } from '@/lib/project-types';
-import type { GameVersionTag, Project } from '@/types/modrinth';
+import type { GameVersionTag, LoaderTag, Project } from '@/types/modrinth';
 
 export interface LatestReleaseInfo {
   version: string;
@@ -181,7 +181,11 @@ export function doesProjectSupportSeries(gameVersions: string[] | undefined, ser
  * Count how many of an author's projects with listed game versions support the given series.
  * Projects without any listed game versions are skipped.
  */
-export function computeAuthorVersionSupport(projects: Project[], series: string): AuthorVersionSupport {
+export function computeAuthorVersionSupport(
+  projects: Project[],
+  series: string,
+  loaderTags?: LoaderTag[]
+): AuthorVersionSupport {
   let supportedCount = 0;
   let totalCount = 0;
   let uniformProjectType: string | null = null;
@@ -197,7 +201,7 @@ export function computeAuthorVersionSupport(projects: Project[], series: string)
       supportedCount += 1;
     }
     if (!hasMixedTypes) {
-      const tags = getProjectTypeTags(project);
+      const tags = getProjectTypeTags(project, loaderTags);
       if (!seenFirstProject) {
         seenFirstProject = true;
         uniformProjectType = tags.length === 1 ? tags[0] : null;

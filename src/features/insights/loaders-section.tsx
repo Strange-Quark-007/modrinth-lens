@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { ChartPanel } from '@/components/charts/chart-panel';
 import { HorizontalBarChart } from '@/components/charts/horizontal-bar-chart';
@@ -9,12 +9,21 @@ import { Heading } from '@/components/typography/heading';
 import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
-import { PLUGIN_PLATFORMS, useModrinthCategoryCounts, useModrinthLoaderCounts } from '@/hooks/modrinth/useLifecycle';
+import { useModrinthCategoryCounts, useModrinthLoaderTags } from '@/hooks/modrinth/useProjectCounts';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber } from '@/lib/format';
+import { getLoaderNamesForType } from '@/lib/loader-tags';
 import type { LoaderCountItem, LoaderProjectType } from '@/types/types';
 
 const LOADER_TYPE_OPTIONS: readonly LoaderProjectType[] = ['mod', 'modpack', 'plugin', 'shader'] as const;
+
+/**
+ * Proxy/server-platform subset of the plugin loaders.
+ *
+ * The tag API reports these as regular plugin loaders, so this grouping is
+ * presentation-only. Unknown new tags stay in the main loader chart.
+ */
+const PLUGIN_PLATFORM_TAGS: readonly string[] = ['bungeecord', 'geyser', 'velocity', 'waterfall'];
 
 const FALLBACK_COLORS = [
   'var(--chart-1)',
@@ -24,18 +33,29 @@ const FALLBACK_COLORS = [
   'var(--chart-5)',
 ] as const;
 
-function LoaderBarChart({ title, items, isLoading }: { title?: string; items: LoaderCountItem[]; isLoading: boolean }) {
-  const chartData = items.map((item, idx) => {
-    const count = item.count ?? 0;
-    const shareLabel = item.sharePercent !== null ? `${item.sharePercent.toFixed(0)}%` : '—';
-    return {
-      loader: item.loader,
-      label: getPlatformLabel(item.loader),
-      count,
-      summary: `${formatCompactNumber(count)} (${shareLabel})`,
-      fill: getPlatformColor(item.loader) ?? FALLBACK_COLORS[idx % FALLBACK_COLORS.length],
-    };
-  });
+interface LoaderBarChartProps {
+  title?: string;
+  items: LoaderCountItem[];
+  isLoading: boolean;
+  /** Hide rows whose share rounds to 0%. Defaults to half a percent. */
+  minSharePercent?: number;
+}
+
+function LoaderBarChart({ title, items, isLoading, minSharePercent = 0.5 }: LoaderBarChartProps) {
+  const chartData = items
+    .filter((item) => item.sharePercent === null || item.sharePercent >= minSharePercent)
+    .map((item, idx) => {
+      const count = item.count ?? 0;
+      const shareLabel =
+        item.sharePercent !== null ? `${item.sharePercent.toFixed(item.sharePercent < 1 ? 1 : 0)}%` : '—';
+      return {
+        loader: item.loader,
+        label: getPlatformLabel(item.loader),
+        count,
+        summary: `${formatCompactNumber(count)} (${shareLabel})`,
+        fill: getPlatformColor(item.loader) ?? FALLBACK_COLORS[idx % FALLBACK_COLORS.length],
+      };
+    });
 
   return <HorizontalBarChart title={title} data={chartData} isLoading={isLoading} />;
 }
@@ -43,9 +63,28 @@ function LoaderBarChart({ title, items, isLoading }: { title?: string; items: Lo
 export function LoadersSection() {
   const { t, richT } = useT();
   const [selectedType, setSelectedType] = useState<LoaderProjectType>('mod');
-  const loaderCounts = useModrinthLoaderCounts(selectedType);
-  const pluginPlatforms = useModrinthCategoryCounts('plugin', PLUGIN_PLATFORMS, selectedType === 'plugin');
-  const error = loaderCounts.error ?? (selectedType === 'plugin' ? pluginPlatforms.error : null);
+  const loaderTags = useModrinthLoaderTags();
+
+  const typeLoaders = useMemo(
+    () => getLoaderNamesForType(loaderTags.data ?? undefined, selectedType),
+    [loaderTags.data, selectedType]
+  );
+  const { loaderNames, platformNames } = useMemo(() => {
+    const platformTags = new Set(PLUGIN_PLATFORM_TAGS);
+    return {
+      loaderNames: typeLoaders.filter((name) => !platformTags.has(name)),
+      platformNames: typeLoaders.filter((name) => platformTags.has(name)),
+    };
+  }, [typeLoaders]);
+
+  const loaderCounts = useModrinthCategoryCounts(selectedType, loaderNames);
+  const platformCounts = useModrinthCategoryCounts(
+    'plugin',
+    platformNames,
+    selectedType === 'plugin' && platformNames.length > 0
+  );
+  const error = loaderTags.error ?? loaderCounts.error ?? (selectedType === 'plugin' ? platformCounts.error : null);
+  const isLoaderLoading = loaderTags.isLoading || loaderCounts.isLoading;
 
   return (
     <section id="loaders" className="scroll-mt-20 space-y-4">
@@ -99,16 +138,17 @@ export function LoadersSection() {
               <LoaderBarChart
                 title={t('insights.loaders.pluginLoader')}
                 items={loaderCounts.items}
-                isLoading={loaderCounts.isLoading}
+                isLoading={isLoaderLoading}
               />
               <LoaderBarChart
                 title={t('insights.loaders.pluginPlatform')}
-                items={pluginPlatforms.items}
-                isLoading={pluginPlatforms.isLoading}
+                items={platformCounts.items}
+                isLoading={loaderTags.isLoading || platformCounts.isLoading}
+                minSharePercent={0}
               />
             </div>
           ) : (
-            <LoaderBarChart items={loaderCounts.items} isLoading={loaderCounts.isLoading} />
+            <LoaderBarChart items={loaderCounts.items} isLoading={isLoaderLoading} />
           )}
         </ChartPanel>
       )}

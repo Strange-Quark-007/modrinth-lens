@@ -12,6 +12,7 @@ import {
   modrinthFetcher,
   useModrinthCountQuery,
 } from './client';
+import { modrinthKeys } from './query-keys';
 
 export type ActivityBucketKey = 'last30d' | 'oneTo3m' | 'threeTo6m' | 'sixTo12m' | 'oneTo2y' | 'over2y';
 export type CreationRange = '6m' | '1y' | '2y' | 'all';
@@ -45,7 +46,7 @@ function getTypeFacet(projectType: ProjectTypeFilter): string[] {
 
 export function useModrinthActivityBreakdown(projectType: ProjectTypeFilter) {
   const { data: buckets } = useQuery<ActivityBuckets>({
-    queryKey: ['modrinth-activity-buckets'],
+    queryKey: modrinthKeys.activityBuckets(),
     queryFn: () => {
       const now = Date.now();
       return {
@@ -62,7 +63,7 @@ export function useModrinthActivityBreakdown(projectType: ProjectTypeFilter) {
   const typeFacet = getTypeFacet(projectType);
   const enabled = Boolean(buckets);
 
-  const totalQuery = useModrinthCountQuery(['modrinth-count', 'project-type', projectType], [typeFacet], {
+  const totalQuery = useModrinthCountQuery(modrinthKeys.count.projectType(projectType), [typeFacet], {
     staleTime: CACHE_TTL.FIFTEEN_MINUTES,
   });
 
@@ -91,7 +92,7 @@ export function useModrinthActivityBreakdown(projectType: ProjectTypeFilter) {
 
   const queries = useQueries({
     queries: bucketDefs.map((def) => ({
-      queryKey: ['modrinth-count', 'activity', projectType, def.key, buckets?.t30d ?? 0],
+      queryKey: modrinthKeys.count.activity(projectType, def.key, buckets?.t30d ?? 0),
       queryFn: () => modrinthFetcher<SearchResults>(buildModrinthFacetCountUrl(def.facets)),
       staleTime: CACHE_TTL.FIFTEEN_MINUTES,
       enabled,
@@ -187,7 +188,7 @@ function buildCreationPeriods(year: number, month: number, range: CreationRange)
 
 export function useModrinthCreationTrend(projectType: ProjectTypeFilter, range: CreationRange) {
   const { data: currentUtc } = useQuery<{ year: number; month: number }>({
-    queryKey: ['modrinth-current-utc-ym'],
+    queryKey: modrinthKeys.currentUtc(),
     queryFn: () => {
       const now = new Date();
       return { year: now.getUTCFullYear(), month: now.getUTCMonth() };
@@ -205,7 +206,7 @@ export function useModrinthCreationTrend(projectType: ProjectTypeFilter, range: 
 
   const queries = useQueries({
     queries: periods.map((period) => ({
-      queryKey: ['modrinth-count', 'creation', projectType, period.key],
+      queryKey: modrinthKeys.count.creation(projectType, period.key),
       queryFn: () =>
         modrinthFetcher<SearchResults>(
           buildModrinthFacetCountUrl([

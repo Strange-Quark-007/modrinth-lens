@@ -1,0 +1,64 @@
+import type { ModrinthSearchParams } from '@/types/types';
+
+type KeyPart = string | number | boolean | object;
+
+const ROOT = 'modrinth';
+const COUNT = 'count';
+const PROJECT_TYPE = 'project-type';
+const ACTIVITY = 'activity';
+const CREATION = 'creation';
+const VERSION_SUPPORT = 'version-support';
+const VERSION_SUPPORT_ACTIVE = `${VERSION_SUPPORT}-active`;
+
+function key(...parts: KeyPart[]): readonly unknown[] {
+  return [ROOT, ...parts];
+}
+
+function countKey(...parts: KeyPart[]): readonly unknown[] {
+  return key(COUNT, ...parts);
+}
+
+export const modrinthKeys = {
+  statistics: () => key('statistics'),
+  gameVersions: () => key('game-versions'),
+  loaderTags: () => key('loader-tags'),
+
+  search: (params: ModrinthSearchParams) => key('search', params),
+  projects: (ids: string[]) => key('projects', ids),
+  earliestVersions: (ids: string[]) => key('earliest-versions', ids),
+
+  project: (idOrSlug: string) => key('project', idOrSlug),
+  projectMembers: (idOrSlug: string) => key('project-members', idOrSlug),
+  projectVersions: (idOrSlug: string) => key('project-versions', idOrSlug),
+
+  user: (idOrUsername: string) => key('user', idOrUsername),
+  userProjects: (idOrUsername: string) => key('user-projects', idOrUsername),
+
+  hourlyBucket: (offsetSeconds: number) => key('hourly-bucket', offsetSeconds),
+  lifecycleBuckets: () => key('lifecycle-buckets'),
+  activityBuckets: () => key('activity-buckets'),
+  currentUtc: () => key('current-utc-ym'),
+
+  count: {
+    total: () => countKey('total'),
+    projectType: (type: string) => countKey(PROJECT_TYPE, type),
+    loader: (type: string, loader: string) => countKey('loader', type, loader),
+    activity: (type: string, bucket: string, since: number) => countKey(ACTIVITY, type, bucket, since),
+    creation: (type: string, period: string) => countKey(CREATION, type, period),
+    weekly: (since: number) => countKey('weekly', since),
+    prevWeek: (since: number, until: number) => countKey('prev-week', since, until),
+    monthly: (since: number) => countKey('monthly', since),
+    activeYear: (since: number) => countKey('active-1y', since),
+    updated30d: (since: number) => countKey('updated-30d', since),
+    latestSupport: (series: string, versions: string[]) => countKey('latest-support', series, versions),
+  },
+
+  versionSupport: {
+    supported: (type: string, series: string, versions: string[]) =>
+      key(VERSION_SUPPORT, type, 'supported', series, versions),
+    total: (type: string) => key(VERSION_SUPPORT, type, 'total'),
+    activeTotal: (type: string, since: number) => key(VERSION_SUPPORT_ACTIVE, type, 'total', since),
+    activeSupported: (type: string, since: number, series: string, versions: string[]) =>
+      key(VERSION_SUPPORT_ACTIVE, type, 'supported', since, series, versions),
+  },
+};

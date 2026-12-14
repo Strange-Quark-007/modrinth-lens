@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 
 import { ProjectCard, ProjectCardSkeleton } from '@/components/project/card/project-card';
 import { Text } from '@/components/typography/text';
+import { useModrinthLoaderTags } from '@/hooks/modrinth/useProjectCounts';
 import { useModrinthEarliestVersions } from '@/hooks/modrinth/useProjects';
 import { isProjectInactive, useModrinthUserPortfolio } from '@/hooks/modrinth/useUserPortfolio';
 import { useNowMs } from '@/hooks/useNowMs';
@@ -61,6 +62,7 @@ export function UserPage() {
   const { t } = useT();
   const { user, projects, stats, isUserLoading, isProjectsLoading, error } = useModrinthUserPortfolio(username);
   const earliestVersionsQuery = useModrinthEarliestVersions(projects);
+  const loaderTags = useModrinthLoaderTags();
   const [selectedType, setSelectedType] = useState<string>('all');
   const [lifecycleFilter, setLifecycleFilter] = useState<LifecycleFilter>('all');
   const [sortBy, setSortBy] = useState<UserProjectSort>('downloads');
@@ -70,7 +72,10 @@ export function UserPage() {
   const activeType = selectedType === 'all' || stats.typeCounts[selectedType] ? selectedType : 'all';
 
   const visibleProjects = useMemo(() => {
-    const byType = activeType === 'all' ? projects : projects.filter((p) => getProjectTypeTags(p).includes(activeType));
+    const byType =
+      activeType === 'all'
+        ? projects
+        : projects.filter((p) => getProjectTypeTags(p, loaderTags.data ?? undefined).includes(activeType));
     const byLifecycle = byType.filter((project) => {
       switch (lifecycleFilter) {
         case 'active':
@@ -84,7 +89,7 @@ export function UserPage() {
       }
     });
     return sortProjects(byLifecycle, sortBy);
-  }, [projects, activeType, lifecycleFilter, nowMs, sortBy]);
+  }, [projects, activeType, lifecycleFilter, nowMs, sortBy, loaderTags.data]);
 
   const isLoading = isUserLoading || isProjectsLoading;
 

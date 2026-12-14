@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MODRINTH_URL } from '@/constants/constants';
+import { useModrinthLoaderTags } from '@/hooks/modrinth/useProjectCounts';
 import { useT } from '@/i18n/utils';
 import { formatDate, formatMonthYear } from '@/lib/format';
 import { getProjectTypeTags } from '@/lib/project-types';
@@ -31,6 +32,7 @@ interface ProjectHeaderProps {
 
 export function ProjectHeader({ slug, project, members, isLoading }: ProjectHeaderProps) {
   const { t } = useT();
+  const loaderTags = useModrinthLoaderTags();
   const projectType = project?.project_type ?? 'mod';
   const modrinthUrl = `${MODRINTH_URL}/${projectType}/${encodeURIComponent(project?.slug ?? slug)}`;
   const owner = members?.find((m) => m.role.toLowerCase() === 'owner') ?? members?.[0];
@@ -66,7 +68,7 @@ export function ProjectHeader({ slug, project, members, isLoading }: ProjectHead
               )}
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                 {project &&
-                  getProjectTypeTags(project).map((type) => (
+                  getProjectTypeTags(project, loaderTags.data ?? undefined).map((type) => (
                     <Badge key={type} variant="outline" className="h-6 border-border bg-secondary px-2.5 text-xs">
                       {getPlatformLabel(type)}
                     </Badge>

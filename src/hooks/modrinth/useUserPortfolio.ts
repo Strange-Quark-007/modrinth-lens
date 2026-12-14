@@ -6,6 +6,8 @@ import type { Project, User } from '@/types/modrinth';
 import type { TopProjectShare, UserPortfolioStats } from '@/types/types';
 
 import { CACHE_TTL, ONE_YEAR_MS, useModrinthQuery } from './client';
+import { modrinthKeys } from './query-keys';
+import { useModrinthLoaderTags } from './useProjectCounts';
 
 export function isProjectInactive(project: Project, nowMs?: number): boolean {
   if (nowMs === undefined) {
@@ -17,7 +19,7 @@ export function isProjectInactive(project: Project, nowMs?: number): boolean {
 
 export function useModrinthUser(idOrUsername: string) {
   const trimmed = idOrUsername.trim();
-  return useModrinthQuery<User>(['modrinth-user', trimmed], `/v2/user/${encodeURIComponent(trimmed)}`, {
+  return useModrinthQuery<User>(modrinthKeys.user(trimmed), `/v2/user/${encodeURIComponent(trimmed)}`, {
     staleTime: undefined,
     enabled: trimmed.length > 0,
   });
@@ -26,7 +28,7 @@ export function useModrinthUser(idOrUsername: string) {
 export function useModrinthUserProjects(idOrUsername: string) {
   const trimmed = idOrUsername.trim();
   return useModrinthQuery<Project[]>(
-    ['modrinth-user-projects', trimmed],
+    modrinthKeys.userProjects(trimmed),
     `/v2/user/${encodeURIComponent(trimmed)}/projects`,
     {
       staleTime: undefined,
@@ -38,6 +40,7 @@ export function useModrinthUserProjects(idOrUsername: string) {
 export function useModrinthUserPortfolio(idOrUsername: string) {
   const userQuery = useModrinthUser(idOrUsername);
   const projectsQuery = useModrinthUserProjects(idOrUsername);
+  const loaderTags = useModrinthLoaderTags();
   const { data: nowMs } = useQuery({
     queryKey: ['client-now-hourly'],
     queryFn: () => Math.floor(Date.now() / CACHE_TTL.ONE_HOUR) * CACHE_TTL.ONE_HOUR,
@@ -94,7 +97,7 @@ export function useModrinthUserPortfolio(idOrUsername: string) {
         }
       }
 
-      for (const type of getProjectTypeTags(project)) {
+      for (const type of getProjectTypeTags(project, loaderTags.data ?? undefined)) {
         typeCounts[type] = (typeCounts[type] ?? 0) + 1;
       }
     }
@@ -141,7 +144,7 @@ export function useModrinthUserPortfolio(idOrUsername: string) {
       lastUpdatedAt,
       typeCounts,
     };
-  }, [projectsQuery.data, nowMs]);
+  }, [projectsQuery.data, nowMs, loaderTags.data]);
 
   return {
     user: userQuery.data,

@@ -6,7 +6,7 @@ import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { getDelayBucketKey, useModrinthPublicationTracker } from '@/hooks/modrinth/useLifecycle';
+import { getDelayBucketKey, useModrinthPublicationTracker } from '@/hooks/modrinth/usePublicationTimes';
 import { useT } from '@/i18n/utils';
 import type { ProjectTypeFilter, PublicationDelayBuckets } from '@/types/types';
 

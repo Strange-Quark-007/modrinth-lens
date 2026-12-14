@@ -1,6 +1,7 @@
 'use client';
 
 import { Skeleton } from '@/components/ui/skeleton';
+import { useModrinthLoaderTags } from '@/hooks/modrinth/useProjectCounts';
 import { getProjectTypeTags } from '@/lib/project-types';
 import type { Project, ProjectResult, Version } from '@/types/modrinth';
 
@@ -30,6 +31,7 @@ export function ProjectCard({
   dateDisplay = 'updated',
 }: ProjectCardProps) {
   const projectType = hit?.project_type ?? project?.project_type ?? 'mod';
+  const loaderTags = useModrinthLoaderTags();
   const slug = hit?.slug ?? project?.slug ?? project?.id ?? '';
   const projectHref = `/project/${encodeURIComponent(slug)}`;
   const gameVersions = project?.game_versions?.length ? project.game_versions : (hit?.versions ?? []);
@@ -44,7 +46,11 @@ export function ProjectCard({
         author={hit?.author}
         showAuthor={showAuthor}
         projectTypes={
-          hit?.all_project_types?.length ? hit.all_project_types : project ? getProjectTypeTags(project) : [projectType]
+          hit?.all_project_types?.length
+            ? hit.all_project_types
+            : project
+              ? getProjectTypeTags(project, loaderTags.data ?? undefined)
+              : [projectType]
         }
         status={project?.status}
         loaders={project?.loaders ?? []}

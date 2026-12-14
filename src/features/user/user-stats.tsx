@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { InsightCard } from '@/components/insights/insight-card';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useModrinthLoaderTags } from '@/hooks/modrinth/useProjectCounts';
 import { useModrinthGlobalVersionSupport, useModrinthLatestGameVersion } from '@/hooks/modrinth/useVersionSupport';
 import { useT } from '@/i18n/utils';
 import { formatFullNumber } from '@/lib/format';
@@ -22,13 +23,14 @@ interface UserStatsProps {
 export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
   const { t, richT } = useT();
   const { latestRelease, isLoading: isVersionLoading, isError: isVersionError } = useModrinthLatestGameVersion();
+  const loaderTags = useModrinthLoaderTags();
 
   const authorSupport = useMemo(() => {
     if (!latestRelease) {
       return null;
     }
-    return computeAuthorVersionSupport(projects, latestRelease.series);
-  }, [projects, latestRelease]);
+    return computeAuthorVersionSupport(projects, latestRelease.series, loaderTags.data ?? undefined);
+  }, [projects, latestRelease, loaderTags.data]);
 
   const shouldShowModBaseline = Boolean(
     authorSupport && authorSupport.totalCount > 0 && authorSupport.uniformProjectType === 'mod'

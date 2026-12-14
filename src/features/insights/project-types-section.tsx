@@ -8,7 +8,7 @@ import { Heading } from '@/components/typography/heading';
 import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useModrinthProjectTypeCounts } from '@/hooks/modrinth/useLifecycle';
+import { useModrinthProjectTypeCounts } from '@/hooks/modrinth/useProjectCounts';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber } from '@/lib/format';
 import type { BaseProjectType } from '@/types/types';

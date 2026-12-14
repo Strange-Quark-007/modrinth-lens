@@ -9,7 +9,7 @@ import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { BASE_PROJECT_TYPES } from '@/hooks/modrinth/client';
-import { type ActivityBucketKey, useModrinthActivityBreakdown } from '@/hooks/modrinth/useEcosystem';
+import { type ActivityBucketKey, useModrinthActivityBreakdown } from '@/hooks/modrinth/useProjectTrends';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber } from '@/lib/format';
 import type { ProjectTypeFilter } from '@/types/types';

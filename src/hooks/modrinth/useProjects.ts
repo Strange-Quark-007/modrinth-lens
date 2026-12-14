@@ -5,10 +5,11 @@ import type { Project, SearchResults, Statistics, TeamMember, Version } from '@/
 import type { ModrinthSearchParams } from '@/types/types';
 
 import { buildModrinthSearchUrl, CACHE_TTL, modrinthFetcher, useModrinthQuery } from './client';
+import { modrinthKeys } from './query-keys';
 
 export function useModrinthSearch(params: ModrinthSearchParams) {
   const endpoint = buildModrinthSearchUrl(params);
-  return useModrinthQuery<SearchResults>(['modrinth-search', params], endpoint, {
+  return useModrinthQuery<SearchResults>(modrinthKeys.search(params), endpoint, {
     staleTime: undefined,
     placeholderData: (prev) => prev,
   });
@@ -20,14 +21,14 @@ export function useModrinthProjects(projectIds: string[]) {
     ids: JSON.stringify(sortedIds),
   });
 
-  return useModrinthQuery<Project[]>(['modrinth-projects', sortedIds], `/v2/projects?${params.toString()}`, {
+  return useModrinthQuery<Project[]>(modrinthKeys.projects(sortedIds), `/v2/projects?${params.toString()}`, {
     staleTime: undefined,
     enabled: sortedIds.length > 0,
   });
 }
 
 export function useModrinthStatistics() {
-  return useModrinthQuery<Statistics>(['modrinth-statistics'], '/v2/statistics', {
+  return useModrinthQuery<Statistics>(modrinthKeys.statistics(), '/v2/statistics', {
     staleTime: CACHE_TTL.FIFTEEN_MINUTES,
   });
 }
@@ -45,7 +46,7 @@ export function useModrinthEarliestVersions(projects: Project[]) {
   }, [projects]);
 
   const query = useQuery<Version[]>({
-    queryKey: ['modrinth-earliest-versions', versionIds],
+    queryKey: modrinthKeys.earliestVersions(versionIds),
     enabled: versionIds.length > 0,
     staleTime: CACHE_TTL.FOREVER,
     queryFn: async () => {
@@ -80,7 +81,7 @@ export function useModrinthEarliestVersions(projects: Project[]) {
 
 export function useModrinthProject(idOrSlug: string) {
   const trimmed = idOrSlug.trim();
-  return useModrinthQuery<Project>(['modrinth-project', trimmed], `/v2/project/${encodeURIComponent(trimmed)}`, {
+  return useModrinthQuery<Project>(modrinthKeys.project(trimmed), `/v2/project/${encodeURIComponent(trimmed)}`, {
     staleTime: CACHE_TTL.TEN_MINUTES,
     enabled: trimmed.length > 0,
   });
@@ -89,7 +90,7 @@ export function useModrinthProject(idOrSlug: string) {
 export function useModrinthProjectMembers(idOrSlug: string, enabled = true) {
   const trimmed = idOrSlug.trim();
   return useModrinthQuery<TeamMember[]>(
-    ['modrinth-project-members', trimmed],
+    modrinthKeys.projectMembers(trimmed),
     `/v2/project/${encodeURIComponent(trimmed)}/members`,
     {
       staleTime: CACHE_TTL.ONE_HOUR,
@@ -101,7 +102,7 @@ export function useModrinthProjectMembers(idOrSlug: string, enabled = true) {
 export function useModrinthProjectVersions(idOrSlug: string, enabled = true) {
   const trimmed = idOrSlug.trim();
   return useModrinthQuery<Version[]>(
-    ['modrinth-project-versions', trimmed],
+    modrinthKeys.projectVersions(trimmed),
     `/v2/project/${encodeURIComponent(trimmed)}/version`,
     {
       enabled: enabled && trimmed.length > 0,

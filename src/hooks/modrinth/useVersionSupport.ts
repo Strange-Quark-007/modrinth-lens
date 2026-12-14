@@ -14,9 +14,10 @@ import {
   useModrinthCountQuery,
   useModrinthQuery,
 } from './client';
+import { modrinthKeys } from './query-keys';
 
 export function useModrinthLatestGameVersion() {
-  const query = useModrinthQuery<GameVersionTag[]>(['modrinth-game-versions'], '/v2/tag/game_version');
+  const query = useModrinthQuery<GameVersionTag[]>(modrinthKeys.gameVersions(), '/v2/tag/game_version');
   const latestRelease = useMemo(() => getLatestStableRelease(query.data), [query.data]);
 
   return {
@@ -43,13 +44,13 @@ export function useModrinthGlobalVersionSupport(
   const queriesEnabled = enabled && Boolean(latestRelease) && seriesVersions.length > 0;
 
   const supportedQuery = useModrinthCountQuery(
-    ['modrinth-version-support', projectType, 'supported', latestRelease?.series ?? '', seriesVersions],
+    modrinthKeys.versionSupport.supported(projectType, latestRelease?.series ?? '', seriesVersions),
     [[`project_type:${projectType}`], seriesVersions.map((v) => `versions:${v}`)],
     { enabled: queriesEnabled }
   );
 
   const totalQuery = useModrinthCountQuery(
-    ['modrinth-version-support', projectType, 'total'],
+    modrinthKeys.versionSupport.total(projectType),
     [[`project_type:${projectType}`]],
     { enabled: queriesEnabled }
   );
@@ -75,28 +76,26 @@ export function useModrinthGlobalVersionSupport(
 }
 
 export function useModrinthRecentVersionSupport(projectType: Exclude<ProjectTypeFilter, 'all'> = 'mod', count = 4) {
-  const tagsQuery = useModrinthQuery<GameVersionTag[]>(['modrinth-game-versions'], '/v2/tag/game_version');
+  const tagsQuery = useModrinthQuery<GameVersionTag[]>(modrinthKeys.gameVersions(), '/v2/tag/game_version');
   const recentSeries = useMemo(() => getRecentReleaseSeries(tagsQuery.data, count), [tagsQuery.data, count]);
 
   const { data: oneYearAgo } = useHourlyTimestampBucket(365 * 24 * 3600);
   const queriesEnabled = Boolean(oneYearAgo) && recentSeries.length > 0;
 
   const totalActiveQuery = useModrinthCountQuery(
-    ['modrinth-version-support-active', projectType, 'total', oneYearAgo ?? 0],
+    modrinthKeys.versionSupport.activeTotal(projectType, oneYearAgo ?? 0),
     [[`project_type:${projectType}`], [`modified_timestamp >= ${oneYearAgo ?? 0}`]],
     { enabled: queriesEnabled }
   );
 
   const supportedQueries = useQueries({
     queries: recentSeries.map((release) => ({
-      queryKey: [
-        'modrinth-version-support-active',
+      queryKey: modrinthKeys.versionSupport.activeSupported(
         projectType,
-        'supported',
         oneYearAgo ?? 0,
         release.series,
-        release.seriesVersions,
-      ],
+        release.seriesVersions
+      ),
       queryFn: () =>
         modrinthFetcher<SearchResults>(
           buildModrinthFacetCountUrl([
@@ -164,7 +163,7 @@ export function useModrinthLatestReleaseSupport() {
   const enabled = seriesVersions.length > 0;
 
   const supportQuery = useModrinthCountQuery(
-    ['modrinth-count', 'latest-support', latestRelease?.series ?? '', seriesVersions],
+    modrinthKeys.count.latestSupport(latestRelease?.series ?? '', seriesVersions),
     [BASE_PROJECT_TYPE_FACET, seriesVersions.map((version) => `versions:${version}`)],
     { enabled }
   );
