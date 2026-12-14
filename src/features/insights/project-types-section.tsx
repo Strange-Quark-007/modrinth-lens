@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ChartPanel } from '@/components/charts/chart-panel';
 import { HorizontalBarChart } from '@/components/charts/horizontal-bar-chart';
 import { Heading } from '@/components/typography/heading';
+import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useModrinthProjectTypeCounts } from '@/hooks/modrinth/useLifecycle';
@@ -22,7 +23,7 @@ const TYPE_COLORS: Record<BaseProjectType, string> = {
 };
 
 export function ProjectTypesSection() {
-  const { t } = useT();
+  const { t, richT } = useT();
   const router = useRouter();
   const typeCounts = useModrinthProjectTypeCounts();
 
@@ -49,7 +50,10 @@ export function ProjectTypesSection() {
         ) : (
           typeCounts.totalCount !== null && (
             <Text variant="small" muted className="font-mono text-sm">
-              {t('insights.composition.total', { count: formatCompactNumber(typeCounts.totalCount) })}
+              {richT('insights.composition.total', {
+                count: formatCompactNumber(typeCounts.totalCount),
+                n: (chunk) => <NumberTooltip value={typeCounts.totalCount ?? 0}>{chunk}</NumberTooltip>,
+              })}
             </Text>
           )
         )}

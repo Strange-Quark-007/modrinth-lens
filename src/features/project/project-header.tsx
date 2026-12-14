@@ -11,13 +11,14 @@ import {
   PlatformIcon,
 } from '@/components/icons/platform-icons';
 import { Heading } from '@/components/typography/heading';
+import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Paragraph } from '@/components/typography/paragraph';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MODRINTH_URL } from '@/constants/constants';
 import { useT } from '@/i18n/utils';
-import { formatCompactNumber, formatDate, formatMonthYear } from '@/lib/format';
+import { formatDate, formatMonthYear } from '@/lib/format';
 import type { Project, TeamMember } from '@/types/modrinth';
 
 interface ProjectHeaderProps {
@@ -95,11 +96,11 @@ export function ProjectHeader({ slug, project, members, isLoading }: ProjectHead
                 )}
                 <span className="inline-flex items-center gap-1.5">
                   <Download className="size-3.5" aria-hidden="true" />
-                  {formatCompactNumber(project?.downloads)}
+                  <NumberTooltip value={project?.downloads} />
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Heart className="size-3.5" aria-hidden="true" />
-                  {formatCompactNumber(project?.followers)}
+                  <NumberTooltip value={project?.followers} />
                 </span>
                 {project?.published && (
                   <span title={formatDate(project.published)} className="inline-flex items-center gap-1.5">

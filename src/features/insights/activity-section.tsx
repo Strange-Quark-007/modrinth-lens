@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { ChartPanel } from '@/components/charts/chart-panel';
 import { HorizontalBarChart } from '@/components/charts/horizontal-bar-chart';
 import { Heading } from '@/components/typography/heading';
+import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { BASE_PROJECT_TYPES } from '@/hooks/modrinth/client';
@@ -25,7 +26,7 @@ const ACTIVITY_COLORS: Record<ActivityBucketKey, string> = {
 };
 
 export function ActivitySection() {
-  const { t } = useT();
+  const { t, richT } = useT();
   const [selectedType, setSelectedType] = useState<ProjectTypeFilter>('all');
   const activity = useModrinthActivityBreakdown(selectedType);
 
@@ -52,9 +53,10 @@ export function ActivitySection() {
         </Heading>
         {activity.totalCount !== null && (
           <Text variant="small" muted className="font-mono text-sm">
-            {t('insights.activity.total', {
+            {richT('insights.activity.total', {
               count: formatCompactNumber(activity.totalCount),
               type: typeLabel,
+              n: (chunk) => <NumberTooltip value={activity.totalCount ?? 0}>{chunk}</NumberTooltip>,
             })}
           </Text>
         )}

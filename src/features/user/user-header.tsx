@@ -2,6 +2,7 @@ import { ArrowUpRight, Box, Calendar, Download, Layers, User as UserIcon } from 
 import Image from 'next/image';
 
 import { Heading } from '@/components/typography/heading';
+import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Paragraph } from '@/components/typography/paragraph';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -20,7 +21,7 @@ interface UserHeaderProps {
 }
 
 export function UserHeader({ username, user, stats, isLoading, nowMs }: UserHeaderProps) {
-  const { t } = useT();
+  const { t, richT } = useT();
 
   return (
     <section className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
@@ -55,11 +56,17 @@ export function UserHeader({ username, user, stats, isLoading, nowMs }: UserHead
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Download className="size-3.5" aria-hidden="true" />
-                  {t('user.meta.downloads', { count: formatCompactNumber(stats.totalDownloads) })}
+                  {richT('user.meta.downloads', {
+                    count: formatCompactNumber(stats.totalDownloads),
+                    n: (chunk) => <NumberTooltip value={stats.totalDownloads}>{chunk}</NumberTooltip>,
+                  })}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Layers className="size-3.5" aria-hidden="true" />
-                  {t('user.meta.versions', { count: formatCompactNumber(stats.totalVersions) })}
+                  {richT('user.meta.versions', {
+                    count: formatCompactNumber(stats.totalVersions),
+                    n: (chunk) => <NumberTooltip value={stats.totalVersions}>{chunk}</NumberTooltip>,
+                  })}
                 </span>
                 {user?.created && (
                   <span title={formatDate(user.created)} className="inline-flex items-center gap-1.5">

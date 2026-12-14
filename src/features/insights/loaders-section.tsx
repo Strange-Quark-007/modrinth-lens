@@ -6,6 +6,7 @@ import { ChartPanel } from '@/components/charts/chart-panel';
 import { HorizontalBarChart } from '@/components/charts/horizontal-bar-chart';
 import { getPlatformColor, getPlatformLabel } from '@/components/icons/platform-icons';
 import { Heading } from '@/components/typography/heading';
+import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { PLUGIN_PLATFORMS, useModrinthCategoryCounts, useModrinthLoaderCounts } from '@/hooks/modrinth/useLifecycle';
@@ -40,7 +41,7 @@ function LoaderBarChart({ title, items, isLoading }: { title?: string; items: Lo
 }
 
 export function LoadersSection() {
-  const { t } = useT();
+  const { t, richT } = useT();
   const [selectedType, setSelectedType] = useState<LoaderProjectType>('mod');
   const loaderCounts = useModrinthLoaderCounts(selectedType);
   const pluginPlatforms = useModrinthCategoryCounts('plugin', PLUGIN_PLATFORMS, selectedType === 'plugin');
@@ -54,9 +55,10 @@ export function LoadersSection() {
         </Heading>
         {loaderCounts.totalCount !== null && (
           <Text variant="small" muted className="font-mono text-sm">
-            {t('insights.loaders.total', {
+            {richT('insights.loaders.total', {
               count: formatCompactNumber(loaderCounts.totalCount),
               type: t(`categories.${selectedType}`).toLowerCase(),
+              n: (chunk) => <NumberTooltip value={loaderCounts.totalCount ?? 0}>{chunk}</NumberTooltip>,
             })}
           </Text>
         )}

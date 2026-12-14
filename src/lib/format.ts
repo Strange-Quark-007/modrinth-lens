@@ -12,6 +12,16 @@ export function formatCompactNumber(value: number | null | undefined): string {
 }
 
 /**
+ * Format a number with grouped thousands and no abbreviation (e.g. 169207 -> "169,207").
+ */
+export function formatFullNumber(value: number | null | undefined): string {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return '—';
+  }
+  return new Intl.NumberFormat('en-US').format(value);
+}
+
+/**
  * Format an ISO timestamp as a short readable UTC date and time (e.g. "May 11, 2026, 04:55 PM UTC").
  */
 export function formatDateTime(iso?: string | null): string {

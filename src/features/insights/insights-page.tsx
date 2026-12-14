@@ -30,7 +30,7 @@ export function InsightsPage() {
           <Heading level={1} className="text-3xl font-semibold tracking-tight">
             {t('insights.title')}
           </Heading>
-          <Paragraph className="max-w-2xl text-base text-muted-foreground">{t('insights.description')}</Paragraph>
+          <Paragraph className="text-base text-muted-foreground">{t('insights.description')}</Paragraph>
         </div>
         <nav aria-label={t('insights.title')} className="flex flex-wrap items-center gap-1.5">
           {sections.map((section) => (

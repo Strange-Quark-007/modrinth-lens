@@ -4,13 +4,14 @@ import { useState } from 'react';
 
 import { InsightCard } from '@/components/insights/insight-card';
 import { Heading } from '@/components/typography/heading';
+import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { BASE_PROJECT_TYPES } from '@/hooks/modrinth/client';
 import { useModrinthRecentVersionSupport } from '@/hooks/modrinth/useVersionSupport';
 import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
-import { formatCompactNumber, formatRelativeTime } from '@/lib/format';
+import { formatRelativeTime } from '@/lib/format';
 import type { BaseProjectType } from '@/types/types';
 
 export function VersionSupportSection() {
@@ -59,9 +60,11 @@ export function VersionSupportSection() {
               const isLatest = idx === 0;
               const releasedTime = formatRelativeTime(item.release.date, nowMs);
               const countsLabel =
-                item.supportedCount !== null && item.totalCount !== null
-                  ? `${formatCompactNumber(item.supportedCount)} / ${formatCompactNumber(item.totalCount)}`
-                  : undefined;
+                item.supportedCount !== null && item.totalCount !== null ? (
+                  <>
+                    <NumberTooltip value={item.supportedCount} /> / <NumberTooltip value={item.totalCount} />
+                  </>
+                ) : undefined;
 
               return (
                 <InsightCard

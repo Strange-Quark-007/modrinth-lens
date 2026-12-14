@@ -6,7 +6,7 @@ import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useModrinthGlobalVersionSupport, useModrinthLatestGameVersion } from '@/hooks/modrinth/useVersionSupport';
 import { useT } from '@/i18n/utils';
-import { formatCompactNumber } from '@/lib/format';
+import { formatFullNumber } from '@/lib/format';
 import { computeAuthorVersionSupport } from '@/lib/version-support';
 import type { Project } from '@/types/modrinth';
 import type { UserPortfolioStats } from '@/types/types';
@@ -115,7 +115,7 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
                     style={{ width: `${Math.max(item.sharePercent, 1)}%` }}
                     title={`${item.title}: ${t('user.stats.topShare.item', {
                       share: item.sharePercent.toFixed(0),
-                      downloads: formatCompactNumber(item.downloads),
+                      downloads: formatFullNumber(item.downloads),
                     })}`}
                     className={cn('h-full transition-all', TOP_SHARE_COLORS[idx % TOP_SHARE_COLORS.length])}
                   />
@@ -125,7 +125,7 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
                     style={{ width: `${Math.max(otherSharePercent, 1)}%` }}
                     title={`${t('user.stats.topShare.others')}: ${t('user.stats.topShare.item', {
                       share: otherSharePercent.toFixed(0),
-                      downloads: formatCompactNumber(otherDownloads),
+                      downloads: formatFullNumber(otherDownloads),
                     })}`}
                     className="h-full bg-slate-400/50 transition-all dark:bg-slate-500/50"
                   />

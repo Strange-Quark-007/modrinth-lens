@@ -4,7 +4,7 @@ import { Calendar, Download, Gamepad2, Heart, Layers, RotateCcwClock } from 'luc
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useT } from '@/i18n/utils';
-import { formatCompactNumber, formatDate, formatRelativeTime } from '@/lib/format';
+import { formatCompactNumber, formatDate, formatFullNumber, formatRelativeTime } from '@/lib/format';
 import { getLatestGameVersion } from '@/lib/version-support';
 
 interface CardMetricsProps {
@@ -42,11 +42,17 @@ export function CardMetrics({
   return (
     <div className="flex min-w-0 flex-col items-start gap-1.5 border-t border-border pt-3 font-mono text-xs tabular-nums text-muted-foreground md:items-end md:border-t-0 md:border-l md:pt-0 md:pl-5">
       <div className="flex items-center gap-4 text-foreground/90">
-        <span title={t('explorer.row.downloadsTitle')} className="inline-flex items-center gap-1.5">
+        <span
+          title={t('explorer.row.downloadsTitle', { count: formatFullNumber(downloads) })}
+          className="inline-flex items-center gap-1.5"
+        >
           <Download className="size-4 text-muted-foreground" aria-hidden="true" />
           {formatCompactNumber(downloads)}
         </span>
-        <span title={t('explorer.row.followersTitle')} className="inline-flex items-center gap-1.5">
+        <span
+          title={t('explorer.row.followersTitle', { count: formatFullNumber(followers) })}
+          className="inline-flex items-center gap-1.5"
+        >
           <Heart className="size-4 text-muted-foreground" aria-hidden="true" />
           {formatCompactNumber(followers)}
         </span>

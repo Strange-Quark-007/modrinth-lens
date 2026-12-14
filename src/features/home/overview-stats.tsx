@@ -1,7 +1,10 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import { InsightCard } from '@/components/insights/insight-card';
 import { Heading } from '@/components/typography/heading';
+import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
 import { useModrinthLifecycleCounts, useModrinthPublicationTracker } from '@/hooks/modrinth/useLifecycle';
 import { useModrinthLatestReleaseSupport } from '@/hooks/modrinth/useVersionSupport';
@@ -12,13 +15,13 @@ import { formatCompactNumber, formatDurationMs, formatRelativeTime, formatTimest
 interface OverviewStatItem {
   id: string;
   label: string;
-  value: string;
-  sublabel: string;
-  meta?: string;
+  value: ReactNode;
+  sublabel: ReactNode;
+  meta?: ReactNode;
 }
 
 export function OverviewStats() {
-  const { t } = useT();
+  const { t, richT } = useT();
   const publicationTracker = useModrinthPublicationTracker(50);
   const counts = useModrinthLifecycleCounts();
   const latestSupport = useModrinthLatestReleaseSupport();
@@ -33,7 +36,10 @@ export function OverviewStats() {
   const latestReleasedLabel = latestRelease ? formatRelativeTime(latestRelease.date, nowMs) : '—';
   const hasLatestCounts = latestSupport.supportedCount !== null && counts.activeOneYear !== null;
   const latestCountsLabel = hasLatestCounts
-    ? t('stats.latest.meta', { total: formatCompactNumber(counts.activeOneYear) })
+    ? richT('stats.latest.meta', {
+        total: formatCompactNumber(counts.activeOneYear),
+        n: (chunk) => <NumberTooltip value={counts.activeOneYear ?? 0}>{chunk}</NumberTooltip>,
+      })
     : undefined;
 
   const sampleCount = publicationTracker.sampleSize || 100;
@@ -51,9 +57,10 @@ export function OverviewStats() {
 
   const updated30Sublabel =
     counts.updatedLast30Percent !== null && counts.activeOneYear !== null
-      ? t('stats.updated30.sublabel', {
+      ? richT('stats.updated30.sublabel', {
           percent: counts.updatedLast30Percent.toFixed(0),
           total: formatCompactNumber(counts.activeOneYear),
+          n: (chunk) => <NumberTooltip value={counts.activeOneYear ?? 0}>{chunk}</NumberTooltip>,
         })
       : '—';
 
@@ -61,7 +68,7 @@ export function OverviewStats() {
     {
       id: 'latest-support',
       label: t('stats.latest.label', { version: latestVersion }),
-      value: formatCompactNumber(latestSupport.supportedCount),
+      value: <NumberTooltip value={latestSupport.supportedCount} />,
       sublabel: t('stats.latest.sublabel', { time: latestReleasedLabel }),
       meta: latestCountsLabel,
     },
@@ -75,17 +82,20 @@ export function OverviewStats() {
     {
       id: 'created-weekly',
       label: t('stats.weekly.label'),
-      value: formatCompactNumber(counts.newThisWeek),
+      value: <NumberTooltip value={counts.newThisWeek} />,
       sublabel: weeklyDeltaLabel,
       meta:
         counts.newPrevWeek !== null
-          ? t('stats.weekly.meta', { count: formatCompactNumber(counts.newPrevWeek) })
+          ? richT('stats.weekly.meta', {
+              count: formatCompactNumber(counts.newPrevWeek),
+              n: (chunk) => <NumberTooltip value={counts.newPrevWeek ?? 0}>{chunk}</NumberTooltip>,
+            })
           : undefined,
     },
     {
       id: 'updated-30d',
       label: t('stats.updated30.label'),
-      value: formatCompactNumber(counts.updatedLast30),
+      value: <NumberTooltip value={counts.updatedLast30} />,
       sublabel: updated30Sublabel,
     },
   ];

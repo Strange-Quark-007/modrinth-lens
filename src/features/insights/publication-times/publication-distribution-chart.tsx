@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, type RefObject, useCallback, useEffect, useMemo, useRef } from 'react';
+import { type ComponentProps, memo, type RefObject, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Bar, BarChart, type BarShapeProps, CartesianGrid, LabelList, Rectangle, XAxis, YAxis } from 'recharts';
 
 import {
@@ -80,15 +80,16 @@ function DistributionHeader({
   );
 }
 
-interface DistributionTooltipProps {
+interface DistributionTooltipProps extends ComponentProps<typeof ChartTooltipContent> {
   selectedBucketRef: RefObject<keyof PublicationDelayBuckets | null>;
 }
 
-function DistributionTooltip({ selectedBucketRef }: DistributionTooltipProps) {
+function DistributionTooltip({ selectedBucketRef, ...props }: DistributionTooltipProps) {
   const { t } = useT();
 
   return (
     <ChartTooltipContent
+      {...props}
       hideLabel
       formatter={(value, _name, item) => {
         const count = Number(value);
@@ -96,7 +97,7 @@ function DistributionTooltip({ selectedBucketRef }: DistributionTooltipProps) {
         const isSelected = selectedBucketRef.current === payload.key;
 
         return (
-          <div className="space-y-1">
+          <div className="w-full space-y-1">
             <div className="flex w-full items-center justify-between gap-4 font-mono text-xs">
               <span className="font-sans text-muted-foreground">{payload.bucket}</span>
               <span className="font-semibold tabular-nums text-foreground">{count.toLocaleString('en-US')}</span>
@@ -207,15 +208,8 @@ export function PublicationDistributionChart({
     />
   );
 
-  const footer =
-    activeSampleSize > 0 ? (
-      <Text variant="small" muted className="block text-xs">
-        {t('insights.publication.bucketHint')}
-      </Text>
-    ) : undefined;
-
   return (
-    <ChartPanel isLoading={isLoading} skeletonClassName="h-[220px] w-full rounded-md" header={header} footer={footer}>
+    <ChartPanel isLoading={isLoading} skeletonClassName="h-[220px] w-full rounded-md" header={header}>
       {activeSampleSize === 0 ? (
         <Text variant="small" muted className="block py-8 text-center text-xs">
           {t('insights.publication.empty')}

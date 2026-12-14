@@ -5,6 +5,7 @@ import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 
 import { CHART_AXIS_TICK, CHART_TOOLTIP_CURSOR, ChartPanel } from '@/components/charts/chart-panel';
 import { Heading } from '@/components/typography/heading';
+import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
@@ -26,7 +27,7 @@ const CREATION_CHART_CONFIG = {
 } satisfies ChartConfig;
 
 export function CreationTrendSection() {
-  const { t } = useT();
+  const { t, richT } = useT();
   const [selectedType, setSelectedType] = useState<ProjectTypeFilter>('all');
   const [range, setRange] = useState<CreationRange>('1y');
 
@@ -47,9 +48,10 @@ export function CreationTrendSection() {
         </Heading>
         {trend.totalCount !== null && (
           <Text variant="small" muted className="font-mono text-sm">
-            {t('insights.creation.total', {
+            {richT('insights.creation.total', {
               count: formatCompactNumber(trend.totalCount),
               type: typeLabel,
+              n: (chunk) => <NumberTooltip value={trend.totalCount ?? 0}>{chunk}</NumberTooltip>,
             })}
           </Text>
         )}

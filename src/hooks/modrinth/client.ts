@@ -14,6 +14,10 @@ export const CACHE_TTL = {
 
 export const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
+// Server listings (`minecraft_java_server`) are intentionally excluded from every
+// aggregate. Modrinth indexes servers as projects, but they describe hosted servers
+// rather than downloadable projects, so they would skew loader, version, and
+// publication-time metrics.
 export const BASE_PROJECT_TYPES: readonly BaseProjectType[] = [
   'mod',
   'modpack',

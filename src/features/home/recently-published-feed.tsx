@@ -10,7 +10,7 @@ import { useT } from '@/i18n/utils';
 
 import { RecentlyPublishedItem, RecentlyPublishedSkeleton } from './recently-published-item';
 
-const FEED_COUNT = 6;
+const FEED_COUNT = 5;
 
 export function RecentlyPublishedFeed() {
   const { t, richT } = useT();

@@ -14,6 +14,7 @@ import { TimelineDisclaimer } from '@/components/project/timeline-modal/timeline
 import { TimelineStepper } from '@/components/project/timeline-modal/timeline-stepper';
 import { TimelineSummaryCards } from '@/components/project/timeline-modal/timeline-summary-cards';
 import { Heading } from '@/components/typography/heading';
+import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
 import { type ChartConfig, ChartContainer, ChartTooltip } from '@/components/ui/chart';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -24,7 +25,7 @@ import {
 } from '@/hooks/modrinth/useProjects';
 import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
-import { formatCompactNumber, formatDate, formatRelativeTime } from '@/lib/format';
+import { formatCompactNumber, formatDate, formatFullNumber, formatRelativeTime } from '@/lib/format';
 import { getLatestGameVersion } from '@/lib/version-support';
 
 import { computeProjectVersionAnalytics } from './project-analytics';
@@ -113,7 +114,7 @@ export function ProjectPage() {
       <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <InsightCard
           label={t('project.stats.versions.label')}
-          value={formatCompactNumber(project?.versions.length ?? analytics.totalVersions)}
+          value={<NumberTooltip value={project?.versions.length ?? analytics.totalVersions} />}
           sublabel={t('project.stats.versions.sublabel', {
             releases: analytics.releaseCount,
             betas: analytics.betaCount + analytics.alphaCount,
@@ -122,7 +123,7 @@ export function ProjectPage() {
         />
         <InsightCard
           label={t('project.stats.topVersion.label')}
-          value={topVersion ? formatCompactNumber(topVersion.downloads) : '—'}
+          value={topVersion ? <NumberTooltip value={topVersion.downloads} /> : '—'}
           valueCaption={topVersion ? t('project.stats.topVersion.downloads') : undefined}
           sublabel={topVersion ? topVersion.versionNumber : '—'}
           meta={topVersion?.mcSummary ?? undefined}
@@ -321,7 +322,7 @@ export function ProjectPage() {
                                   {itemLabel}
                                 </span>
                                 <span className="font-mono font-medium text-foreground tabular-nums">
-                                  {formatCompactNumber(Number(item.value ?? 0))}
+                                  {formatFullNumber(Number(item.value ?? 0))}
                                 </span>
                               </div>
                             );
@@ -329,7 +330,7 @@ export function ProjectPage() {
                           <div className="flex items-center justify-between gap-4 border-t border-border/50 pt-1.5">
                             <span className="font-medium text-muted-foreground">Total</span>
                             <span className="font-mono font-semibold text-foreground tabular-nums">
-                              {formatCompactNumber(total)}
+                              {formatFullNumber(total)}
                             </span>
                           </div>
                         </div>

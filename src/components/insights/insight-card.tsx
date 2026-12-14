@@ -9,8 +9,8 @@ interface InsightCardProps {
   badge?: string;
   value: ReactNode;
   valueCaption?: string;
-  sublabel?: string;
-  meta?: string;
+  sublabel?: ReactNode;
+  meta?: ReactNode;
   highlight?: boolean;
   className?: string;
   isLoading?: boolean;
