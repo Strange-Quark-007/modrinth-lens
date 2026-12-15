@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 
 import { ApiError } from '@/lib/api-client';
 import type { Project, SearchResults, Statistics, TeamMember, Version } from '@/types/modrinth';
-import type { ModrinthSearchParams } from '@/types/types';
+import type { ModrinthOrganization, ModrinthSearchParams } from '@/types/types';
 
 import { buildModrinthSearchUrl, CACHE_TTL, modrinthFetcher, useModrinthQuery } from './client';
 import { modrinthKeys } from './query-keys';
@@ -92,6 +92,18 @@ export function useModrinthProject(idOrSlug: string) {
       return failureCount < 3;
     },
   });
+}
+
+export function useModrinthOrganization(idOrSlug: string, enabled = true) {
+  const trimmed = idOrSlug.trim();
+  return useModrinthQuery<ModrinthOrganization>(
+    modrinthKeys.organization(trimmed),
+    `/v3/organization/${encodeURIComponent(trimmed)}`,
+    {
+      staleTime: CACHE_TTL.ONE_HOUR,
+      enabled: enabled && trimmed.length > 0,
+    }
+  );
 }
 
 export function useModrinthProjectMembers(idOrSlug: string, enabled = true) {

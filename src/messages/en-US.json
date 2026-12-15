@@ -112,6 +112,8 @@
   "label.byAuthor": "by <link>{author}</link>",
   "label.clearSelection": "Clear selection",
   "label.close": "Close",
+  "label.copied": "Copied",
+  "label.copyProjectId": "Copy project ID",
   "label.createdToApproval": "Created → Approval",
   "label.downloads": "Downloads",
   "label.draftToEarliestVersion": "Draft → Earliest Version",

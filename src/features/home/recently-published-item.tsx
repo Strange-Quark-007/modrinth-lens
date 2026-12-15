@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useT } from '@/i18n/utils';
 import { formatDurationMs, formatRelativeTime } from '@/lib/format';
 import type { ProjectResult } from '@/types/modrinth';
+import type { ProjectResultWithOrganization } from '@/types/types';
 
 interface RecentlyPublishedItemProps {
   hit: ProjectResult;
@@ -41,15 +42,20 @@ export const RecentlyPublishedSkeleton = () => {
 export function RecentlyPublishedItem({ hit, approvedAt, approvalDelayMs, nowMs }: RecentlyPublishedItemProps) {
   const { richT } = useT();
   const projectHref = `/project/${encodeURIComponent(hit.slug || hit.project_id)}`;
-  const authorHref = `/user/${encodeURIComponent(hit.author)}`;
+  const organization = (hit as ProjectResultWithOrganization).organization;
+  const author = organization ?? hit.author;
+  const authorHref = `/user/${encodeURIComponent(author)}`;
 
   const authorParams = {
-    author: hit.author,
-    link: (chunk: React.ReactNode) => (
-      <Link href={authorHref} className="transition-colors hover:text-foreground hover:underline">
-        {chunk}
-      </Link>
-    ),
+    author,
+    link: (chunk: React.ReactNode) =>
+      organization ? (
+        <span className="text-foreground/80">{chunk}</span>
+      ) : (
+        <Link href={authorHref} className="transition-colors hover:text-foreground hover:underline">
+          {chunk}
+        </Link>
+      ),
   };
 
   const authorContent = approvedAt

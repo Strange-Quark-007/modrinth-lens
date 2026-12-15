@@ -320,36 +320,38 @@ export function ProjectReleaseLagSection({ project, versions, isLoading }: Proje
                   return (
                     <div className="grid min-w-44 gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl">
                       <div className="flex items-center justify-between gap-3">
-                        <span className="font-medium">
+                        <Text variant="inherit" className="font-medium">
                           {t('project.releaseLag.tooltip.title', { version: track.version })}
-                        </span>
+                        </Text>
                         {statusLabel ? (
                           <span className="text-muted-foreground">{statusLabel}</span>
                         ) : track.lagDays !== null ? (
-                          <span className="font-mono font-medium tabular-nums">
+                          <Text variant="inherit" className="font-mono font-medium tabular-nums">
                             {t('project.releaseLag.lagBar', { days: track.lagDays })}
-                          </span>
+                          </Text>
                         ) : null}
                       </div>
                       <div className="grid gap-1 text-muted-foreground">
-                        <span>{t('project.releaseLag.tooltip.release', { date: formatDate(track.releaseDate) })}</span>
+                        <Text variant="inherit">
+                          {t('project.releaseLag.tooltip.release', { date: formatDate(track.releaseDate) })}
+                        </Text>
                         {track.status === 'supported' ? (
                           <>
-                            <span>
+                            <Text variant="inherit">
                               {t('project.releaseLag.tooltip.firstVersion', {
                                 version: track.firstVersionName ?? '—',
                               })}
-                            </span>
-                            <span>
+                            </Text>
+                            <Text variant="inherit">
                               {t('project.releaseLag.tooltip.loaders', {
                                 loaders: track.loaders.map(getPlatformLabel).join(', ') || '—',
                               })}
-                            </span>
-                            <span>
+                            </Text>
+                            <Text variant="inherit">
                               {t('project.releaseLag.tooltip.firstBuild', {
                                 date: formatDate(track.firstBuildDate),
                               })}
-                            </span>
+                            </Text>
                           </>
                         ) : null}
                       </div>

@@ -3,6 +3,7 @@ import { ArrowUpRight, Box, Calendar, Download, Layers, User as UserIcon } from 
 import Image from 'next/image';
 
 import { Heading } from '@/components/typography/heading';
+import { MetaItem } from '@/components/typography/meta-item';
 import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Paragraph } from '@/components/typography/paragraph';
 import { Button } from '@/components/ui/button';
@@ -44,7 +45,7 @@ export function UserHeader({ username, user, stats, isLoading, nowMs }: UserHead
           )}
         </div>
 
-        <div className="min-w-0 space-y-1.5">
+        <div className="flex min-h-20 min-w-0 flex-col justify-between gap-2">
           {isLoading ? (
             <>
               <Skeleton className="h-7 w-44" />
@@ -53,34 +54,30 @@ export function UserHeader({ username, user, stats, isLoading, nowMs }: UserHead
             </>
           ) : (
             <>
-              <Heading level={1} className="text-2xl font-semibold">
-                {user?.name || user?.username || username}
-              </Heading>
-              {user?.bio && <Paragraph className="max-w-2xl text-sm text-muted-foreground">{user.bio}</Paragraph>}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
-                  <Box className="size-3.5" aria-hidden="true" />
-                  {t('label.projectCount', { count: stats.totalProjects })}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Download className="size-3.5" aria-hidden="true" />
+              <div className="space-y-1.5">
+                <Heading level={1} className="text-2xl font-semibold">
+                  {user?.name || user?.username || username}
+                </Heading>
+                {user?.bio && <Paragraph className="max-w-2xl text-sm text-muted-foreground">{user.bio}</Paragraph>}
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                <MetaItem icon={Box}>{t('label.projectCount', { count: stats.totalProjects })}</MetaItem>
+                <MetaItem icon={Download}>
                   {richT('user.meta.downloads', {
                     count: formatCompactNumber(stats.totalDownloads),
                     n: (chunk) => <NumberTooltip value={stats.totalDownloads}>{chunk}</NumberTooltip>,
                   })}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Layers className="size-3.5" aria-hidden="true" />
+                </MetaItem>
+                <MetaItem icon={Layers}>
                   {richT('user.meta.versions', {
                     count: formatCompactNumber(stats.totalVersions),
                     n: (chunk) => <NumberTooltip value={stats.totalVersions}>{chunk}</NumberTooltip>,
                   })}
-                </span>
+                </MetaItem>
                 {user?.created && (
-                  <span title={formatDate(user.created)} className="inline-flex items-center gap-1.5">
-                    <Calendar className="size-3.5" aria-hidden="true" />
+                  <MetaItem icon={Calendar} title={formatDate(user.created)}>
                     {t('user.meta.joined', { time: formatRelativeTime(user.created, nowMs) })}
-                  </span>
+                  </MetaItem>
                 )}
               </div>
             </>

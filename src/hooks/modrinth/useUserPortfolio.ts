@@ -55,28 +55,15 @@ export function useModrinthUserPortfolio(idOrUsername: string) {
     let activeCount = 0;
     let inactiveCount = 0;
     let archivedCount = 0;
-    let openSourceCount = 0;
     let lastUpdatedMs = 0;
     let lastUpdatedAt: string | null = null;
 
-    const licenseCounts = new Map<string, number>();
     const typeCounts: Record<string, number> = {};
     const cutoffMs = (nowMs ?? 0) - ONE_YEAR_MS;
 
     for (const project of projects) {
       totalDownloads += project.downloads;
       totalVersions += project.versions.length;
-
-      if (project.source_url?.trim()) {
-        openSourceCount += 1;
-      }
-
-      const rawLicenseId = project.license?.id?.trim();
-      if (rawLicenseId) {
-        const licenseId =
-          rawLicenseId === 'LicenseRef-All-Rights-Reserved' ? 'ARR' : rawLicenseId.replace(/^LicenseRef-/, '');
-        licenseCounts.set(licenseId, (licenseCounts.get(licenseId) ?? 0) + 1);
-      }
 
       if (project.status === 'archived') {
         archivedCount += 1;
@@ -118,15 +105,6 @@ export function useModrinthUserPortfolio(idOrUsername: string) {
     const topSharePercent =
       topProjects.length > 0 ? topProjects.reduce((sum, item) => sum + item.sharePercent, 0) : null;
 
-    let topLicense: string | null = null;
-    let topLicenseCount = 0;
-    for (const [licenseId, count] of licenseCounts.entries()) {
-      if (count > topLicenseCount) {
-        topLicense = licenseId;
-        topLicenseCount = count;
-      }
-    }
-
     return {
       totalProjects,
       totalDownloads,
@@ -138,9 +116,6 @@ export function useModrinthUserPortfolio(idOrUsername: string) {
       inactiveCount,
       archivedCount,
       activePercent: totalProjects > 0 && nowMs !== undefined ? (activeCount / totalProjects) * 100 : null,
-      openSourceCount,
-      openSourcePercent: totalProjects > 0 ? (openSourceCount / totalProjects) * 100 : null,
-      topLicense,
       lastUpdatedAt,
       typeCounts,
     };

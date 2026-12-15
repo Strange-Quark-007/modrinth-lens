@@ -2,6 +2,7 @@
 
 import { Search } from 'lucide-react';
 
+import { Text } from '@/components/typography/text';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useT } from '@/i18n/utils';
@@ -85,7 +86,9 @@ export function SearchFilters({ value, onChange }: SearchFiltersProps) {
           }}
         >
           <SelectTrigger aria-label={t('aria.projectType')} className="w-52">
-            <span className="text-muted-foreground">{t('label.type')}</span>
+            <Text variant="small" muted>
+              {t('label.type')}
+            </Text>
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>
@@ -108,7 +111,9 @@ export function SearchFilters({ value, onChange }: SearchFiltersProps) {
           }}
         >
           <SelectTrigger aria-label={t('aria.sortBy')} className="w-56">
-            <span className="text-muted-foreground">{t('label.sort')}</span>
+            <Text variant="small" muted>
+              {t('label.sort')}
+            </Text>
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>
@@ -131,7 +136,9 @@ export function SearchFilters({ value, onChange }: SearchFiltersProps) {
           }}
         >
           <SelectTrigger aria-label={t('aria.resultsPerPage')} className="w-36">
-            <span className="text-muted-foreground">{t('label.perPage')}</span>
+            <Text variant="small" muted>
+              {t('label.perPage')}
+            </Text>
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>

@@ -2,6 +2,7 @@
 
 import { Calendar, Download, Gamepad2, Heart, Layers, RotateCcwClock } from 'lucide-react';
 
+import { MetaItem } from '@/components/typography/meta-item';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useT } from '@/i18n/utils';
@@ -46,20 +47,12 @@ export function CardMetrics({
   return (
     <div className={METRICS_ROOT_CLASS}>
       <div className="flex items-center gap-4 text-foreground/90">
-        <span
-          title={t('explorer.row.downloadsTitle', { count: formatFullNumber(downloads) })}
-          className="inline-flex items-center gap-1.5"
-        >
-          <Download className="size-4 text-muted-foreground" aria-hidden="true" />
+        <MetaItem icon={Download} title={t('explorer.row.downloadsTitle', { count: formatFullNumber(downloads) })}>
           {formatCompactNumber(downloads)}
-        </span>
-        <span
-          title={t('explorer.row.followersTitle', { count: formatFullNumber(followers) })}
-          className="inline-flex items-center gap-1.5"
-        >
-          <Heart className="size-4 text-muted-foreground" aria-hidden="true" />
+        </MetaItem>
+        <MetaItem icon={Heart} title={t('explorer.row.followersTitle', { count: formatFullNumber(followers) })}>
           {formatCompactNumber(followers)}
-        </span>
+        </MetaItem>
       </div>
 
       {(latestGameVersion || versionCount !== undefined) && (
@@ -68,47 +61,32 @@ export function CardMetrics({
             <Tooltip>
               <TooltipTrigger
                 render={
-                  <span className="inline-flex items-center gap-1.5">
-                    <Gamepad2 className="size-4" aria-hidden="true" />
-                    <span>
-                      {extraGameVersions > 0
-                        ? t('explorer.row.gameVersionMore', { version: latestGameVersion, extra: extraGameVersions })
-                        : latestGameVersion}
-                    </span>
-                  </span>
+                  <MetaItem icon={Gamepad2}>
+                    {extraGameVersions > 0
+                      ? t('explorer.row.gameVersionMore', { version: latestGameVersion, extra: extraGameVersions })
+                      : latestGameVersion}
+                  </MetaItem>
                 }
               />
               <TooltipContent className="max-w-xs">{tooltipVersionsText}</TooltipContent>
             </Tooltip>
           )}
           {versionCount !== undefined && (
-            <span
-              title={t('explorer.row.versionsTitle', { count: versionCount })}
-              className="inline-flex items-center gap-1.5"
-            >
-              <Layers className="size-4" aria-hidden="true" />
+            <MetaItem icon={Layers} title={t('explorer.row.versionsTitle', { count: versionCount })}>
               {formatCompactNumber(versionCount)}
-            </span>
+            </MetaItem>
           )}
         </div>
       )}
 
       {dateDisplay === 'published' ? (
-        <span
-          title={t('explorer.row.publishedTitle', { date: formatDate(publishedAt) })}
-          className="inline-flex items-center gap-1.5"
-        >
-          <Calendar className="size-4" aria-hidden="true" />
+        <MetaItem icon={Calendar} title={t('explorer.row.publishedTitle', { date: formatDate(publishedAt) })}>
           {formatRelativeTime(publishedAt, nowMs)}
-        </span>
+        </MetaItem>
       ) : (
-        <span
-          title={t('explorer.row.updatedTitle', { date: formatDate(updatedAt) })}
-          className="inline-flex items-center gap-1.5"
-        >
-          <RotateCcwClock className="size-4" aria-hidden="true" />
+        <MetaItem icon={RotateCcwClock} title={t('explorer.row.updatedTitle', { date: formatDate(updatedAt) })}>
           {formatRelativeTime(updatedAt, nowMs)}
-        </span>
+        </MetaItem>
       )}
     </div>
   );

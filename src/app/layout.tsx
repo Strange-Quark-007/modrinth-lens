@@ -27,7 +27,10 @@ const geistMono = Geist_Mono({
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
   return {
-    title: t('app.meta.title'),
+    title: {
+      default: t('app.meta.title'),
+      template: `%s | ${t('app.name')}`,
+    },
     description: t('app.meta.description'),
   };
 }

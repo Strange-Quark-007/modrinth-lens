@@ -119,7 +119,7 @@ export function BucketProjectsCard({ label, color, entries, showType = false, on
           <span className="font-mono text-xs text-muted-foreground">({entries.length})</span>
         </div>
         <Button type="button" variant="ghost" size="xs" onClick={onClose} aria-label={t('label.clearSelection')}>
-          <X className="size-3.5" />
+          <X className="size-4" />
         </Button>
       </div>
 

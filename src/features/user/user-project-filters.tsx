@@ -4,6 +4,7 @@ import { cn } from 'cn';
 import { useMemo } from 'react';
 
 import { getPlatformLabel } from '@/components/icons/platform-icons';
+import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useT } from '@/i18n/utils';
@@ -142,7 +143,9 @@ export function UserProjectFilters({
         }}
       >
         <SelectTrigger aria-label={t('aria.sortProjectsBy')} className="w-full sm:w-56">
-          <span className="text-muted-foreground">{t('label.sort')}</span>
+          <Text variant="small" muted>
+            {t('label.sort')}
+          </Text>
           <SelectValue />
         </SelectTrigger>
         <SelectContent align="start" alignItemWithTrigger={false}>

@@ -4,6 +4,7 @@ import { History } from 'lucide-react';
 import { useState } from 'react';
 
 import { ProjectTimelineModal } from '@/components/project/timeline-modal/project-timeline-modal';
+import { Text } from '@/components/typography/text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -56,25 +57,33 @@ export function CardTimeline({
       {project ? (
         <>
           {!project.approved ? (
-            <span className="font-sans text-sm text-muted-foreground">{t('explorer.row.noApprovalRecorded')}</span>
+            <Text variant="small" muted className="font-sans text-sm">
+              {t('explorer.row.noApprovalRecorded')}
+            </Text>
           ) : (
             <>
               <div
                 title={t('explorer.row.uploadToApprovalTitle')}
                 className="flex items-center justify-between gap-3 whitespace-nowrap text-foreground"
               >
-                <span className="font-sans text-xs text-muted-foreground">{t('label.uploadToApproval')}</span>
-                <span className="font-medium">
+                <Text variant="small" muted className="font-sans text-xs">
+                  {t('label.uploadToApproval')}
+                </Text>
+                <Text variant="small" className="font-medium text-xs">
                   {uploadDiffMs !== null ? formatDurationMs(uploadDiffMs) : t('label.unavailable')}
-                </span>
+                </Text>
               </div>
 
               <div
                 title={t('explorer.row.createdToApprovalTitle')}
                 className="flex items-center justify-between gap-3 whitespace-nowrap text-muted-foreground"
               >
-                <span className="font-sans text-xs">{t('label.createdToApproval')}</span>
-                <span>{createdDiffMs !== null ? formatDurationMs(createdDiffMs) : t('label.unavailable')}</span>
+                <Text variant="small" className="font-sans text-xs">
+                  {t('label.createdToApproval')}
+                </Text>
+                <Text variant="small" className="font-medium text-xs">
+                  {createdDiffMs !== null ? formatDurationMs(createdDiffMs) : t('label.unavailable')}
+                </Text>
               </div>
             </>
           )}

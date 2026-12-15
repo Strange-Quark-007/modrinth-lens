@@ -153,7 +153,9 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
                       aria-hidden="true"
                       className="size-2 shrink-0 rounded-full bg-slate-400/70 dark:bg-slate-500/70"
                     />
-                    <span className="text-muted-foreground">{t('label.others')}</span>
+                    <Text variant="small" muted>
+                      {t('label.others')}
+                    </Text>
                     <span className="shrink-0 font-mono tabular-nums text-foreground/90">
                       {otherSharePercent.toFixed(0)}%
                     </span>

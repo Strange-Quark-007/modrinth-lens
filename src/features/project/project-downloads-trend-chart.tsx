@@ -21,6 +21,16 @@ interface ProjectDownloadsTrendChartProps {
   isLoading: boolean;
 }
 
+interface TrendAxisTickPayload {
+  value?: string;
+}
+
+interface TrendAxisTickProps {
+  x?: number | string;
+  y?: number | string;
+  payload?: TrendAxisTickPayload;
+}
+
 const TREND_CHART_CONFIG = {
   totalDownloads: {
     color: 'var(--chart-1)',
@@ -120,11 +130,27 @@ export function ProjectDownloadsTrendChart({ analytics, isLoading }: ProjectDown
               axisLine={false}
               interval="preserveStartEnd"
               minTickGap={24}
-              tick={CHART_AXIS_TICK}
-              tickFormatter={(value) => {
-                const versionLabel = String(value);
+              height={44}
+              tick={(tickProps: TrendAxisTickProps) => {
+                const tx = Number(tickProps.x ?? 0);
+                const ty = Number(tickProps.y ?? 0);
+                const versionLabel = String(tickProps.payload?.value ?? '');
                 const mcSummary = mcSummaryByVersion.get(versionLabel);
-                return mcSummary ? `${versionLabel} (${mcSummary})` : versionLabel;
+
+                return (
+                  <g transform={`translate(${tx},${ty})`}>
+                    <text x={0} y={0} textAnchor="middle">
+                      <tspan x={0} dy={14} fontSize={12}>
+                        {versionLabel}
+                      </tspan>
+                      {mcSummary ? (
+                        <tspan x={0} dy={15} fontSize={11} className="fill-muted-foreground">
+                          ({mcSummary})
+                        </tspan>
+                      ) : null}
+                    </text>
+                  </g>
+                );
               }}
             />
             <YAxis
@@ -148,27 +174,35 @@ export function ProjectDownloadsTrendChart({ analytics, isLoading }: ProjectDown
 
                 return (
                   <div className="grid min-w-44 gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl">
-                    <div className="font-medium">{point.versionNumber}</div>
+                    <div className="font-medium">
+                      {point.versionNumber}
+                      {point.mcVersions ? (
+                        <Text variant="inherit" muted className="block">
+                          ({point.mcVersions})
+                        </Text>
+                      ) : null}
+                    </div>
                     <div className="grid gap-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-muted-foreground">{t('project.downloadsTrend.tooltip.downloads')}</span>
+                        <Text variant="inherit" className="text-muted-foreground">
+                          {t('project.downloadsTrend.tooltip.downloads')}
+                        </Text>
                         <span className="font-mono font-medium text-foreground tabular-nums">
                           {formatFullNumber(point.totalDownloads)}
                         </span>
                       </div>
                       <div className="grid gap-1 text-muted-foreground">
-                        <span>
+                        <Text variant="inherit">
                           {t('project.downloadsTrend.tooltip.published', {
                             date: formatDate(point.datePublished),
                           })}
-                        </span>
-                        {point.mcVersions ? <span>MC {point.mcVersions}</span> : null}
+                        </Text>
                         {point.loaders.length > 0 ? (
-                          <span>
+                          <Text variant="inherit">
                             {t('project.downloadsTrend.tooltip.loaders', {
                               loaders: point.loaders.map(getPlatformLabel).join(', '),
                             })}
-                          </span>
+                          </Text>
                         ) : null}
                       </div>
                     </div>

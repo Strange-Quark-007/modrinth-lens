@@ -1,10 +1,13 @@
 import { ArrowLeft, ArrowRight, Telescope } from 'lucide-react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { Heading } from '@/components/typography/heading';
 import { Paragraph } from '@/components/typography/paragraph';
 import { Button } from '@/components/ui/button';
 import { getT } from '@/i18n/utils';
+
+export const metadata: Metadata = { title: '404' };
 
 export default async function NotFound() {
   const { t } = await getT();

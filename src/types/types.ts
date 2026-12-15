@@ -5,6 +5,18 @@ export type BaseProjectType = 'mod' | 'modpack' | 'resourcepack' | 'shader' | 'p
 export type ProjectTypeFilter = 'all' | BaseProjectType;
 export type SearchSortIndex = NonNullable<NonNullable<SearchProjectsData['query']>['index']>;
 
+export interface ModrinthOrganization {
+  id: string;
+  slug: string;
+  name: string;
+  icon_url?: string | null;
+}
+
+export type ProjectResultWithOrganization = ProjectResult & {
+  organization?: string | null;
+  organization_id?: string | null;
+};
+
 export interface ModrinthSearchParams {
   query: string;
   projectType: ProjectTypeFilter;
@@ -71,9 +83,6 @@ export interface UserPortfolioStats {
   inactiveCount: number;
   archivedCount: number;
   activePercent: number | null;
-  openSourceCount: number;
-  openSourcePercent: number | null;
-  topLicense: string | null;
   lastUpdatedAt: string | null;
   typeCounts: Record<string, number>;
 }

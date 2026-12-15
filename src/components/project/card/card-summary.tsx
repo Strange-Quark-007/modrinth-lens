@@ -20,6 +20,7 @@ interface CardSummaryProps {
   title: string;
   description: string;
   author?: string;
+  authorIsOrganization?: boolean;
   showAuthor: boolean;
   projectTypes: string[];
   status?: Project['status'];
@@ -37,6 +38,7 @@ export function CardSummary({
   title,
   description,
   author,
+  authorIsOrganization = false,
   showAuthor,
   projectTypes,
   status,
@@ -74,19 +76,22 @@ export function CardSummary({
             {title}
           </Link>
           {showAuthor && author && (
-            <span className="text-xs text-muted-foreground">
+            <Text variant="small" muted className="text-xs">
               {richT('label.byAuthor', {
                 author,
-                link: (chunk) => (
-                  <Link
-                    href={`/user/${encodeURIComponent(author)}`}
-                    className="transition-colors hover:text-foreground hover:underline"
-                  >
-                    {chunk}
-                  </Link>
-                ),
+                link: (chunk) =>
+                  authorIsOrganization ? (
+                    <span className="text-foreground/80">{chunk}</span>
+                  ) : (
+                    <Link
+                      href={`/user/${encodeURIComponent(author)}`}
+                      className="transition-colors hover:text-foreground hover:underline"
+                    >
+                      {chunk}
+                    </Link>
+                  ),
               })}
-            </span>
+            </Text>
           )}
         </div>
 

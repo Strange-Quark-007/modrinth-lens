@@ -145,7 +145,7 @@ export function ProjectVersionDownloadsChart({ analytics, isLoading }: ProjectVe
                       </tspan>
                       {mcSummary ? (
                         <tspan x={0} dy={15} fontSize={11} className="fill-muted-foreground">
-                          {mcSummary}
+                          ({mcSummary})
                         </tspan>
                       ) : null}
                     </text>
@@ -169,14 +169,20 @@ export function ProjectVersionDownloadsChart({ analytics, isLoading }: ProjectVe
                 }
 
                 const row = entries[0]?.payload as GroupedVersionDownloadsRow | undefined;
-                const headerLabel = row?.mcVersions
-                  ? `${row.versionNumber ?? ''} · MC ${row.mcVersions}`
-                  : (row?.versionNumber ?? '');
                 const total = entries.reduce((sum, item) => sum + Number(item.value ?? 0), 0);
 
                 return (
                   <div className="grid min-w-36 items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl">
-                    {headerLabel && <div className="font-medium">{headerLabel}</div>}
+                    {row?.versionNumber && (
+                      <div className="font-medium">
+                        {row.versionNumber}
+                        {row.mcVersions ? (
+                          <Text variant="inherit" muted className="block">
+                            ({row.mcVersions})
+                          </Text>
+                        ) : null}
+                      </div>
+                    )}
                     <div className="grid gap-1.5">
                       {entries.map((item) => {
                         const key = String(item.dataKey ?? item.name ?? 'value');

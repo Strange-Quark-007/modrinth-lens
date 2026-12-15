@@ -73,7 +73,9 @@ export function CreationTrendSection() {
           }}
         >
           <SelectTrigger aria-label={t('aria.timeRange')} className="w-full sm:w-52 md:w-64">
-            <span className="text-muted-foreground">{t('label.range')}</span>
+            <Text variant="small" muted>
+              {t('label.range')}
+            </Text>
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>

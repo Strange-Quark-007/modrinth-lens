@@ -28,6 +28,7 @@ export const modrinthKeys = {
   earliestVersions: (ids: string[]) => key('earliest-versions', ids),
 
   project: (idOrSlug: string) => key('project', idOrSlug),
+  organization: (idOrSlug: string) => key('organization', idOrSlug),
   projectMembers: (idOrSlug: string) => key('project-members', idOrSlug),
   projectVersions: (idOrSlug: string) => key('project-versions', idOrSlug),
 
