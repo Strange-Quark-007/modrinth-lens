@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { ApiError } from '@/lib/api-client';
 import { getProjectTypeTags } from '@/lib/project-types';
 import type { Project, User } from '@/types/modrinth';
 import type { TopProjectShare, UserPortfolioStats } from '@/types/types';
@@ -8,6 +9,13 @@ import type { TopProjectShare, UserPortfolioStats } from '@/types/types';
 import { CACHE_TTL, ONE_YEAR_MS, useModrinthQuery } from './client';
 import { modrinthKeys } from './query-keys';
 import { useModrinthLoaderTags } from './useProjectCounts';
+
+function retryUnlessNotFound(failureCount: number, error: Error): boolean {
+  if (error instanceof ApiError && error.status === 404) {
+    return false;
+  }
+  return failureCount < 3;
+}
 
 export function isProjectInactive(project: Project, nowMs?: number): boolean {
   if (nowMs === undefined) {
@@ -22,6 +30,7 @@ export function useModrinthUser(idOrUsername: string) {
   return useModrinthQuery<User>(modrinthKeys.user(trimmed), `/v2/user/${encodeURIComponent(trimmed)}`, {
     staleTime: undefined,
     enabled: trimmed.length > 0,
+    retry: retryUnlessNotFound,
   });
 }
 
@@ -33,6 +42,7 @@ export function useModrinthUserProjects(idOrUsername: string) {
     {
       staleTime: undefined,
       enabled: trimmed.length > 0,
+      retry: retryUnlessNotFound,
     }
   );
 }

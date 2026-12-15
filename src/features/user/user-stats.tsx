@@ -1,6 +1,7 @@
 import { cn } from 'cn';
 import { useMemo } from 'react';
 
+import { getPlatformLabel } from '@/components/icons/platform-icons';
 import { InsightCard } from '@/components/insights/insight-card';
 import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -10,10 +11,11 @@ import { useT } from '@/i18n/utils';
 import { formatFullNumber } from '@/lib/format';
 import { computeAuthorVersionSupport } from '@/lib/version-support';
 import type { Project } from '@/types/modrinth';
-import type { UserPortfolioStats } from '@/types/types';
+import type { ProjectTypeFilter, UserPortfolioStats } from '@/types/types';
 
 const TOP_SHARE_COLORS = ['bg-emerald-500', 'bg-sky-500', 'bg-amber-500', 'bg-violet-500', 'bg-rose-500'] as const;
 const TOP_SHARE_BAR_CLASS = 'h-2 w-full rounded-full';
+const BASELINE_TYPES: readonly string[] = ['mod', 'modpack', 'resourcepack', 'shader', 'plugin', 'datapack'];
 
 interface UserStatsProps {
   projects: Project[];
@@ -33,21 +35,47 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
     return computeAuthorVersionSupport(projects, latestRelease.series, loaderTags.data ?? undefined);
   }, [projects, latestRelease, loaderTags.data]);
 
-  const shouldShowModBaseline = Boolean(
-    authorSupport && authorSupport.totalCount > 0 && authorSupport.uniformProjectType === 'mod'
+  const uniformType = authorSupport?.uniformProjectType;
+  const baselineType: Exclude<ProjectTypeFilter, 'all'> | null =
+    uniformType && BASELINE_TYPES.includes(uniformType) ? (uniformType as Exclude<ProjectTypeFilter, 'all'>) : null;
+  const globalVersionSupport = useModrinthGlobalVersionSupport(
+    baselineType ?? 'mod',
+    Boolean(baselineType && latestRelease)
   );
-  const globalModSupport = useModrinthGlobalVersionSupport('mod', shouldShowModBaseline);
 
   const showVersionSupport = isVersionLoading || (!isVersionError && Boolean(latestRelease));
   const versionSupportLoading = isLoading || isVersionLoading;
 
+  const typeLabel = (type: string): string =>
+    BASELINE_TYPES.includes(type) ? t(`categories.${type}`) : getPlatformLabel(type);
+
   const baselineSublabel =
-    shouldShowModBaseline && latestRelease && globalModSupport.isAvailable && globalModSupport.percent !== null
+    baselineType && latestRelease && globalVersionSupport.isAvailable && globalVersionSupport.percent !== null
       ? t('user.stats.versionSupport.baseline', {
-          percent: globalModSupport.percent.toFixed(0),
+          percent: globalVersionSupport.percent.toFixed(0),
           series: latestRelease.series,
+          type: typeLabel(baselineType).toLowerCase(),
         })
       : undefined;
+
+  const mixedBreakdown =
+    authorSupport && authorSupport.totalCount > 0 && authorSupport.uniformProjectType === null ? (
+      <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+        {authorSupport.typeBreakdown.map((item, idx) => (
+          <span key={item.type} className="inline-flex items-center gap-1 whitespace-nowrap">
+            {idx > 0 && (
+              <span aria-hidden="true" className="mr-0.5 font-extrabold text-muted-foreground">
+                ·
+              </span>
+            )}
+            <span>{typeLabel(item.type)}:</span>
+            <span className="font-mono tabular-nums">
+              {item.supportedCount}/{item.totalCount}
+            </span>
+          </span>
+        ))}
+      </span>
+    ) : undefined;
 
   const otherDownloads = Math.max(
     0,
@@ -134,7 +162,9 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
               : undefined
           }
           sublabel={
-            authorSupport && authorSupport.totalCount === 0 ? t('user.stats.versionSupport.fallback') : baselineSublabel
+            authorSupport && authorSupport.totalCount === 0
+              ? t('user.stats.versionSupport.fallback')
+              : (baselineSublabel ?? mixedBreakdown)
           }
           isLoading={versionSupportLoading}
         />

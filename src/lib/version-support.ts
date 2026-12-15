@@ -8,10 +8,17 @@ export interface LatestReleaseInfo {
   seriesVersions: string[];
 }
 
+export interface AuthorVersionSupportType {
+  type: string;
+  supportedCount: number;
+  totalCount: number;
+}
+
 export interface AuthorVersionSupport {
   supportedCount: number;
   totalCount: number;
   uniformProjectType: string | null;
+  typeBreakdown: AuthorVersionSupportType[];
 }
 
 export interface MinecraftRelease {
@@ -230,17 +237,28 @@ export function computeAuthorVersionSupport(
   let uniformProjectType: string | null = null;
   let hasMixedTypes = false;
   let seenFirstProject = false;
+  const breakdown = new Map<string, AuthorVersionSupportType>();
 
   for (const project of projects) {
     if (!project.game_versions || project.game_versions.length === 0) {
       continue;
     }
+    const isSupported = doesProjectSupportSeries(project.game_versions, series);
     totalCount += 1;
-    if (doesProjectSupportSeries(project.game_versions, series)) {
+    if (isSupported) {
       supportedCount += 1;
     }
+
+    const tags = getProjectTypeTags(project, loaderTags);
+    const primaryType = tags[0] ?? project.project_type;
+    const entry = breakdown.get(primaryType) ?? { type: primaryType, supportedCount: 0, totalCount: 0 };
+    entry.totalCount += 1;
+    if (isSupported) {
+      entry.supportedCount += 1;
+    }
+    breakdown.set(primaryType, entry);
+
     if (!hasMixedTypes) {
-      const tags = getProjectTypeTags(project, loaderTags);
       if (!seenFirstProject) {
         seenFirstProject = true;
         uniformProjectType = tags.length === 1 ? tags[0] : null;
@@ -255,6 +273,9 @@ export function computeAuthorVersionSupport(
     supportedCount,
     totalCount,
     uniformProjectType,
+    typeBreakdown: Array.from(breakdown.values()).sort(
+      (a, b) => b.totalCount - a.totalCount || a.type.localeCompare(b.type)
+    ),
   };
 }
 

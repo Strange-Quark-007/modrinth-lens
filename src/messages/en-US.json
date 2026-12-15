@@ -246,9 +246,9 @@
   "user.stats.topShare.fallback": "No downloads yet",
   "user.stats.topShare.item": "{share}% ({downloads})",
   "user.stats.topShare.label": "Top Project Share",
-  "user.stats.versionSupport.baseline": "Modrinth average: {percent}% of mods support {series}",
-  "user.stats.versionSupport.caption": "list {series} as supported",
+  "user.stats.versionSupport.baseline": "Modrinth average: {percent}% of {type} support {series}",
+  "user.stats.versionSupport.caption": "projects list {series}",
   "user.stats.versionSupport.fallback": "No projects with game versions listed",
-  "user.stats.versionSupport.label": "Version support",
+  "user.stats.versionSupport.label": "Latest MC Support",
   "user.stats.versionSupport.value": "{supported} of {total}"
 }

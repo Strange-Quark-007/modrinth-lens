@@ -1,6 +1,6 @@
 'use client';
 
-import { useParams } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
 import { ProjectCard, ProjectCardSkeleton } from '@/components/project/card/project-card';
@@ -10,6 +10,7 @@ import { useModrinthEarliestVersions } from '@/hooks/modrinth/useProjects';
 import { isProjectInactive, useModrinthUserPortfolio } from '@/hooks/modrinth/useUserPortfolio';
 import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
+import { ApiError } from '@/lib/api-client';
 import { getProjectTypeTags } from '@/lib/project-types';
 import { getPositiveDiffMs } from '@/lib/utils';
 import type { Project } from '@/types/modrinth';
@@ -96,6 +97,10 @@ export function UserPage() {
   }, [projects, activeType, lifecycleFilter, nowMs, sortBy, loaderTags.data]);
 
   const isLoading = isUserLoading || isProjectsLoading;
+
+  if (error instanceof ApiError && error.status === 404) {
+    notFound();
+  }
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
