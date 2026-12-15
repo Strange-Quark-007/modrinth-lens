@@ -217,7 +217,7 @@
   "timeline.connector.uploadSingle": "1 upload before approval",
   "timeline.connector.uploads": "{count} uploads before approval",
   "timeline.deletedFirstNote": "Earliest visible version (<code>{version}</code>) was uploaded after approval, so the original first version may have been deleted.",
-  "timeline.disclaimer.body": "<ul><li>Durations are calculated from recorded timestamps, not moderation queue time.</li><li>Earliest visible version to first approval measures the total elapsed time.</li><li>Includes the draft period before the first version, revisions, and resubmissions.</li><li>Deleted versions aren't visible, so the actual duration may be longer.</li></ul>",
+  "timeline.disclaimer.body": "<ul><li>Each duration is the elapsed time between two recorded timestamps.</li><li>It doesn't measure moderation queue time.</li><li>Deleted versions aren't visible, so the actual duration may be longer.</li></ul>",
   "timeline.disclaimer.title": "How to Read the Timeline",
   "timeline.error": "Failed to load version history: {message}",
   "timeline.missingApprovedNote": "Approval date unavailable — older Modrinth projects did not record an approval timestamp.",
