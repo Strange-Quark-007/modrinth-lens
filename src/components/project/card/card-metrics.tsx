@@ -7,7 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber, formatDate, formatFullNumber, formatRelativeTime } from '@/lib/format';
-import { getLatestGameVersion } from '@/lib/version-support';
+import { getLatestGameVersion, isStableReleaseVersion } from '@/lib/version-support';
 
 interface CardMetricsProps {
   downloads: number;
@@ -35,9 +35,10 @@ export function CardMetrics({
 }: CardMetricsProps) {
   const { t } = useT();
 
-  const latestGameVersion = getLatestGameVersion(gameVersions);
-  const extraGameVersions = Math.max(0, gameVersions.length - 1);
-  const recentGameVersions = [...gameVersions].reverse();
+  const stableGameVersions = gameVersions.filter(isStableReleaseVersion);
+  const latestGameVersion = getLatestGameVersion(stableGameVersions);
+  const extraGameVersions = Math.max(0, stableGameVersions.length - 1);
+  const recentGameVersions = [...stableGameVersions].reverse();
   const maxTooltipVersions = 14;
   const tooltipVersionsText =
     recentGameVersions.length > maxTooltipVersions

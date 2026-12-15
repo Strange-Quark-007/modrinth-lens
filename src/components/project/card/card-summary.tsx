@@ -66,7 +66,7 @@ export function CardSummary({
             className="max-h-full max-w-full object-contain drop-shadow-xs"
           />
         ) : (
-          <Box className="size-7 text-muted-foreground/50" aria-hidden="true" />
+          <Box className="size-15 text-muted-foreground/50" aria-hidden="true" />
         )}
       </Link>
 

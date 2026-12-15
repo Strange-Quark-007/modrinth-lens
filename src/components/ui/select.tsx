@@ -20,10 +20,12 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
 function SelectTrigger({
   className,
   size = 'default',
+  label,
   children,
   ...props
 }: SelectPrimitive.Trigger.Props & {
   size?: 'sm' | 'default';
+  label?: React.ReactNode;
 }) {
   return (
     <SelectPrimitive.Trigger
@@ -35,6 +37,11 @@ function SelectTrigger({
       )}
       {...props}
     >
+      {label !== undefined ? (
+        <span data-slot="select-trigger-label" className="shrink-0 text-muted-foreground">
+          {label}:
+        </span>
+      ) : null}
       {children}
       <SelectPrimitive.Icon render={<ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />} />
     </SelectPrimitive.Trigger>

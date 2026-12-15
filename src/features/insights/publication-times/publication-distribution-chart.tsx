@@ -2,7 +2,7 @@
 
 import { cn } from 'cn';
 import { Info } from 'lucide-react';
-import { type ComponentProps, memo, type RefObject, useCallback, useEffect, useMemo, useRef } from 'react';
+import { type ComponentProps, memo, useCallback, useMemo } from 'react';
 import { Bar, BarChart, type BarShapeProps, CartesianGrid, LabelList, Rectangle, XAxis, YAxis } from 'recharts';
 
 import {
@@ -11,11 +11,13 @@ import {
   CHART_TOOLTIP_CURSOR,
   ChartPanel,
 } from '@/components/charts/chart-panel';
+import { ChartTooltipCard, ChartTooltipRow } from '@/components/charts/chart-tooltip';
 import { Text } from '@/components/typography/text';
-import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { type ChartConfig, ChartContainer, ChartTooltip, type ChartTooltipContent } from '@/components/ui/chart';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useT } from '@/i18n/utils';
+import { formatFullNumber } from '@/lib/format';
 import type { PublicationDelayBuckets } from '@/types/types';
 
 import { BUCKET_META } from './constants';
@@ -61,49 +63,47 @@ function DistributionHeader({ activeSampleSize, requestedSampleSize }: Distribut
 }
 
 interface DistributionTooltipProps extends ComponentProps<typeof ChartTooltipContent> {
-  selectedBucketRef: RefObject<keyof PublicationDelayBuckets | null>;
+  selectedBucket: keyof PublicationDelayBuckets | null;
 }
 
-function DistributionTooltip({ selectedBucketRef, ...props }: DistributionTooltipProps) {
+function DistributionTooltip({ active, payload, selectedBucket }: DistributionTooltipProps) {
   const { t } = useT();
 
-  return (
-    <ChartTooltipContent
-      {...props}
-      hideLabel
-      formatter={(value, _name, item) => {
-        const count = Number(value);
-        const payload = item.payload as HistogramDatum;
-        const isSelected = selectedBucketRef.current === payload.key;
+  if (!active || !payload?.length) {
+    return null;
+  }
 
-        return (
-          <div className="w-full space-y-1">
-            <div className="flex w-full items-center justify-between gap-4 font-mono text-xs">
-              <span className="font-sans text-muted-foreground">{payload.bucket}</span>
-              <span className="font-semibold tabular-nums text-foreground">{count.toLocaleString('en-US')}</span>
-            </div>
-            {count > 0 && (
-              <div className="text-[11px] text-muted-foreground">
-                {isSelected ? t('insights.publication.tooltipClose') : t('insights.publication.tooltipInspect')}
-              </div>
-            )}
-          </div>
-        );
-      }}
-    />
+  const item = payload[0];
+  const datum = item?.payload as HistogramDatum | undefined;
+  if (!item || !datum) {
+    return null;
+  }
+
+  const count = Number(item.value);
+  const isSelected = selectedBucket === datum.key;
+
+  return (
+    <ChartTooltipCard title={datum.bucket}>
+      <ChartTooltipRow label={t('chart.projects')} value={formatFullNumber(count)} numeric />
+      {count > 0 && (
+        <div className="text-[11px] text-muted-foreground">
+          {isSelected ? t('insights.publication.tooltipClose') : t('insights.publication.tooltipInspect')}
+        </div>
+      )}
+    </ChartTooltipCard>
   );
 }
 
 interface DistributionBarChartProps {
   data: HistogramDatum[];
   onSelectBucket: (bucket: keyof PublicationDelayBuckets) => void;
-  selectedBucketRef: RefObject<keyof PublicationDelayBuckets | null>;
+  selectedBucket: keyof PublicationDelayBuckets | null;
 }
 
 const DistributionBarChart = memo(function DistributionBarChart({
   data,
   onSelectBucket,
-  selectedBucketRef,
+  selectedBucket,
 }: DistributionBarChartProps) {
   const renderBarShape = useCallback((props: BarShapeProps) => {
     const payload = props.payload as Partial<HistogramDatum> | undefined;
@@ -124,10 +124,7 @@ const DistributionBarChart = memo(function DistributionBarChart({
       <CartesianGrid vertical={false} />
       <XAxis dataKey="bucket" tickLine={false} axisLine={false} tick={CHART_AXIS_TICK} />
       <YAxis hide />
-      <ChartTooltip
-        cursor={CHART_TOOLTIP_CURSOR}
-        content={<DistributionTooltip selectedBucketRef={selectedBucketRef} />}
-      />
+      <ChartTooltip cursor={CHART_TOOLTIP_CURSOR} content={<DistributionTooltip selectedBucket={selectedBucket} />} />
       <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={56} shape={renderBarShape}>
         <LabelList dataKey="summary" position="top" offset={6} className={CHART_LABEL_LIST_CLASS} />
       </Bar>
@@ -153,11 +150,6 @@ export function PublicationDistributionChart({
   isLoading,
 }: PublicationDistributionChartProps) {
   const { t } = useT();
-  const selectedBucketRef = useRef<keyof PublicationDelayBuckets | null>(selectedBucket);
-
-  useEffect(() => {
-    selectedBucketRef.current = selectedBucket;
-  }, [selectedBucket]);
 
   const histogramData = useMemo<HistogramDatum[]>(
     () =>
@@ -215,11 +207,7 @@ export function PublicationDistributionChart({
             "cursor-pointer [&_.recharts-surface]:cursor-pointer [&_[data-bucket]]:transition-opacity [&_[data-bucket]]:duration-200 [&:not([data-selected-bucket=''])_[data-bucket]]:opacity-35 [&[data-selected-bucket='ninetyTo180d']_[data-bucket='ninetyTo180d']]:opacity-100 [&[data-selected-bucket='oneTo7d']_[data-bucket='oneTo7d']]:opacity-100 [&[data-selected-bucket='over180d']_[data-bucket='over180d']]:opacity-100 [&[data-selected-bucket='sevenTo30d']_[data-bucket='sevenTo30d']]:opacity-100 [&[data-selected-bucket='thirtyTo90d']_[data-bucket='thirtyTo90d']]:opacity-100 [&[data-selected-bucket='under1d']_[data-bucket='under1d']]:opacity-100"
           )}
         >
-          <DistributionBarChart
-            data={histogramData}
-            onSelectBucket={onSelectBucket}
-            selectedBucketRef={selectedBucketRef}
-          />
+          <DistributionBarChart data={histogramData} onSelectBucket={onSelectBucket} selectedBucket={selectedBucket} />
         </ChartContainer>
       )}
     </ChartPanel>

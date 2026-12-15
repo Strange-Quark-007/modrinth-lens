@@ -44,7 +44,6 @@ export function ProjectStatsCards({
       <InsightCard
         label={t('project.stats.topVersion.label')}
         value={topVersion ? <NumberTooltip value={topVersion.downloads} /> : '—'}
-        valueCaption={topVersion ? t('project.stats.topVersion.downloads') : undefined}
         sublabel={topVersion ? topVersion.versionNumber : '—'}
         meta={topVersion?.mcSummary ?? undefined}
         isLoading={isLoading || isVersionsLoading}

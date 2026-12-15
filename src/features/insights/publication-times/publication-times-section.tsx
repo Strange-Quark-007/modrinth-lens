@@ -77,10 +77,7 @@ export function PublicationTimesSection() {
             }
           }}
         >
-          <SelectTrigger aria-label={t('aria.sampleSize')} className="w-full sm:w-44">
-            <Text variant="small" muted>
-              {t('label.sample')}
-            </Text>
+          <SelectTrigger aria-label={t('aria.sampleSize')} label={t('label.sample')} className="w-full sm:w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>

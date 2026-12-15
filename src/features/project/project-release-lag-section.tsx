@@ -9,6 +9,7 @@ import {
   CHART_TOOLTIP_CURSOR,
   ChartPanel,
 } from '@/components/charts/chart-panel';
+import { ChartTooltipCard, ChartTooltipRow } from '@/components/charts/chart-tooltip';
 import { getPlatformLabel } from '@/components/icons/platform-icons';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
@@ -55,22 +56,6 @@ function getStatusLabel(track: ReleaseLagTrack | undefined, t: TranslationFuncti
   return null;
 }
 
-function getLagColor(lagDays: number | null): string {
-  if (lagDays === null) {
-    return 'var(--muted-foreground)';
-  }
-  if (lagDays === 0) {
-    return 'var(--chart-1)';
-  }
-  if (lagDays <= 7) {
-    return 'var(--chart-2)';
-  }
-  if (lagDays <= 30) {
-    return 'var(--chart-3)';
-  }
-  return 'var(--chart-5)';
-}
-
 function ReleaseLagShape(props: BarShapeProps) {
   const row = props.payload as ReleaseLagChartRow | undefined;
   if (!row) {
@@ -79,8 +64,8 @@ function ReleaseLagShape(props: BarShapeProps) {
 
   const { x, y, width, height } = props;
   const centerY = y + height / 2;
-  const color = getLagColor(row.lagDays);
   const isSupported = row.status === 'supported';
+  const color = isSupported ? 'var(--chart-1)' : 'var(--muted-foreground)';
 
   return (
     <g>
@@ -231,7 +216,12 @@ export function ProjectReleaseLagSection({ project, versions, isLoading }: Proje
                 }
               }}
             >
-              <SelectTrigger size="sm" aria-label={t('project.releaseLag.rangeAria')} className="h-7 text-xs">
+              <SelectTrigger
+                size="sm"
+                aria-label={t('project.releaseLag.rangeAria')}
+                label={t('label.range')}
+                className="h-7 text-xs"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="end" alignItemWithTrigger={false}>
@@ -317,45 +307,40 @@ export function ProjectReleaseLagSection({ project, versions, isLoading }: Proje
 
                   const statusLabel = getStatusLabel(track, t);
 
+                  const lagValue =
+                    statusLabel ??
+                    (track.lagDays !== null ? t('project.releaseLag.lagBar', { days: track.lagDays }) : null);
+
                   return (
-                    <div className="grid min-w-44 gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl">
-                      <div className="flex items-center justify-between gap-3">
-                        <Text variant="inherit" className="font-medium">
-                          {t('project.releaseLag.tooltip.title', { version: track.version })}
-                        </Text>
-                        {statusLabel ? (
-                          <span className="text-muted-foreground">{statusLabel}</span>
-                        ) : track.lagDays !== null ? (
-                          <Text variant="inherit" className="font-mono font-medium tabular-nums">
-                            {t('project.releaseLag.lagBar', { days: track.lagDays })}
-                          </Text>
-                        ) : null}
-                      </div>
-                      <div className="grid gap-1 text-muted-foreground">
-                        <Text variant="inherit">
-                          {t('project.releaseLag.tooltip.release', { date: formatDate(track.releaseDate) })}
-                        </Text>
-                        {track.status === 'supported' ? (
-                          <>
-                            <Text variant="inherit">
-                              {t('project.releaseLag.tooltip.firstVersion', {
-                                version: track.firstVersionName ?? '—',
-                              })}
-                            </Text>
-                            <Text variant="inherit">
-                              {t('project.releaseLag.tooltip.loaders', {
-                                loaders: track.loaders.map(getPlatformLabel).join(', ') || '—',
-                              })}
-                            </Text>
-                            <Text variant="inherit">
-                              {t('project.releaseLag.tooltip.firstBuild', {
-                                date: formatDate(track.firstBuildDate),
-                              })}
-                            </Text>
-                          </>
-                        ) : null}
-                      </div>
-                    </div>
+                    <ChartTooltipCard title={t('project.releaseLag.tooltip.title', { version: track.version })}>
+                      {lagValue ? (
+                        <ChartTooltipRow
+                          label={t('project.releaseLag.tooltip.lag')}
+                          value={lagValue}
+                          numeric={!statusLabel}
+                        />
+                      ) : null}
+                      <ChartTooltipRow
+                        label={t('project.releaseLag.tooltip.release')}
+                        value={formatDate(track.releaseDate)}
+                      />
+                      {track.status === 'supported' ? (
+                        <>
+                          <ChartTooltipRow
+                            label={t('project.releaseLag.tooltip.firstVersion')}
+                            value={track.firstVersionName ?? '—'}
+                          />
+                          <ChartTooltipRow
+                            label={t('project.releaseLag.tooltip.loaders')}
+                            value={track.loaders.map(getPlatformLabel).join(', ') || '—'}
+                          />
+                          <ChartTooltipRow
+                            label={t('project.releaseLag.tooltip.firstBuild')}
+                            value={formatDate(track.firstBuildDate)}
+                          />
+                        </>
+                      ) : null}
+                    </ChartTooltipCard>
                   );
                 }}
               />

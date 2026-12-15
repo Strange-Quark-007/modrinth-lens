@@ -2,10 +2,13 @@
 
 import { Bar, BarChart, type BarShapeProps, CartesianGrid, LabelList, Rectangle, XAxis, YAxis } from 'recharts';
 
-import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { type ChartConfig, ChartContainer, ChartTooltip } from '@/components/ui/chart';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useT } from '@/i18n/utils';
+import { formatFullNumber } from '@/lib/format';
 
 import { CHART_AXIS_TICK, CHART_LABEL_LIST_CLASS, CHART_TOOLTIP_CURSOR } from './chart-panel';
+import { ChartTooltipCard, ChartTooltipRow } from './chart-tooltip';
 
 export interface HorizontalBarDatum {
   label: string;
@@ -20,20 +23,6 @@ const DEFAULT_CHART_CONFIG = {
     color: 'var(--chart-1)',
   },
 } satisfies ChartConfig;
-
-function HorizontalBarTooltip() {
-  return (
-    <ChartTooltipContent
-      hideLabel
-      formatter={(value, _name, item) => (
-        <div className="flex w-full items-center justify-between gap-4 font-mono text-xs">
-          <span className="font-sans text-muted-foreground">{item.payload.label}</span>
-          <span className="font-semibold tabular-nums text-foreground">{Number(value).toLocaleString('en-US')}</span>
-        </div>
-      )}
-    />
-  );
-}
 
 function HorizontalBarShape(props: BarShapeProps) {
   return <Rectangle {...props} fill={(props.payload as HorizontalBarDatum | undefined)?.fill ?? props.fill} />;
@@ -87,6 +76,7 @@ export function HorizontalBarChart<T extends HorizontalBarDatum>({
   onBarClick,
   barClassName,
 }: HorizontalBarChartProps<T>) {
+  const { t } = useT();
   const chartHeight = height ?? Math.max(160, data.length * 40 + 24);
 
   return (
@@ -107,7 +97,23 @@ export function HorizontalBarChart<T extends HorizontalBarDatum>({
               tick={CHART_AXIS_TICK}
             />
             <XAxis type="number" hide />
-            <ChartTooltip cursor={CHART_TOOLTIP_CURSOR} content={<HorizontalBarTooltip />} />
+            <ChartTooltip
+              cursor={CHART_TOOLTIP_CURSOR}
+              content={({ active, payload }) => {
+                if (!active || !payload?.length) {
+                  return null;
+                }
+                const datum = payload[0]?.payload as HorizontalBarDatum | undefined;
+                if (!datum) {
+                  return null;
+                }
+                return (
+                  <ChartTooltipCard title={datum.label}>
+                    <ChartTooltipRow label={t('chart.projects')} value={formatFullNumber(datum.count)} numeric />
+                  </ChartTooltipCard>
+                );
+              }}
+            />
             <HorizontalBarSeries barClassName={barClassName} onBarClick={onBarClick} />
           </BarChart>
         </ChartContainer>

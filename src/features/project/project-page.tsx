@@ -16,11 +16,11 @@ import { ApiError } from '@/lib/api-client';
 import { getLatestGameVersion } from '@/lib/version-support';
 
 import { computeProjectVersionAnalytics } from './project-analytics';
-import { ProjectDownloadsTrendChart } from './project-downloads-trend-chart';
+import { ProjectBuildDownloadsChart } from './project-build-downloads-chart';
 import { ProjectHeader } from './project-header';
+import { ProjectMcVersionDownloadsChart } from './project-mc-version-downloads-chart';
 import { ProjectReleaseLagSection } from './project-release-lag-section';
 import { ProjectStatsCards } from './project-stats-cards';
-import { ProjectVersionDownloadsChart } from './project-version-downloads-chart';
 
 interface ProjectRouteParams extends Record<string, string | string[]> {
   slug: string;
@@ -92,9 +92,9 @@ export function ProjectPage() {
         isLoading={isLoading || isVersionsLoading}
       />
 
-      <ProjectDownloadsTrendChart analytics={analytics} isLoading={isVersionsLoading} />
+      <ProjectBuildDownloadsChart analytics={analytics} isLoading={isVersionsLoading} nowMs={nowMs} />
 
-      <ProjectVersionDownloadsChart analytics={analytics} isLoading={isVersionsLoading} />
+      <ProjectMcVersionDownloadsChart analytics={analytics} isLoading={isVersionsLoading} />
     </div>
   );
 }

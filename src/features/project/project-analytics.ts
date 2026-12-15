@@ -1,4 +1,10 @@
-import { formatGameVersionSummary } from '@/lib/version-support';
+import {
+  compareGameVersions,
+  formatGameVersionSummary,
+  getLatestGameVersion,
+  getVersionSeries,
+  isStableReleaseVersion,
+} from '@/lib/version-support';
 import type { Version } from '@/types/modrinth';
 
 export interface ProjectVersionDownloadItem {
@@ -14,11 +20,12 @@ export interface GroupedVersionDownloadsRow {
   versionNumber: string;
   mcSummary: string;
   mcVersions: string;
+  datePublished: string;
   totalDownloads: number;
   [loader: string]: string | number;
 }
 
-export interface VersionDownloadsTrendPoint {
+export interface BuildTrendPoint {
   versionNumber: string;
   totalDownloads: number;
   datePublished: string;
@@ -28,6 +35,13 @@ export interface VersionDownloadsTrendPoint {
   loaders: string[];
 }
 
+export interface McVersionDownloadsRow {
+  mcVersion: string;
+  downloads: number;
+  buildCount: number;
+  buildNames: string[];
+}
+
 export interface ProjectVersionAnalytics {
   totalVersions: number;
   releaseCount: number;
@@ -35,7 +49,8 @@ export interface ProjectVersionAnalytics {
   alphaCount: number;
   mostDownloadedVersion: ProjectVersionDownloadItem | null;
   groupedVersionDownloads: GroupedVersionDownloadsRow[];
-  versionTrend: VersionDownloadsTrendPoint[];
+  buildTrend: BuildTrendPoint[];
+  mcVersionDownloads: McVersionDownloadsRow[];
   loaderKeys: string[];
 }
 
@@ -44,7 +59,6 @@ interface VersionGroup {
   totalDownloads: number;
   gameVersions: Set<string>;
   loaderDownloads: Map<string, number>;
-  loaders: Set<string>;
   earliestDate: string | null;
   earliestDateMs: number;
 }
@@ -57,7 +71,7 @@ function getVersionLoaderKey(loaders: string[] | undefined): string {
 }
 
 function summarizeMcVersions(gameVersions: Set<string>): { mcSummary: string; mcVersions: string } {
-  const mcList = Array.from(gameVersions);
+  const mcList = Array.from(gameVersions).filter(isStableReleaseVersion);
   return {
     mcSummary: formatGameVersionSummary(mcList) ?? '',
     mcVersions: mcList.length > 4 ? `${mcList.slice(0, 4).join(', ')} (+${mcList.length - 4})` : mcList.join(', '),
@@ -85,7 +99,7 @@ export function computeProjectVersionAnalytics(versions: Version[]): ProjectVers
     ? {
         id: topFile.id,
         versionNumber: topFile.version_number || topFile.name || topFile.id,
-        mcSummary: formatGameVersionSummary(topFile.game_versions ?? []),
+        mcSummary: formatGameVersionSummary((topFile.game_versions ?? []).filter(isStableReleaseVersion)),
         gameVersions: topFile.game_versions ?? [],
         downloads: topFile.downloads,
         versionType: topFile.version_type,
@@ -105,7 +119,6 @@ export function computeProjectVersionAnalytics(versions: Version[]): ProjectVers
         totalDownloads: 0,
         gameVersions: new Set<string>(),
         loaderDownloads: new Map<string, number>(),
-        loaders: new Set<string>(),
         earliestDate: Number.isNaN(dateMs) ? null : version.date_published,
         earliestDateMs: Number.isNaN(dateMs) ? Number.POSITIVE_INFINITY : dateMs,
       };
@@ -114,10 +127,9 @@ export function computeProjectVersionAnalytics(versions: Version[]): ProjectVers
 
     entry.totalDownloads += version.downloads;
     for (const gv of version.game_versions ?? []) {
-      entry.gameVersions.add(gv);
-    }
-    for (const loader of version.loaders ?? []) {
-      entry.loaders.add(loader);
+      if (isStableReleaseVersion(gv)) {
+        entry.gameVersions.add(gv);
+      }
     }
     if (!Number.isNaN(dateMs) && dateMs < entry.earliestDateMs) {
       entry.earliestDateMs = dateMs;
@@ -128,13 +140,12 @@ export function computeProjectVersionAnalytics(versions: Version[]): ProjectVers
     }
   }
 
-  const topGroups = Array.from(byVersionNumber.values())
+  const sortedGroups = Array.from(byVersionNumber.values())
     .filter((group) => group.totalDownloads > 0 && group.loaderDownloads.size > 0)
-    .sort((a, b) => b.totalDownloads - a.totalDownloads)
-    .slice(0, 6);
+    .sort((a, b) => b.totalDownloads - a.totalDownloads);
 
   const loaderSet = new Set<string>();
-  for (const group of topGroups) {
+  for (const group of sortedGroups) {
     for (const [key, value] of group.loaderDownloads.entries()) {
       if (value > 0) {
         loaderSet.add(key);
@@ -143,12 +154,13 @@ export function computeProjectVersionAnalytics(versions: Version[]): ProjectVers
   }
   const loaderKeys = Array.from(loaderSet);
 
-  const groupedVersionDownloads: GroupedVersionDownloadsRow[] = topGroups.map((group) => {
+  const groupedVersionDownloads: GroupedVersionDownloadsRow[] = sortedGroups.map((group) => {
     const { mcSummary, mcVersions } = summarizeMcVersions(group.gameVersions);
     const row: GroupedVersionDownloadsRow = {
       versionNumber: group.versionNumber,
       mcSummary,
       mcVersions,
+      datePublished: group.earliestDate ?? '',
       totalDownloads: group.totalDownloads,
     };
     for (const loader of loaderKeys) {
@@ -160,7 +172,7 @@ export function computeProjectVersionAnalytics(versions: Version[]): ProjectVers
     return row;
   });
 
-  const versionTrend: VersionDownloadsTrendPoint[] = Array.from(byVersionNumber.values())
+  const buildTrend: BuildTrendPoint[] = Array.from(byVersionNumber.values())
     .filter((group) => group.earliestDate !== null)
     .sort((a, b) => a.earliestDateMs - b.earliestDateMs)
     .map((group) => {
@@ -172,9 +184,35 @@ export function computeProjectVersionAnalytics(versions: Version[]): ProjectVers
         mcSummary,
         mcVersions,
         gameVersions: Array.from(group.gameVersions),
-        loaders: Array.from(group.loaders),
+        loaders: Array.from(group.loaderDownloads.keys()),
       };
     });
+
+  const mcVersionMap = new Map<string, { downloads: number; buildNames: string[] }>();
+  for (const group of byVersionNumber.values()) {
+    if (group.totalDownloads <= 0 || group.gameVersions.size === 0) {
+      continue;
+    }
+    const newestMcVersion = getLatestGameVersion(Array.from(group.gameVersions));
+    if (!newestMcVersion) {
+      continue;
+    }
+    const series = getVersionSeries(newestMcVersion);
+    if (!series) {
+      continue;
+    }
+    const entry = mcVersionMap.get(series) ?? { downloads: 0, buildNames: [] };
+    entry.downloads += group.totalDownloads;
+    entry.buildNames.push(group.versionNumber);
+    mcVersionMap.set(series, entry);
+  }
+
+  const mcVersionDownloads: McVersionDownloadsRow[] = Array.from(mcVersionMap, ([mcVersion, entry]) => ({
+    mcVersion,
+    downloads: entry.downloads,
+    buildCount: entry.buildNames.length,
+    buildNames: entry.buildNames.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
+  })).sort((a, b) => compareGameVersions(a.mcVersion, b.mcVersion));
 
   return {
     totalVersions: versions.length,
@@ -183,7 +221,8 @@ export function computeProjectVersionAnalytics(versions: Version[]): ProjectVers
     alphaCount,
     mostDownloadedVersion,
     groupedVersionDownloads,
-    versionTrend,
+    buildTrend,
+    mcVersionDownloads,
     loaderKeys,
   };
 }

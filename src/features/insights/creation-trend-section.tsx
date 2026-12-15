@@ -4,11 +4,12 @@ import { useState } from 'react';
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 
 import { CHART_AXIS_TICK, CHART_TOOLTIP_CURSOR, ChartPanel } from '@/components/charts/chart-panel';
+import { ChartTooltipCard, ChartTooltipRow } from '@/components/charts/chart-tooltip';
 import { CategoryPills } from '@/components/filters/category-pills';
 import { Heading } from '@/components/typography/heading';
 import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
-import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { type ChartConfig, ChartContainer, ChartTooltip } from '@/components/ui/chart';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PROJECT_TYPE_FILTERS } from '@/hooks/modrinth/client';
 import {
@@ -17,7 +18,7 @@ import {
   useModrinthCreationTrend,
 } from '@/hooks/modrinth/useProjectTrends';
 import { useT } from '@/i18n/utils';
-import { formatCompactNumber } from '@/lib/format';
+import { formatCompactNumber, formatFullNumber } from '@/lib/format';
 import type { ProjectTypeFilter } from '@/types/types';
 
 const RANGE_OPTIONS: readonly CreationRange[] = ['6m', '1y', '2y', 'all'] as const;
@@ -72,10 +73,7 @@ export function CreationTrendSection() {
             }
           }}
         >
-          <SelectTrigger aria-label={t('aria.timeRange')} className="w-full sm:w-52 md:w-64">
-            <Text variant="small" muted>
-              {t('label.range')}
-            </Text>
+          <SelectTrigger aria-label={t('aria.timeRange')} label={t('label.range')} className="w-full sm:w-52 md:w-64">
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>
@@ -121,25 +119,27 @@ export function CreationTrendSection() {
               />
               <ChartTooltip
                 cursor={CHART_TOOLTIP_CURSOR}
-                content={
-                  <ChartTooltipContent
-                    hideLabel
-                    formatter={(value, _name, item) => {
-                      const payload = item.payload as CreationTrendPoint;
-                      return (
-                        <div className="flex w-full items-center justify-between gap-4 font-mono text-xs">
-                          <span className="font-sans text-muted-foreground">
-                            {payload.label}
-                            {payload.isCurrent ? ` (${t('insights.creation.inProgress')})` : ''}
-                          </span>
-                          <span className="font-semibold tabular-nums text-foreground">
-                            {Number(value).toLocaleString('en-US')}
-                          </span>
-                        </div>
-                      );
-                    }}
-                  />
-                }
+                content={({ active, payload }) => {
+                  if (!active || !payload?.length) {
+                    return null;
+                  }
+                  const payloadItem = payload[0];
+                  const point = payloadItem?.payload as CreationTrendPoint | undefined;
+                  if (!payloadItem || !point) {
+                    return null;
+                  }
+                  const title = `${point.label}${point.isCurrent ? ` (${t('insights.creation.inProgress')})` : ''}`;
+
+                  return (
+                    <ChartTooltipCard title={title}>
+                      <ChartTooltipRow
+                        label={t('insights.creation.tooltip.count')}
+                        value={formatFullNumber(Number(payloadItem.value))}
+                        numeric
+                      />
+                    </ChartTooltipCard>
+                  );
+                }}
               />
               <Area
                 type="monotone"

@@ -37,6 +37,11 @@ export function getVersionSeries(version: string): string | null {
   return match ? match[1] : null;
 }
 
+/** Stable numeric release versions only; excludes snapshots, pre-releases, and release candidates. */
+export function isStableReleaseVersion(version: string): boolean {
+  return getVersionSeries(version) !== null;
+}
+
 /**
  * Return true if the given version string is the series itself or a patch in the same series.
  */
@@ -287,6 +292,34 @@ function parseNumericVersion(version: string): number[] | null {
 }
 
 /**
+ * Compare two Minecraft version strings numerically (e.g. "1.21.11" before "26.1").
+ * Non-numeric versions (snapshots, pre-releases) sort after stable releases.
+ */
+export function compareGameVersions(a: string, b: string): number {
+  const partsA = parseNumericVersion(a);
+  const partsB = parseNumericVersion(b);
+
+  if (!partsA && !partsB) {
+    return a.localeCompare(b);
+  }
+  if (!partsA) {
+    return 1;
+  }
+  if (!partsB) {
+    return -1;
+  }
+
+  const len = Math.max(partsA.length, partsB.length);
+  for (let i = 0; i < len; i++) {
+    const diff = (partsA[i] ?? 0) - (partsB[i] ?? 0);
+    if (diff !== 0) {
+      return diff;
+    }
+  }
+  return 0;
+}
+
+/**
  * Pick the highest numeric Minecraft release version from a project's `game_versions` list.
  */
 export function getLatestGameVersion(versions: string[]): string | null {
@@ -321,7 +354,7 @@ export function getLatestGameVersion(versions: string[]): string | null {
     }
   }
 
-  return best ?? versions[versions.length - 1] ?? null;
+  return best;
 }
 
 /**
