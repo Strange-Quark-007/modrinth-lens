@@ -143,14 +143,16 @@ export function ProjectHeader({ slug, project, members, isLoading }: ProjectHead
                   <LoaderBadge key={tag} tag={tag} surface="card" />
                 ))}
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-xs text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-sm text-muted-foreground">
                 {organizationName ? (
-                  <MetaItem icon={Building2}>{organizationName}</MetaItem>
+                  <MetaItem icon={Building2} size="md">
+                    {organizationName}
+                  </MetaItem>
                 ) : project?.organization && organizationQuery.isLoading ? (
                   <Skeleton className="h-4 w-24" />
                 ) : (
                   owner?.user.username && (
-                    <MetaItem icon={UserIcon}>
+                    <MetaItem icon={UserIcon} size="md">
                       <Link
                         href={`/user/${encodeURIComponent(owner.user.username)}`}
                         className="transition-colors hover:text-foreground hover:underline"
@@ -160,14 +162,14 @@ export function ProjectHeader({ slug, project, members, isLoading }: ProjectHead
                     </MetaItem>
                   )
                 )}
-                <MetaItem icon={Download}>
+                <MetaItem icon={Download} size="md">
                   <NumberTooltip value={project?.downloads} />
                 </MetaItem>
-                <MetaItem icon={Heart}>
+                <MetaItem icon={Heart} size="md">
                   <NumberTooltip value={project?.followers} />
                 </MetaItem>
                 {project?.published && (
-                  <MetaItem icon={Calendar} title={formatDate(project.published)}>
+                  <MetaItem icon={Calendar} size="md" title={formatDate(project.published)}>
                     {t('project.meta.created', { time: formatMonthYear(project.published) })}
                   </MetaItem>
                 )}

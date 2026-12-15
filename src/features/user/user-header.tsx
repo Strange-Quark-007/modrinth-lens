@@ -60,22 +60,24 @@ export function UserHeader({ username, user, stats, isLoading, nowMs }: UserHead
                 </Heading>
                 {user?.bio && <Paragraph className="max-w-2xl text-sm text-muted-foreground">{user.bio}</Paragraph>}
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                <MetaItem icon={Box}>{t('label.projectCount', { count: stats.totalProjects })}</MetaItem>
-                <MetaItem icon={Download}>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                <MetaItem icon={Box} size="md">
+                  {t('label.projectCount', { count: stats.totalProjects })}
+                </MetaItem>
+                <MetaItem icon={Download} size="md">
                   {richT('user.meta.downloads', {
                     count: formatCompactNumber(stats.totalDownloads),
                     n: (chunk) => <NumberTooltip value={stats.totalDownloads}>{chunk}</NumberTooltip>,
                   })}
                 </MetaItem>
-                <MetaItem icon={Layers}>
+                <MetaItem icon={Layers} size="md">
                   {richT('user.meta.versions', {
                     count: formatCompactNumber(stats.totalVersions),
                     n: (chunk) => <NumberTooltip value={stats.totalVersions}>{chunk}</NumberTooltip>,
                   })}
                 </MetaItem>
                 {user?.created && (
-                  <MetaItem icon={Calendar} title={formatDate(user.created)}>
+                  <MetaItem icon={Calendar} size="md" title={formatDate(user.created)}>
                     {t('user.meta.joined', { time: formatRelativeTime(user.created, nowMs) })}
                   </MetaItem>
                 )}

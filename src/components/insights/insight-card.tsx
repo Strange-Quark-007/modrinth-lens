@@ -8,9 +8,10 @@ interface InsightCardProps {
   label: string;
   badge?: string;
   value: ReactNode;
-  valueCaption?: string;
+  valueCaption?: ReactNode;
   sublabel?: ReactNode;
   meta?: ReactNode;
+  footer?: ReactNode;
   highlight?: boolean;
   className?: string;
   isLoading?: boolean;
@@ -23,11 +24,12 @@ export function InsightCard({
   valueCaption,
   sublabel,
   meta,
+  footer,
   highlight = false,
   className,
   isLoading = false,
 }: InsightCardProps) {
-  const hasFooter = isLoading || Boolean(sublabel) || Boolean(meta);
+  const hasFooter = footer !== undefined || isLoading || Boolean(sublabel) || Boolean(meta);
 
   return (
     <div
@@ -38,7 +40,7 @@ export function InsightCard({
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <dt className="text-sm font-medium text-muted-foreground">
+        <dt className="text-sm font-semibold text-muted-foreground">
           {isLoading && !label ? <Skeleton className="my-0.5 h-4 w-24" /> : label}
         </dt>
         {badge && (
@@ -52,7 +54,7 @@ export function InsightCard({
           <>
             <span className="font-mono text-2xl font-semibold tabular-nums text-foreground">{value}</span>
             {valueCaption && (
-              <Text variant="small" muted className="truncate text-xs">
+              <Text variant="small" muted className="truncate text-sm">
                 {valueCaption}
               </Text>
             )}
@@ -60,8 +62,15 @@ export function InsightCard({
         )}
       </dd>
       {hasFooter && (
-        <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">
-          {isLoading ? (
+        <div
+          className={cn(
+            'mt-2 border-t border-border pt-2',
+            footer === undefined && 'flex items-center justify-between gap-2'
+          )}
+        >
+          {footer !== undefined ? (
+            footer
+          ) : isLoading ? (
             <Skeleton className="h-4 w-28" />
           ) : (
             <>

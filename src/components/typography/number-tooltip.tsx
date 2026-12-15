@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 
 import { formatCompactNumber, formatFullNumber } from '@/lib/format';
 
+import { Text } from './text';
+
 interface NumberTooltipProps {
   value: number | null | undefined;
   children?: ReactNode;
@@ -18,19 +20,25 @@ export function NumberTooltip({ value, children, className }: NumberTooltipProps
   const full = formatFullNumber(value);
 
   if (value === null || value === undefined || Number.isNaN(value) || full === compact) {
-    return <span className={className}>{compact}</span>;
+    return (
+      <Text as="span" variant="inherit" className={cn('font-medium', className)}>
+        {compact}
+      </Text>
+    );
   }
 
   return (
-    <span
+    <Text
+      as="span"
+      variant="inherit"
       title={full}
       aria-label={full}
       className={cn(
-        'cursor-help underline-offset-2 hover:underline hover:decoration-dotted hover:decoration-muted-foreground',
+        'cursor-help font-medium underline-offset-2 hover:underline hover:decoration-dotted hover:decoration-muted-foreground',
         className
       )}
     >
       {compact}
-    </span>
+    </Text>
   );
 }
