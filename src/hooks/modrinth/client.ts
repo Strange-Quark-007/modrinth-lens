@@ -36,7 +36,14 @@ export const { fetcher: modrinthFetcher, useApiQuery: useModrinthQuery } = creat
   defaultStaleTime: CACHE_TTL.ONE_HOUR,
 });
 
-export function buildModrinthSearchUrl({ query, projectType, index, offset, limit }: ModrinthSearchParams): string {
+export function buildModrinthSearchUrl({
+  query,
+  projectType,
+  index,
+  offset,
+  limit,
+  loader,
+}: ModrinthSearchParams): string {
   const params = new URLSearchParams({
     index,
     offset: String(offset),
@@ -49,7 +56,11 @@ export function buildModrinthSearchUrl({ query, projectType, index, offset, limi
   }
 
   const typeFacet = projectType === 'all' ? BASE_PROJECT_TYPE_FACET : [`project_type:${projectType}`];
-  params.set('facets', JSON.stringify([typeFacet]));
+  const facets = [typeFacet];
+  if (loader) {
+    facets.push([`categories:${loader}`]);
+  }
+  params.set('facets', JSON.stringify(facets));
 
   return `/v2/search?${params.toString()}`;
 }

@@ -11,7 +11,7 @@ import { BASE_PROJECT_TYPES } from '@/hooks/modrinth/client';
 import { useModrinthRecentVersionSupport } from '@/hooks/modrinth/useVersionSupport';
 import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
-import { formatRelativeTime } from '@/lib/format';
+import { formatPercent, formatRelativeTime } from '@/lib/format';
 import type { BaseProjectType } from '@/types/types';
 
 export function VersionSupportSection() {
@@ -55,7 +55,7 @@ export function VersionSupportSection() {
                   key={item.release.series}
                   label={item.release.series}
                   badge={isLatest ? t('label.latest') : undefined}
-                  value={item.percent !== null ? `${item.percent.toFixed(0)}%` : '—'}
+                  value={formatPercent(item.percent)}
                   sublabel={t('label.released', { time: releasedTime })}
                   meta={countsLabel}
                   highlight={isLatest}

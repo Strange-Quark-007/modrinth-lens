@@ -3,10 +3,13 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';
 
+import { getPlatformLabel } from '@/components/icons/platform-icons';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
+import { useModrinthLoaderTags } from '@/hooks/modrinth/useProjectCounts';
 import { useT } from '@/i18n/utils';
-import type { ProjectTypeFilter, SearchSortIndex } from '@/types/types';
+import { getLoaderNamesForType } from '@/lib/loader-tags';
+import type { LoaderProjectType, ProjectTypeFilter, SearchSortIndex } from '@/types/types';
 
 import { ProjectList } from './project-list';
 import { DEFAULT_EXPLORER_FILTERS, type ExplorerFiltersState, SearchFilters } from './search-filters';
@@ -31,6 +34,9 @@ function buildExplorerUrl(filters: ExplorerFiltersState, page: number): string {
   if (filters.projectType !== DEFAULT_EXPLORER_FILTERS.projectType) {
     params.set('type', filters.projectType);
   }
+  if (filters.loader) {
+    params.set('loader', filters.loader);
+  }
   if (filters.index !== DEFAULT_EXPLORER_FILTERS.index) {
     params.set('sort', filters.index);
   }
@@ -52,6 +58,7 @@ export function ExplorerPage() {
 
   const urlQuery = searchParams.get('query') ?? DEFAULT_EXPLORER_FILTERS.query;
   const rawType = searchParams.get('type') as ProjectTypeFilter | null;
+  const rawLoader = searchParams.get('loader');
   const rawSort = searchParams.get('sort') as SearchSortIndex | null;
   const rawLimit = Number(searchParams.get('limit'));
   const page = Math.max(1, Number(searchParams.get('page')) || 1);
@@ -60,11 +67,30 @@ export function ExplorerPage() {
     () => ({
       query: urlQuery,
       projectType: rawType && VALID_TYPES.has(rawType) ? rawType : DEFAULT_EXPLORER_FILTERS.projectType,
+      loader: rawLoader || null,
       index: rawSort && VALID_SORTS.has(rawSort) ? rawSort : DEFAULT_EXPLORER_FILTERS.index,
       limit: VALID_LIMITS.has(rawLimit) ? rawLimit : DEFAULT_EXPLORER_FILTERS.limit,
     }),
-    [urlQuery, rawType, rawSort, rawLimit]
+    [urlQuery, rawType, rawLoader, rawSort, rawLimit]
   );
+
+  const loaderTags = useModrinthLoaderTags();
+  const loaderOptions = useMemo(() => {
+    if (!['mod', 'modpack', 'plugin', 'shader'].includes(filters.projectType)) {
+      return [];
+    }
+
+    return getLoaderNamesForType(loaderTags.data ?? undefined, filters.projectType as LoaderProjectType)
+      .sort((a, b) => getPlatformLabel(a).localeCompare(getPlatformLabel(b)))
+      .map((name) => ({ value: name, label: getPlatformLabel(name) }));
+  }, [loaderTags.data, filters.projectType]);
+
+  const activeFilters = useMemo<ExplorerFiltersState>(() => {
+    if (!filters.loader || loaderTags.isLoading || loaderOptions.some((option) => option.value === filters.loader)) {
+      return filters;
+    }
+    return { ...filters, loader: null };
+  }, [filters, loaderTags.isLoading, loaderOptions]);
 
   const [draftQuery, setDraftQuery] = useState<string | null>(null);
   const [prevUrlQuery, setPrevUrlQuery] = useState(urlQuery);
@@ -84,7 +110,7 @@ export function ExplorerPage() {
         clearTimeout(debounceRef.current);
       }
       debounceRef.current = setTimeout(() => {
-        router.replace(buildExplorerUrl({ ...filters, query: next.query }, 1), { scroll: false });
+        router.replace(buildExplorerUrl({ ...activeFilters, query: next.query }, 1), { scroll: false });
       }, 500);
       return;
     }
@@ -93,7 +119,7 @@ export function ExplorerPage() {
   }
 
   function handlePageChange(nextPage: number) {
-    router.replace(buildExplorerUrl(filters, nextPage), { scroll: false });
+    router.replace(buildExplorerUrl(activeFilters, nextPage), { scroll: false });
   }
 
   return (
@@ -107,9 +133,13 @@ export function ExplorerPage() {
         </Text>
       </div>
 
-      <SearchFilters value={{ ...filters, query: displayedQuery }} onChange={handleFiltersChange} />
+      <SearchFilters
+        value={{ ...activeFilters, query: displayedQuery }}
+        onChange={handleFiltersChange}
+        loaderOptions={loaderOptions}
+      />
 
-      <ProjectList filters={filters} page={page} onPageChange={handlePageChange} />
+      <ProjectList filters={activeFilters} page={page} onPageChange={handlePageChange} />
     </div>
   );
 }

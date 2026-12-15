@@ -24,6 +24,7 @@ export const modrinthKeys = {
   loaderTags: () => key('loader-tags'),
 
   search: (params: ModrinthSearchParams) => key('search', params),
+  downloadTierProjects: (type: string, tier: string) => key('download-tier-projects', type, tier),
   projects: (ids: string[]) => key('projects', ids),
   earliestVersions: (ids: string[]) => key('earliest-versions', ids),
 
@@ -38,6 +39,7 @@ export const modrinthKeys = {
   hourlyBucket: (offsetSeconds: number) => key('hourly-bucket', offsetSeconds),
   lifecycleBuckets: () => key('lifecycle-buckets'),
   activityBuckets: () => key('activity-buckets'),
+  activityBucketProjects: (type: string, bucket: string) => key('activity-bucket-projects', type, bucket),
   currentUtc: () => key('current-utc-ym'),
 
   count: {
@@ -45,6 +47,7 @@ export const modrinthKeys = {
     projectType: (type: string) => countKey(PROJECT_TYPE, type),
     loader: (type: string, loader: string) => countKey('loader', type, loader),
     activity: (type: string, bucket: string, since: number) => countKey(ACTIVITY, type, bucket, since),
+    downloadTier: (type: string, tier: string) => countKey('download-tier', type, tier),
     creation: (type: string, period: string) => countKey(CREATION, type, period),
     weekly: (since: number) => countKey('weekly', since),
     prevWeek: (since: number, until: number) => countKey('prev-week', since, until),

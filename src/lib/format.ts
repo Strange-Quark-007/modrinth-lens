@@ -44,6 +44,31 @@ export function formatDateTime(iso?: string | null): string {
 }
 
 /**
+ * Format a percentage number without the symbol, keeping one decimal for small values.
+ */
+export function formatPercentValue(value: number | null | undefined): string {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return '—';
+  }
+  if (value === 0) {
+    return '0';
+  }
+  if (value < 1) {
+    const fixed = value.toFixed(1);
+    return fixed === '0.0' ? '<0.1' : fixed;
+  }
+  return value.toFixed(0);
+}
+
+/**
+ * Format a percentage with the symbol (e.g. 0.22 -> "0.2%", 36.6 -> "37%").
+ */
+export function formatPercent(value: number | null | undefined): string {
+  const formatted = formatPercentValue(value);
+  return formatted === '—' ? formatted : `${formatted}%`;
+}
+
+/**
  * Format a Unix millisecond timestamp as a short date + local time (e.g. "Dec 13, 06:14 PM GMT+5:30").
  */
 export function formatTimestamp(ms: number | null | undefined): string {

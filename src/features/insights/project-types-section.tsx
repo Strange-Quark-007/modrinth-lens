@@ -10,7 +10,7 @@ import { Text } from '@/components/typography/text';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useModrinthProjectTypeCounts } from '@/hooks/modrinth/useProjectCounts';
 import { useT } from '@/i18n/utils';
-import { formatCompactNumber } from '@/lib/format';
+import { formatCompactNumber, formatPercent } from '@/lib/format';
 
 import { PROJECT_TYPE_COLORS } from './project-type-colors';
 
@@ -21,7 +21,7 @@ export function ProjectTypesSection() {
 
   const chartData = typeCounts.items.map((item) => {
     const count = item.count ?? 0;
-    const shareLabel = item.sharePercent !== null ? `${item.sharePercent.toFixed(1)}%` : '—';
+    const shareLabel = item.sharePercent !== null ? formatPercent(item.sharePercent) : '—';
     return {
       type: item.type,
       label: t(`categories.${item.type}`),

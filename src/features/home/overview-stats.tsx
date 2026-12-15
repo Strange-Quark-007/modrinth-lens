@@ -11,7 +11,13 @@ import { useModrinthPublicationTracker } from '@/hooks/modrinth/usePublicationTi
 import { useModrinthLatestReleaseSupport } from '@/hooks/modrinth/useVersionSupport';
 import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
-import { formatCompactNumber, formatDurationMs, formatRelativeTime, formatTimestamp } from '@/lib/format';
+import {
+  formatCompactNumber,
+  formatDurationMs,
+  formatPercentValue,
+  formatRelativeTime,
+  formatTimestamp,
+} from '@/lib/format';
 
 interface OverviewStatItem {
   id: string;
@@ -59,7 +65,7 @@ export function OverviewStats() {
   const updated30Sublabel =
     counts.updatedLast30Percent !== null && counts.activeOneYear !== null
       ? richT('stats.updated30.sublabel', {
-          percent: counts.updatedLast30Percent.toFixed(0),
+          percent: formatPercentValue(counts.updatedLast30Percent),
           total: formatCompactNumber(counts.activeOneYear),
           n: (chunk) => <NumberTooltip value={counts.activeOneYear ?? 0}>{chunk}</NumberTooltip>,
         })

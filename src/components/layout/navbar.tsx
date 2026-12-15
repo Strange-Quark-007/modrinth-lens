@@ -9,8 +9,8 @@ import { ThemeToggle } from '@/components/theme/toggle-theme';
 import { useT } from '@/i18n/utils';
 
 const NAV_ITEMS = [
-  { href: '/explorer', labelKey: 'nav.explorer' },
   { href: '/insights', labelKey: 'nav.insights' },
+  { href: '/explorer', labelKey: 'nav.explorer' },
 ] as const;
 
 function NavLinks() {

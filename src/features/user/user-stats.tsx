@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useModrinthLoaderTags } from '@/hooks/modrinth/useProjectCounts';
 import { useModrinthGlobalVersionSupport, useModrinthLatestGameVersion } from '@/hooks/modrinth/useVersionSupport';
 import { useT } from '@/i18n/utils';
-import { formatFullNumber } from '@/lib/format';
+import { formatFullNumber, formatPercent, formatPercentValue } from '@/lib/format';
 import { computeAuthorVersionSupport } from '@/lib/version-support';
 import type { Project } from '@/types/modrinth';
 import type { ProjectTypeFilter, UserPortfolioStats } from '@/types/types';
@@ -52,7 +52,7 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
   const baselineSublabel =
     baselineType && latestRelease && globalVersionSupport.isAvailable && globalVersionSupport.percent !== null
       ? t('user.stats.versionSupport.baseline', {
-          percent: globalVersionSupport.percent.toFixed(0),
+          percent: formatPercentValue(globalVersionSupport.percent),
           series: latestRelease.series,
           type: typeLabel(baselineType).toLowerCase(),
         })
@@ -102,7 +102,7 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
             key={item.id}
             style={{ width: `${Math.max(item.sharePercent, 1)}%` }}
             title={`${item.title}: ${t('user.stats.topShare.item', {
-              share: item.sharePercent.toFixed(0),
+              share: formatPercentValue(item.sharePercent),
               downloads: formatFullNumber(item.downloads),
             })}`}
             className={cn('h-full transition-all', TOP_SHARE_COLORS[idx % TOP_SHARE_COLORS.length])}
@@ -112,7 +112,7 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
           <div
             style={{ width: `${Math.max(otherSharePercent, 1)}%` }}
             title={`${t('label.others')}: ${t('user.stats.topShare.item', {
-              share: otherSharePercent.toFixed(0),
+              share: formatPercentValue(otherSharePercent),
               downloads: formatFullNumber(otherDownloads),
             })}`}
             className="h-full bg-slate-400/50 transition-all dark:bg-slate-500/50"
@@ -127,7 +127,9 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
               className={cn('size-2 shrink-0 rounded-full', TOP_SHARE_COLORS[idx % TOP_SHARE_COLORS.length])}
             />
             <span className="max-w-28 truncate text-muted-foreground">{item.title}</span>
-            <span className="shrink-0 font-mono tabular-nums text-foreground/90">{item.sharePercent.toFixed(0)}%</span>
+            <span className="shrink-0 font-mono tabular-nums text-foreground/90">
+              {formatPercent(item.sharePercent)}
+            </span>
           </span>
         ))}
         {hasOthers && (
@@ -136,7 +138,9 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
             <Text variant="small" muted>
               {t('label.others')}
             </Text>
-            <span className="shrink-0 font-mono tabular-nums text-foreground/90">{otherSharePercent.toFixed(0)}%</span>
+            <span className="shrink-0 font-mono tabular-nums text-foreground/90">
+              {formatPercent(otherSharePercent)}
+            </span>
           </span>
         )}
       </div>
@@ -172,7 +176,7 @@ export function UserStats({ projects, stats, isLoading }: UserStatsProps) {
 
       <InsightCard
         label={t('user.stats.topShare.label')}
-        value={topProject ? `${topProject.sharePercent.toFixed(0)}%` : '—'}
+        value={topProject ? formatPercent(topProject.sharePercent) : '—'}
         valueCaption={topProject ? richT('user.stats.topShare.caption', { title: topProject.title }) : undefined}
         footer={topShareFooter}
         isLoading={isLoading}

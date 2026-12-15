@@ -1,4 +1,4 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import type { SearchResults } from '@/types/modrinth';
@@ -44,13 +44,15 @@ interface ActivityBucketDef {
 }
 
 const DAY_SECONDS = 24 * 3600;
+const ACTIVITY_BUCKET_KEYS: ActivityBucketKey[] = ['last30d', 'oneTo3m', 'threeTo6m', 'sixTo12m', 'oneTo2y', 'over2y'];
+const PROJECT_PAGE_SIZE = 100;
 
 function getTypeFacet(projectType: ProjectTypeFilter): string[] {
   return projectType === 'all' ? BASE_PROJECT_TYPE_FACET : [`project_type:${projectType}`];
 }
 
-export function useModrinthActivityBreakdown(projectType: ProjectTypeFilter) {
-  const { data: buckets } = useQuery<ActivityBuckets>({
+export function useActivityBuckets() {
+  return useQuery<ActivityBuckets>({
     queryKey: modrinthKeys.activityBuckets(),
     queryFn: () => {
       const now = Date.now();
@@ -64,6 +66,27 @@ export function useModrinthActivityBreakdown(projectType: ProjectTypeFilter) {
     },
     staleTime: CACHE_TTL.ONE_HOUR,
   });
+}
+
+function getActivityBucketFacets(key: ActivityBucketKey, buckets: ActivityBuckets): string[][] {
+  switch (key) {
+    case 'last30d':
+      return [[`modified_timestamp >= ${buckets.t30d}`]];
+    case 'oneTo3m':
+      return [[`modified_timestamp >= ${buckets.t90d}`], [`modified_timestamp < ${buckets.t30d}`]];
+    case 'threeTo6m':
+      return [[`modified_timestamp >= ${buckets.t180d}`], [`modified_timestamp < ${buckets.t90d}`]];
+    case 'sixTo12m':
+      return [[`modified_timestamp >= ${buckets.t365d}`], [`modified_timestamp < ${buckets.t180d}`]];
+    case 'oneTo2y':
+      return [[`modified_timestamp >= ${buckets.t730d}`], [`modified_timestamp < ${buckets.t365d}`]];
+    case 'over2y':
+      return [[`modified_timestamp < ${buckets.t730d}`]];
+  }
+}
+
+export function useModrinthActivityBreakdown(projectType: ProjectTypeFilter) {
+  const { data: buckets } = useActivityBuckets();
 
   const typeFacet = getTypeFacet(projectType);
   const enabled = Boolean(buckets);
@@ -73,32 +96,13 @@ export function useModrinthActivityBreakdown(projectType: ProjectTypeFilter) {
   });
 
   const bucketDefs: ActivityBucketDef[] = buckets
-    ? [
-        { key: 'last30d', facets: [typeFacet, [`modified_timestamp >= ${buckets.t30d}`]] },
-        {
-          key: 'oneTo3m',
-          facets: [typeFacet, [`modified_timestamp >= ${buckets.t90d}`], [`modified_timestamp < ${buckets.t30d}`]],
-        },
-        {
-          key: 'threeTo6m',
-          facets: [typeFacet, [`modified_timestamp >= ${buckets.t180d}`], [`modified_timestamp < ${buckets.t90d}`]],
-        },
-        {
-          key: 'sixTo12m',
-          facets: [typeFacet, [`modified_timestamp >= ${buckets.t365d}`], [`modified_timestamp < ${buckets.t180d}`]],
-        },
-        {
-          key: 'oneTo2y',
-          facets: [typeFacet, [`modified_timestamp >= ${buckets.t730d}`], [`modified_timestamp < ${buckets.t365d}`]],
-        },
-        { key: 'over2y', facets: [typeFacet, [`modified_timestamp < ${buckets.t730d}`]] },
-      ]
+    ? ACTIVITY_BUCKET_KEYS.map((key) => ({ key, facets: getActivityBucketFacets(key, buckets) }))
     : [];
 
   const queries = useQueries({
     queries: bucketDefs.map((def) => ({
       queryKey: modrinthKeys.count.activity(projectType, def.key, buckets?.t30d ?? 0),
-      queryFn: () => modrinthFetcher<SearchResults>(buildModrinthFacetCountUrl(def.facets)),
+      queryFn: () => modrinthFetcher<SearchResults>(buildModrinthFacetCountUrl([typeFacet, ...def.facets])),
       staleTime: CACHE_TTL.FIFTEEN_MINUTES,
       enabled,
     })),
@@ -109,7 +113,7 @@ export function useModrinthActivityBreakdown(projectType: ProjectTypeFilter) {
   const error = totalQuery.error ?? queries.find((q) => q.error)?.error ?? null;
 
   const items = useMemo<FacetBreakdownItem<ActivityBucketKey>[]>(() => {
-    const keys: ActivityBucketKey[] = ['last30d', 'oneTo3m', 'threeTo6m', 'sixTo12m', 'oneTo2y', 'over2y'];
+    const keys = ACTIVITY_BUCKET_KEYS;
     return keys.map((key, idx) => {
       const count = queries[idx]?.data?.total_hits ?? null;
       const sharePercent = totalCount && count !== null ? (count / totalCount) * 100 : null;
@@ -123,6 +127,38 @@ export function useModrinthActivityBreakdown(projectType: ProjectTypeFilter) {
     isLoading,
     error,
   };
+}
+
+export function useModrinthActivityBucketProjects(projectType: ProjectTypeFilter, bucket: ActivityBucketKey | null) {
+  const { data: buckets } = useActivityBuckets();
+  const typeFacet = getTypeFacet(projectType);
+
+  return useInfiniteQuery({
+    queryKey: modrinthKeys.activityBucketProjects(projectType, bucket ?? 'none'),
+    enabled: bucket !== null && Boolean(buckets),
+    queryFn: async ({ pageParam }) => {
+      if (!bucket || !buckets) {
+        throw new Error('No activity bucket selected');
+      }
+      const params = new URLSearchParams({
+        index: 'downloads',
+        limit: String(PROJECT_PAGE_SIZE),
+        offset: String(pageParam),
+        facets: JSON.stringify([typeFacet, ...getActivityBucketFacets(bucket, buckets)]),
+      });
+      const result = await modrinthFetcher<SearchResults>(`/v2/search?${params.toString()}`);
+      if (!result) {
+        throw new Error('Empty search response');
+      }
+      return result;
+    },
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) => {
+      const loaded = allPages.reduce((sum, page) => sum + page.hits.length, 0);
+      return lastPage.hits.length > 0 && loaded < lastPage.total_hits ? loaded : undefined;
+    },
+    staleTime: CACHE_TTL.FIFTEEN_MINUTES,
+  });
 }
 
 interface CreationPeriod {

@@ -23,6 +23,7 @@ export interface ModrinthSearchParams {
   index: SearchSortIndex;
   offset: number;
   limit: number;
+  loader?: string | null;
 }
 
 export interface PublicationTrackerItem {

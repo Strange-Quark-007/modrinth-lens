@@ -44,9 +44,12 @@ export function HeroSection() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Button render={<Link href="/explorer" />} nativeButton={false}>
-            {t('hero.cta.secondary')}
+          <Button render={<Link href="/insights" />} nativeButton={false}>
+            {t('hero.cta.primary')}
             <ArrowRight className="size-4" />
+          </Button>
+          <Button variant="outline" render={<Link href="/explorer" />} nativeButton={false}>
+            {t('hero.cta.secondary')}
           </Button>
         </div>
 

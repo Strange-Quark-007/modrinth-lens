@@ -39,24 +39,14 @@ interface HistogramDatum {
   fill: string;
 }
 
-interface DistributionHeaderProps {
-  activeSampleSize: number;
-  requestedSampleSize: number;
-}
-
-function DistributionHeader({ activeSampleSize, requestedSampleSize }: DistributionHeaderProps) {
+function DistributionHeader() {
   const { t } = useT();
 
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div className="max-w-2xl space-y-0.5">
-        <div className="text-lg font-medium text-foreground">{t('insights.publication.distributionHeading')}</div>
-        <Text variant="small" muted className="block text-sm leading-relaxed">
-          {t('insights.publication.distributionNote')}
-        </Text>
-      </div>
-      <Text variant="small" muted className="shrink-0 font-mono text-xs">
-        {t('insights.publication.measured', { count: activeSampleSize, total: requestedSampleSize })}
+    <div className="max-w-2xl space-y-0.5">
+      <div className="text-lg font-medium text-foreground">{t('insights.publication.distributionHeading')}</div>
+      <Text variant="small" muted className="block text-sm leading-relaxed">
+        {t('insights.publication.distributionNote')}
       </Text>
     </div>
   );
@@ -125,7 +115,7 @@ const DistributionBarChart = memo(function DistributionBarChart({
       <XAxis dataKey="bucket" tickLine={false} axisLine={false} tick={CHART_AXIS_TICK} />
       <YAxis hide />
       <ChartTooltip cursor={CHART_TOOLTIP_CURSOR} content={<DistributionTooltip selectedBucket={selectedBucket} />} />
-      <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={56} shape={renderBarShape}>
+      <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={56} shape={renderBarShape} isAnimationActive={false}>
         <LabelList dataKey="summary" position="top" offset={6} className={CHART_LABEL_LIST_CLASS} />
       </Bar>
     </BarChart>
@@ -167,23 +157,32 @@ export function PublicationDistributionChart({
     [buckets, activeSampleSize, t]
   );
 
-  const header = <DistributionHeader activeSampleSize={activeSampleSize} requestedSampleSize={requestedSampleSize} />;
+  const header = <DistributionHeader />;
 
   const footer = isLoading ? (
     <Skeleton className="h-4 w-64" />
-  ) : activeSampleSize > 0 ? (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <span className="flex w-fit cursor-help items-center gap-1.5 text-xs text-muted-foreground underline-offset-4 hover:underline hover:decoration-dotted">
-            <Info className="size-3.5 shrink-0" aria-hidden="true" />
-            {t('insights.publication.bucketHint')}
-          </span>
-        }
-      />
-      <TooltipContent>{t('insights.publication.bucketHintTooltip')}</TooltipContent>
-    </Tooltip>
-  ) : undefined;
+  ) : (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      {activeSampleSize > 0 ? (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <span className="flex w-fit cursor-help items-center gap-1.5 text-xs text-muted-foreground underline-offset-4 hover:underline hover:decoration-dotted">
+                <Info className="size-3.5 shrink-0" aria-hidden="true" />
+                {t('insights.publication.bucketHint')}
+              </span>
+            }
+          />
+          <TooltipContent>{t('insights.publication.bucketHintTooltip')}</TooltipContent>
+        </Tooltip>
+      ) : (
+        <span />
+      )}
+      <Text variant="small" muted className="shrink-0 font-mono text-xs">
+        {t('insights.publication.measured', { count: activeSampleSize, total: requestedSampleSize })}
+      </Text>
+    </div>
+  );
 
   return (
     <ChartPanel

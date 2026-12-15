@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
 import { ChartPanel } from '@/components/charts/chart-panel';
@@ -11,7 +12,7 @@ import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
 import { useModrinthCategoryCounts, useModrinthLoaderTags } from '@/hooks/modrinth/useProjectCounts';
 import { useT } from '@/i18n/utils';
-import { formatCompactNumber } from '@/lib/format';
+import { formatCompactNumber, formatPercent } from '@/lib/format';
 import { getLoaderNamesForType } from '@/lib/loader-tags';
 import type { LoaderCountItem, LoaderProjectType } from '@/types/types';
 
@@ -37,17 +38,17 @@ interface LoaderBarChartProps {
   title?: string;
   items: LoaderCountItem[];
   isLoading: boolean;
+  onBarClick?: (loader: string) => void;
   /** Hide rows whose share rounds to 0%. Defaults to half a percent. */
   minSharePercent?: number;
 }
 
-function LoaderBarChart({ title, items, isLoading, minSharePercent = 0.5 }: LoaderBarChartProps) {
+function LoaderBarChart({ title, items, isLoading, onBarClick, minSharePercent = 0.5 }: LoaderBarChartProps) {
   const chartData = items
     .filter((item) => item.sharePercent === null || item.sharePercent >= minSharePercent)
     .map((item, idx) => {
       const count = item.count ?? 0;
-      const shareLabel =
-        item.sharePercent !== null ? `${item.sharePercent.toFixed(item.sharePercent < 1 ? 1 : 0)}%` : '—';
+      const shareLabel = item.sharePercent !== null ? formatPercent(item.sharePercent) : '—';
       return {
         loader: item.loader,
         label: getPlatformLabel(item.loader),
@@ -57,13 +58,26 @@ function LoaderBarChart({ title, items, isLoading, minSharePercent = 0.5 }: Load
       };
     });
 
-  return <HorizontalBarChart title={title} data={chartData} isLoading={isLoading} />;
+  return (
+    <HorizontalBarChart
+      title={title}
+      data={chartData}
+      isLoading={isLoading}
+      onBarClick={onBarClick ? (datum) => onBarClick(datum.loader) : undefined}
+    />
+  );
 }
 
 export function LoadersSection() {
   const { t, richT } = useT();
+  const router = useRouter();
   const [selectedType, setSelectedType] = useState<LoaderProjectType>('mod');
   const loaderTags = useModrinthLoaderTags();
+
+  function openLoaderInExplorer(loader: string) {
+    const params = new URLSearchParams({ type: selectedType, loader, sort: 'downloads' });
+    router.push(`/explorer?${params.toString()}`);
+  }
 
   const typeLoaders = useMemo(
     () => getLoaderNamesForType(loaderTags.data ?? undefined, selectedType),
@@ -123,16 +137,18 @@ export function LoadersSection() {
                 title={t('insights.loaders.pluginLoader')}
                 items={loaderCounts.items}
                 isLoading={isLoaderLoading}
+                onBarClick={openLoaderInExplorer}
               />
               <LoaderBarChart
                 title={t('insights.loaders.pluginPlatform')}
                 items={platformCounts.items}
                 isLoading={loaderTags.isLoading || platformCounts.isLoading}
                 minSharePercent={0}
+                onBarClick={openLoaderInExplorer}
               />
             </div>
           ) : (
-            <LoaderBarChart items={loaderCounts.items} isLoading={isLoaderLoading} />
+            <LoaderBarChart items={loaderCounts.items} isLoading={isLoaderLoading} onBarClick={openLoaderInExplorer} />
           )}
         </ChartPanel>
       )}

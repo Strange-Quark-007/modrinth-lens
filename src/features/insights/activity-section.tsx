@@ -9,10 +9,16 @@ import { Heading } from '@/components/typography/heading';
 import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
 import { PROJECT_TYPE_FILTERS } from '@/hooks/modrinth/client';
-import { type ActivityBucketKey, useModrinthActivityBreakdown } from '@/hooks/modrinth/useProjectTrends';
+import {
+  type ActivityBucketKey,
+  useModrinthActivityBreakdown,
+  useModrinthActivityBucketProjects,
+} from '@/hooks/modrinth/useProjectTrends';
 import { useT } from '@/i18n/utils';
-import { formatCompactNumber } from '@/lib/format';
+import { formatCompactNumber, formatPercent } from '@/lib/format';
 import type { ProjectTypeFilter } from '@/types/types';
+
+import { ProjectsBucketCard } from './projects-bucket-card';
 
 const ACTIVITY_COLORS: Record<ActivityBucketKey, string> = {
   last30d: '#10b981',
@@ -26,11 +32,14 @@ const ACTIVITY_COLORS: Record<ActivityBucketKey, string> = {
 export function ActivitySection() {
   const { t, richT } = useT();
   const [selectedType, setSelectedType] = useState<ProjectTypeFilter>('all');
+  const [selectedBucket, setSelectedBucket] = useState<ActivityBucketKey | null>(null);
   const activity = useModrinthActivityBreakdown(selectedType);
+  const projectsQuery = useModrinthActivityBucketProjects(selectedType, selectedBucket);
+  const projects = projectsQuery.data?.pages.flatMap((page) => page.hits) ?? [];
 
   const chartData = activity.items.map((item) => {
     const count = item.count ?? 0;
-    const shareLabel = item.sharePercent !== null ? `${item.sharePercent.toFixed(1)}%` : '—';
+    const shareLabel = item.sharePercent !== null ? formatPercent(item.sharePercent) : '—';
     return {
       key: item.key,
       label: t(`insights.activity.bucket.${item.key}`),
@@ -40,7 +49,15 @@ export function ActivitySection() {
     };
   });
 
+  const selectedBucketDatum = selectedBucket ? chartData.find((item) => item.key === selectedBucket) : undefined;
+  const projectsTotalCount = projectsQuery.data?.pages[0]?.total_hits ?? selectedBucketDatum?.count ?? 0;
+
   const typeLabel = selectedType === 'all' ? t('label.projects') : t(`categories.${selectedType}`).toLowerCase();
+
+  function handleTypeSelect(value: ProjectTypeFilter) {
+    setSelectedType(value);
+    setSelectedBucket(null);
+  }
 
   return (
     <section id="activity" className="scroll-mt-20 space-y-4">
@@ -59,22 +76,46 @@ export function ActivitySection() {
         )}
       </div>
 
-      <CategoryPills options={PROJECT_TYPE_FILTERS} selected={selectedType} onSelect={setSelectedType} />
+      <CategoryPills options={PROJECT_TYPE_FILTERS} selected={selectedType} onSelect={handleTypeSelect} />
 
       {activity.error ? (
         <Text variant="small" className="text-destructive">
           {t('insights.activity.error', { message: activity.error.message })}
         </Text>
       ) : (
-        <ChartPanel
-          footer={
-            <Text variant="small" muted className="block text-xs">
-              {t('insights.activity.note')}
-            </Text>
-          }
-        >
-          <HorizontalBarChart data={chartData} rightMargin={104} isLoading={activity.isLoading} />
-        </ChartPanel>
+        <div className={selectedBucketDatum ? 'grid gap-4 lg:grid-cols-[1.15fr_1fr]' : undefined}>
+          <ChartPanel
+            footer={
+              <Text variant="small" muted className="block text-xs">
+                {t('insights.activity.note')}
+              </Text>
+            }
+          >
+            <HorizontalBarChart
+              data={chartData}
+              rightMargin={104}
+              isLoading={activity.isLoading}
+              onBarClick={(datum) => setSelectedBucket((current) => (current === datum.key ? null : datum.key))}
+            />
+          </ChartPanel>
+
+          {selectedBucketDatum && (
+            <ProjectsBucketCard
+              label={selectedBucketDatum.label}
+              count={selectedBucketDatum.count}
+              color={selectedBucketDatum.fill}
+              projects={projects}
+              totalCount={projectsTotalCount}
+              showType={selectedType === 'all'}
+              isLoading={projectsQuery.isLoading}
+              error={projectsQuery.error}
+              hasNextPage={projectsQuery.hasNextPage}
+              isFetchingNextPage={projectsQuery.isFetchingNextPage}
+              onLoadMore={() => void projectsQuery.fetchNextPage()}
+              onClose={() => setSelectedBucket(null)}
+            />
+          )}
+        </div>
       )}
     </section>
   );
