@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/next';
 import { cn } from 'cn';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono, Inter } from 'next/font/google';
@@ -56,6 +57,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
             </QueryProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
+        <Analytics />
       </body>
     </html>
   );
