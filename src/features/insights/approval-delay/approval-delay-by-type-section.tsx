@@ -1,0 +1,94 @@
+'use client';
+
+import { useState } from 'react';
+
+import { ChartPanel } from '@/components/charts/chart-panel';
+import { Heading } from '@/components/typography/heading';
+import { Text } from '@/components/typography/text';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useModrinthApprovalDelayByType } from '@/hooks/modrinth/usePublicationTimes';
+import { useT } from '@/i18n/utils';
+import { formatDurationMs } from '@/lib/format';
+
+import { PROJECT_TYPE_COLORS } from '../project-type-colors';
+import { SAMPLE_SIZES } from '../publication-times/constants';
+
+import { ApprovalDelayChart, type ApprovalDelayDatum } from './approval-delay-chart';
+
+export function ApprovalDelayByTypeSection() {
+  const { t } = useT();
+  const [sampleSize, setSampleSize] = useState<number>(50);
+  const tracker = useModrinthApprovalDelayByType(sampleSize);
+  const sampleOptions = SAMPLE_SIZES.map((value) => ({
+    value: String(value),
+    label: t('label.newestCount', { count: value }),
+  }));
+
+  const chartData: ApprovalDelayDatum[] = tracker.items
+    .filter((item): item is typeof item & { medianMs: number } => item.medianMs !== null && item.sampleSize > 0)
+    .sort((a, b) => b.medianMs - a.medianMs)
+    .map((item) => ({
+      type: item.type,
+      label: t(`categories.${item.type}`),
+      medianMs: item.medianMs,
+      p90Ms: item.p90Ms,
+      sampleSize: item.sampleSize,
+      requestedSampleSize: item.requestedSampleSize,
+      summary: formatDurationMs(item.medianMs, true),
+      fill: PROJECT_TYPE_COLORS[item.type],
+    }));
+
+  return (
+    <section id="approval-delay" className="scroll-mt-20 space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="max-w-3xl space-y-1">
+          <Heading level={2} className="border-b-0 pb-0 text-2xl font-semibold">
+            {t('insights.approvalDelay.heading')}
+          </Heading>
+          <Text variant="small" muted className="block text-sm leading-relaxed">
+            {t('insights.approvalDelay.description')}
+            <br />
+            {t('insights.approvalDelay.disclaimer')}
+          </Text>
+        </div>
+        <Select
+          modal={false}
+          value={String(sampleSize)}
+          items={sampleOptions}
+          onValueChange={(value) => {
+            if (value) {
+              setSampleSize(Number(value));
+            }
+          }}
+        >
+          <SelectTrigger aria-label={t('aria.sampleSize')} label={t('label.sample')} className="w-full sm:w-44">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent align="start" alignItemWithTrigger={false}>
+            {sampleOptions.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {tracker.error ? (
+        <Text variant="small" className="text-destructive">
+          {t('insights.approvalDelay.error', { message: tracker.error.message })}
+        </Text>
+      ) : (
+        <ChartPanel isLoading={tracker.isLoading} skeletonClassName="h-[260px] w-full rounded-md">
+          {chartData.length === 0 ? (
+            <Text variant="small" muted className="text-sm">
+              {t('insights.approvalDelay.empty')}
+            </Text>
+          ) : (
+            <ApprovalDelayChart data={chartData} />
+          )}
+        </ChartPanel>
+      )}
+    </section>
+  );
+}

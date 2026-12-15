@@ -2,7 +2,12 @@ import { useMemo } from 'react';
 
 import { getPositiveDiffMs } from '@/lib/utils';
 import type { Project } from '@/types/modrinth';
-import type { ProjectTypeFilter, PublicationDelayBuckets, PublicationTrackerItem } from '@/types/types';
+import type {
+  ProjectTypeApprovalDelayItem,
+  ProjectTypeFilter,
+  PublicationDelayBuckets,
+  PublicationTrackerItem,
+} from '@/types/types';
 
 import { useModrinthEarliestVersions, useModrinthProjects, useModrinthSearch } from './useProjects';
 
@@ -125,6 +130,44 @@ export function useModrinthPublicationTracker(limit = 20, projectType: ProjectTy
 
   return {
     ...computed,
+    isLoading,
+    error,
+    dataUpdatedAt,
+  };
+}
+
+export function useModrinthApprovalDelayByType(limit = 50) {
+  const mod = useModrinthPublicationTracker(limit, 'mod');
+  const modpack = useModrinthPublicationTracker(limit, 'modpack');
+  const resourcepack = useModrinthPublicationTracker(limit, 'resourcepack');
+  const shader = useModrinthPublicationTracker(limit, 'shader');
+  const plugin = useModrinthPublicationTracker(limit, 'plugin');
+  const datapack = useModrinthPublicationTracker(limit, 'datapack');
+
+  const trackers = [
+    { type: 'mod', tracker: mod },
+    { type: 'modpack', tracker: modpack },
+    { type: 'resourcepack', tracker: resourcepack },
+    { type: 'shader', tracker: shader },
+    { type: 'plugin', tracker: plugin },
+    { type: 'datapack', tracker: datapack },
+  ] as const;
+
+  const items: ProjectTypeApprovalDelayItem[] = trackers.map(({ type, tracker }) => ({
+    type,
+    medianMs: tracker.medianMs,
+    p90Ms: tracker.p90Ms,
+    sampleSize: tracker.sampleSize,
+    requestedSampleSize: limit,
+    isLoading: tracker.isLoading,
+  }));
+
+  const isLoading = trackers.some(({ tracker }) => tracker.isLoading);
+  const error = trackers.find(({ tracker }) => tracker.error)?.tracker.error ?? null;
+  const dataUpdatedAt = Math.max(...trackers.map(({ tracker }) => tracker.dataUpdatedAt));
+
+  return {
+    items,
     isLoading,
     error,
     dataUpdatedAt,

@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from 'cn';
-import { ArrowDown, ArrowUp, ArrowUpDown, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, X } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 
@@ -123,19 +123,25 @@ export function BucketProjectsCard({ label, color, entries, showType = false, on
         </Button>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto border-t border-border">
-        <Table containerClassName="overflow-visible" aria-label={label}>
+      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto border-t border-border">
+        <Table containerClassName="overflow-visible" className="table-fixed" aria-label={label}>
           <TableHeader className="sticky top-0 z-10 bg-card">
             <TableRow>
-              <TableHead aria-sort={getAriaSort('title')} className="h-9 py-2 pr-2">
+              <TableHead
+                aria-sort={getAriaSort('title')}
+                className={cn('h-9 py-2 pr-2', showType ? 'w-[44%]' : 'w-[68%]')}
+              >
                 {renderSortButton('title', t('insights.publication.column.project'))}
               </TableHead>
               {showType && (
-                <TableHead aria-sort={getAriaSort('type')} className="h-9 w-[120px] py-2 pr-2">
+                <TableHead aria-sort={getAriaSort('type')} className="h-9 w-[28%] py-2 pr-2">
                   {renderSortButton('type', t('insights.publication.column.type'))}
                 </TableHead>
               )}
-              <TableHead aria-sort={getAriaSort('delay')} className="h-9 w-[96px] py-2 pl-2">
+              <TableHead
+                aria-sort={getAriaSort('delay')}
+                className={cn('h-9 py-2 pl-2', showType ? 'w-[28%]' : 'w-[32%]')}
+              >
                 {renderSortButton('delay', t('insights.publication.column.time'), 'right')}
               </TableHead>
             </TableRow>
@@ -147,16 +153,22 @@ export function BucketProjectsCard({ label, color, entries, showType = false, on
 
               return (
                 <TableRow key={item.hit.project_id} className="align-middle">
-                  <TableCell className="py-2.5 pr-2">
+                  <TableCell className="max-w-0 overflow-hidden py-2.5 pr-2">
                     <Link
                       href={`/project/${slug}`}
-                      className="block truncate text-sm font-medium text-foreground hover:underline"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex min-w-0 items-center gap-1 text-sm font-medium text-foreground hover:underline"
                     >
-                      {item.hit.title}
+                      <span className="min-w-0 truncate">{item.hit.title}</span>
+                      <ArrowUpRight
+                        className="size-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground"
+                        aria-hidden="true"
+                      />
                     </Link>
                   </TableCell>
                   {showType && (
-                    <TableCell className="py-2.5 pr-2">
+                    <TableCell className="overflow-hidden py-2.5 pr-2">
                       <Badge
                         variant="outline"
                         title={typeLabel}

@@ -5,6 +5,7 @@ import { Paragraph } from '@/components/typography/paragraph';
 import { useT } from '@/i18n/utils';
 
 import { ActivitySection } from './activity-section';
+import { ApprovalDelayByTypeSection } from './approval-delay/approval-delay-by-type-section';
 import { CreationTrendSection } from './creation-trend-section';
 import { LoadersSection } from './loaders-section';
 import { ProjectTypesSection } from './project-types-section';
@@ -20,6 +21,7 @@ export function InsightsPage() {
     { id: 'creation-trend', label: t('insights.creation.heading') },
     { id: 'activity', label: t('insights.activity.heading') },
     { id: 'version-support', label: t('stats.versionSupport.heading') },
+    { id: 'approval-delay', label: t('insights.approvalDelay.heading') },
     { id: 'publication-times', label: t('insights.publication.heading') },
   ];
 
@@ -54,6 +56,7 @@ export function InsightsPage() {
       <CreationTrendSection />
       <ActivitySection />
       <VersionSupportSection />
+      <ApprovalDelayByTypeSection />
       <PublicationTimesSection />
     </div>
   );

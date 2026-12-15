@@ -47,6 +47,15 @@ export interface ProjectTypeCountItem {
   isLoading: boolean;
 }
 
+export interface ProjectTypeApprovalDelayItem {
+  type: BaseProjectType;
+  medianMs: number | null;
+  p90Ms: number | null;
+  sampleSize: number;
+  requestedSampleSize: number;
+  isLoading: boolean;
+}
+
 export type LoaderProjectType = 'mod' | 'modpack' | 'plugin' | 'shader';
 
 export interface LoaderCountItem {

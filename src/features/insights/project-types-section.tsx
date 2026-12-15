@@ -11,16 +11,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useModrinthProjectTypeCounts } from '@/hooks/modrinth/useProjectCounts';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber } from '@/lib/format';
-import type { BaseProjectType } from '@/types/types';
 
-const TYPE_COLORS: Record<BaseProjectType, string> = {
-  mod: '#10b981',
-  resourcepack: '#0ea5e9',
-  datapack: '#f59e0b',
-  modpack: '#8b5cf6',
-  shader: '#f43f5e',
-  plugin: '#14b8a6',
-};
+import { PROJECT_TYPE_COLORS } from './project-type-colors';
 
 export function ProjectTypesSection() {
   const { t, richT } = useT();
@@ -35,7 +27,7 @@ export function ProjectTypesSection() {
       label: t(`categories.${item.type}`),
       count,
       summary: `${formatCompactNumber(count)} (${shareLabel})`,
-      fill: TYPE_COLORS[item.type],
+      fill: PROJECT_TYPE_COLORS[item.type],
     };
   });
 
