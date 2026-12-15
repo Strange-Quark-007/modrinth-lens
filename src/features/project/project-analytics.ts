@@ -18,6 +18,16 @@ export interface GroupedVersionDownloadsRow {
   [loader: string]: string | number;
 }
 
+export interface VersionDownloadsTrendPoint {
+  versionNumber: string;
+  totalDownloads: number;
+  datePublished: string;
+  mcSummary: string;
+  mcVersions: string;
+  gameVersions: string[];
+  loaders: string[];
+}
+
 export interface ProjectVersionAnalytics {
   totalVersions: number;
   releaseCount: number;
@@ -25,6 +35,7 @@ export interface ProjectVersionAnalytics {
   alphaCount: number;
   mostDownloadedVersion: ProjectVersionDownloadItem | null;
   groupedVersionDownloads: GroupedVersionDownloadsRow[];
+  versionTrend: VersionDownloadsTrendPoint[];
   loaderKeys: string[];
 }
 
@@ -33,6 +44,9 @@ interface VersionGroup {
   totalDownloads: number;
   gameVersions: Set<string>;
   loaderDownloads: Map<string, number>;
+  loaders: Set<string>;
+  earliestDate: string | null;
+  earliestDateMs: number;
 }
 
 function getVersionLoaderKey(loaders: string[] | undefined): string {
@@ -40,6 +54,14 @@ function getVersionLoaderKey(loaders: string[] | undefined): string {
     return 'other';
   }
   return loaders[0];
+}
+
+function summarizeMcVersions(gameVersions: Set<string>): { mcSummary: string; mcVersions: string } {
+  const mcList = Array.from(gameVersions);
+  return {
+    mcSummary: formatGameVersionSummary(mcList) ?? '',
+    mcVersions: mcList.length > 4 ? `${mcList.slice(0, 4).join(', ')} (+${mcList.length - 4})` : mcList.join(', '),
+  };
 }
 
 export function computeProjectVersionAnalytics(versions: Version[]): ProjectVersionAnalytics {
@@ -75,6 +97,7 @@ export function computeProjectVersionAnalytics(versions: Version[]): ProjectVers
   for (const version of versions) {
     const versionNumber = version.version_number || version.name || version.id;
     const loaderKey = getVersionLoaderKey(version.loaders);
+    const dateMs = Date.parse(version.date_published);
     let entry = byVersionNumber.get(versionNumber);
     if (!entry) {
       entry = {
@@ -82,6 +105,9 @@ export function computeProjectVersionAnalytics(versions: Version[]): ProjectVers
         totalDownloads: 0,
         gameVersions: new Set<string>(),
         loaderDownloads: new Map<string, number>(),
+        loaders: new Set<string>(),
+        earliestDate: Number.isNaN(dateMs) ? null : version.date_published,
+        earliestDateMs: Number.isNaN(dateMs) ? Number.POSITIVE_INFINITY : dateMs,
       };
       byVersionNumber.set(versionNumber, entry);
     }
@@ -89,6 +115,13 @@ export function computeProjectVersionAnalytics(versions: Version[]): ProjectVers
     entry.totalDownloads += version.downloads;
     for (const gv of version.game_versions ?? []) {
       entry.gameVersions.add(gv);
+    }
+    for (const loader of version.loaders ?? []) {
+      entry.loaders.add(loader);
+    }
+    if (!Number.isNaN(dateMs) && dateMs < entry.earliestDateMs) {
+      entry.earliestDateMs = dateMs;
+      entry.earliestDate = version.date_published;
     }
     if (version.downloads > 0) {
       entry.loaderDownloads.set(loaderKey, (entry.loaderDownloads.get(loaderKey) ?? 0) + version.downloads);
@@ -111,10 +144,7 @@ export function computeProjectVersionAnalytics(versions: Version[]): ProjectVers
   const loaderKeys = Array.from(loaderSet);
 
   const groupedVersionDownloads: GroupedVersionDownloadsRow[] = topGroups.map((group) => {
-    const mcList = Array.from(group.gameVersions);
-    const mcSummary = formatGameVersionSummary(mcList) ?? '';
-    const mcVersions =
-      mcList.length > 4 ? `${mcList.slice(0, 4).join(', ')} (+${mcList.length - 4})` : mcList.join(', ');
+    const { mcSummary, mcVersions } = summarizeMcVersions(group.gameVersions);
     const row: GroupedVersionDownloadsRow = {
       versionNumber: group.versionNumber,
       mcSummary,
@@ -130,6 +160,22 @@ export function computeProjectVersionAnalytics(versions: Version[]): ProjectVers
     return row;
   });
 
+  const versionTrend: VersionDownloadsTrendPoint[] = Array.from(byVersionNumber.values())
+    .filter((group) => group.earliestDate !== null)
+    .sort((a, b) => a.earliestDateMs - b.earliestDateMs)
+    .map((group) => {
+      const { mcSummary, mcVersions } = summarizeMcVersions(group.gameVersions);
+      return {
+        versionNumber: group.versionNumber,
+        totalDownloads: group.totalDownloads,
+        datePublished: group.earliestDate ?? '',
+        mcSummary,
+        mcVersions,
+        gameVersions: Array.from(group.gameVersions),
+        loaders: Array.from(group.loaders),
+      };
+    });
+
   return {
     totalVersions: versions.length,
     releaseCount,
@@ -137,6 +183,7 @@ export function computeProjectVersionAnalytics(versions: Version[]): ProjectVers
     alphaCount,
     mostDownloadedVersion,
     groupedVersionDownloads,
+    versionTrend,
     loaderKeys,
   };
 }

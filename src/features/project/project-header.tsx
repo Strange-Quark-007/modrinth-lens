@@ -1,12 +1,14 @@
 'use client';
 
 import { cn } from 'cn';
-import { ArrowUpRight, Box, Calendar, Download, Heart, User as UserIcon } from 'lucide-react';
+import { ArrowUpRight, Box, Calendar, Download, Heart, History, User as UserIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
 
 import { isKnownPlatformTag } from '@/components/icons/platform-icons';
 import { LoaderBadge, ProjectTypeBadge } from '@/components/project/platform-badges';
+import { ProjectTimelineModal } from '@/components/project/timeline-modal/project-timeline-modal';
 import { Heading } from '@/components/typography/heading';
 import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Paragraph } from '@/components/typography/paragraph';
@@ -30,6 +32,7 @@ const AVATAR_CLASS = 'size-20 rounded-lg';
 
 export function ProjectHeader({ slug, project, members, isLoading }: ProjectHeaderProps) {
   const { t } = useT();
+  const [timelineOpen, setTimelineOpen] = useState(false);
   const loaderTags = useModrinthLoaderTags();
   const projectType = project?.project_type ?? 'mod';
   const modrinthUrl = `${MODRINTH_URL}/${projectType}/${encodeURIComponent(project?.slug ?? slug)}`;
@@ -59,7 +62,16 @@ export function ProjectHeader({ slug, project, members, isLoading }: ProjectHead
             <>
               <Skeleton className="h-7 w-56" />
               <Skeleton className="h-4 w-80" />
-              <Skeleton className="h-4 w-64" />
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <Skeleton className="h-6 w-20 rounded-full" />
+                <Skeleton className="h-6 w-16 rounded-full" />
+                <Skeleton className="h-6 w-24 rounded-full" />
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-16" />
+                <Skeleton className="h-4 w-20" />
+              </div>
             </>
           ) : (
             <>
@@ -72,10 +84,10 @@ export function ProjectHeader({ slug, project, members, isLoading }: ProjectHead
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                 {project &&
                   getProjectTypeTags(project, loaderTags.data ?? undefined).map((type) => (
-                    <ProjectTypeBadge key={type} type={type} />
+                    <ProjectTypeBadge key={type} type={type} surface="card" />
                   ))}
                 {loaders.map((tag) => (
-                  <LoaderBadge key={tag} tag={tag} />
+                  <LoaderBadge key={tag} tag={tag} surface="card" />
                 ))}
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-xs text-muted-foreground">
@@ -108,14 +120,23 @@ export function ProjectHeader({ slug, project, members, isLoading }: ProjectHead
         </div>
       </div>
 
-      <Button
-        variant="outline"
-        nativeButton={false}
-        render={<a href={modrinthUrl} target="_blank" rel="noopener noreferrer" />}
-      >
-        {t('label.viewOnModrinth')}
-        <ArrowUpRight className="size-4" />
-      </Button>
+      <div className="flex shrink-0 flex-col gap-2">
+        <Button
+          variant="outline"
+          nativeButton={false}
+          render={<a href={modrinthUrl} target="_blank" rel="noopener noreferrer" />}
+        >
+          {t('label.viewOnModrinth')}
+          <ArrowUpRight className="size-4" />
+        </Button>
+
+        <Button type="button" size="lg" disabled={!project} onClick={() => setTimelineOpen(true)}>
+          <History className="size-4" aria-hidden="true" />
+          {t('project.timelineCta')}
+        </Button>
+      </div>
+
+      {project ? <ProjectTimelineModal project={project} open={timelineOpen} onOpenChange={setTimelineOpen} /> : null}
     </section>
   );
 }

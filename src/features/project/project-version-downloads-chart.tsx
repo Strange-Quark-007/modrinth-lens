@@ -3,6 +3,7 @@ import { Bar, BarChart, CartesianGrid, ReferenceArea, XAxis, YAxis } from 'recha
 import { CHART_AXIS_TICK, ChartPanel } from '@/components/charts/chart-panel';
 import { getPlatformColor, getPlatformLabel } from '@/components/icons/platform-icons';
 import { Heading } from '@/components/typography/heading';
+import { Text } from '@/components/typography/text';
 import { type ChartConfig, ChartContainer, ChartTooltip } from '@/components/ui/chart';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber, formatFullNumber } from '@/lib/format';
@@ -31,6 +32,7 @@ function getLoaderSeriesColor(loaderKey: string, idx: number): string {
 
 interface ProjectVersionDownloadsChartProps {
   analytics: ProjectVersionAnalytics;
+  isLoading: boolean;
 }
 
 interface VersionAxisTickPayload {
@@ -43,7 +45,7 @@ interface VersionAxisTickProps {
   payload?: VersionAxisTickPayload;
 }
 
-export function ProjectVersionDownloadsChart({ analytics }: ProjectVersionDownloadsChartProps) {
+export function ProjectVersionDownloadsChart({ analytics, isLoading }: ProjectVersionDownloadsChartProps) {
   const { t } = useT();
   const loaderSeries = analytics.loaderKeys.map((key, idx) => ({
     key,
@@ -64,11 +66,22 @@ export function ProjectVersionDownloadsChart({ analytics }: ProjectVersionDownlo
   const hasVersionChart = analytics.groupedVersionDownloads.length >= 2 || loaderSeries.length > 1;
 
   if (!hasVersionChart || analytics.groupedVersionDownloads.length === 0) {
-    return null;
+    return (
+      <section className="space-y-4">
+        <Heading level={2} className="border-b-0 pb-0 text-xl font-semibold">
+          {t('project.downloadsByVersion.heading')}
+        </Heading>
+        <ChartPanel isLoading={isLoading} skeletonClassName="h-[260px] w-full rounded-md">
+          <Text variant="small" muted className="text-sm">
+            {t('project.downloadsByVersion.empty')}
+          </Text>
+        </ChartPanel>
+      </section>
+    );
   }
 
   return (
-    <section className="space-y-4 border-t border-border pt-8">
+    <section className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <Heading level={2} className="border-b-0 pb-0 text-xl font-semibold">
           {t('project.downloadsByVersion.heading')}

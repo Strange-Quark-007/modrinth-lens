@@ -5,6 +5,16 @@ export interface ApiClientConfig {
   defaultStaleTime?: number;
 }
 
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
 export function createApiClient({ baseUrl = '', defaultStaleTime }: ApiClientConfig = {}) {
   async function fetcher<T>(endpoint: string, options?: RequestInit): Promise<T | null> {
     const { method = 'GET', ...rest } = options || {};
@@ -15,7 +25,7 @@ export function createApiClient({ baseUrl = '', defaultStaleTime }: ApiClientCon
         const errorData = await res.json();
         errorMsg = errorData.message || errorMsg;
       } catch {}
-      throw new Error(errorMsg);
+      throw new ApiError(errorMsg, res.status);
     }
 
     const text = await res.text();

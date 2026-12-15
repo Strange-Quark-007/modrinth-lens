@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { ApiError } from '@/lib/api-client';
 import type { Project, SearchResults, Statistics, TeamMember, Version } from '@/types/modrinth';
 import type { ModrinthSearchParams } from '@/types/types';
 
@@ -84,6 +85,12 @@ export function useModrinthProject(idOrSlug: string) {
   return useModrinthQuery<Project>(modrinthKeys.project(trimmed), `/v2/project/${encodeURIComponent(trimmed)}`, {
     staleTime: CACHE_TTL.TEN_MINUTES,
     enabled: trimmed.length > 0,
+    retry: (failureCount, error) => {
+      if (error instanceof ApiError && error.status === 404) {
+        return false;
+      }
+      return failureCount < 3;
+    },
   });
 }
 

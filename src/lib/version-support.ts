@@ -14,6 +14,11 @@ export interface AuthorVersionSupport {
   uniformProjectType: string | null;
 }
 
+export interface MinecraftRelease {
+  version: string;
+  date: string;
+}
+
 const RELEASE_VERSION_RE = /^(\d+\.\d+)(?:\.\d+)*$/;
 
 /**
@@ -169,6 +174,35 @@ export function getRecentReleaseSeries(tags: GameVersionTag[] | null | undefined
       date: earliestDate,
       seriesVersions,
     }));
+}
+
+/**
+ * Return the most recent major stable releases, newest first.
+ *
+ * `major` is Modrinth's featured-version flag. Filtering on it keeps the list
+ * aligned with real drops across both the 26.x scheme and individual 1.21.x
+ * updates, without hardcoding version numbers or dates.
+ */
+export function getRecentMajorReleases(tags: GameVersionTag[] | null | undefined, count = 6): MinecraftRelease[] {
+  if (!tags || tags.length === 0 || count <= 0) {
+    return [];
+  }
+
+  const releases: Array<MinecraftRelease & { dateMs: number }> = [];
+  for (const tag of tags) {
+    if (tag.version_type !== 'release' || !tag.major) {
+      continue;
+    }
+    const dateMs = Date.parse(tag.date);
+    if (Number.isNaN(dateMs)) {
+      continue;
+    }
+    releases.push({ version: tag.version, date: tag.date, dateMs });
+  }
+
+  releases.sort((a, b) => b.dateMs - a.dateMs);
+
+  return releases.slice(0, count).map(({ version, date }) => ({ version, date }));
 }
 
 /**

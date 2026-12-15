@@ -1,9 +1,8 @@
 'use client';
 
-import { useParams } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { useMemo } from 'react';
 
-import { buildTimelineSteps } from '@/components/project/timeline-modal/build-timeline-steps';
 import { calculateProjectTimeline } from '@/components/project/timeline-modal/timeline-calculations';
 import { Text } from '@/components/typography/text';
 import {
@@ -13,12 +12,14 @@ import {
 } from '@/hooks/modrinth/useProjects';
 import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
+import { ApiError } from '@/lib/api-client';
 import { getLatestGameVersion } from '@/lib/version-support';
 
 import { computeProjectVersionAnalytics } from './project-analytics';
+import { ProjectDownloadsTrendChart } from './project-downloads-trend-chart';
 import { ProjectHeader } from './project-header';
+import { ProjectReleaseLagSection } from './project-release-lag-section';
 import { ProjectStatsCards } from './project-stats-cards';
-import { ProjectTimelineSection } from './project-timeline-section';
 import { ProjectVersionDownloadsChart } from './project-version-downloads-chart';
 
 interface ProjectRouteParams extends Record<string, string | string[]> {
@@ -28,7 +29,7 @@ interface ProjectRouteParams extends Record<string, string | string[]> {
 export function ProjectPage() {
   const params = useParams<ProjectRouteParams>();
   const slug = params.slug ? decodeURIComponent(params.slug) : '';
-  const { t, richT } = useT();
+  const { t } = useT();
   const nowMs = useNowMs();
 
   const projectQuery = useModrinthProject(slug);
@@ -43,17 +44,16 @@ export function ProjectPage() {
 
   const analytics = useMemo(() => computeProjectVersionAnalytics(versionsQuery.data ?? []), [versionsQuery.data]);
 
-  const steps = useMemo(
-    () => (project && timeline ? buildTimelineSteps({ project, timeline, t, richT }) : []),
-    [project, timeline, t, richT]
-  );
-
   const isLoading = projectQuery.isLoading;
   const isVersionsLoading = versionsQuery.isLoading;
   const latestGameVersion = project ? getLatestGameVersion(project.game_versions) : null;
 
+  if (projectQuery.error instanceof ApiError && projectQuery.error.status === 404) {
+    notFound();
+  }
+
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-8 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-7xl space-y-10 px-4 py-6 sm:px-6 lg:px-8">
       {projectQuery.error && (
         <Text
           as="p"
@@ -64,27 +64,37 @@ export function ProjectPage() {
         </Text>
       )}
 
+      {versionsQuery.error && (
+        <Text
+          as="p"
+          variant="small"
+          className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-destructive"
+        >
+          {t('timeline.error', { message: versionsQuery.error.message })}
+        </Text>
+      )}
+
       <ProjectHeader slug={slug} project={project} members={membersQuery.data} isLoading={isLoading} />
 
       <ProjectStatsCards
         project={project}
         analytics={analytics}
         latestGameVersion={latestGameVersion}
+        timeline={timeline}
         isLoading={isLoading}
         isVersionsLoading={isVersionsLoading}
         nowMs={nowMs}
       />
 
-      <ProjectTimelineSection
+      <ProjectReleaseLagSection
         project={project}
-        timeline={timeline}
-        steps={steps}
-        isLoading={isLoading}
-        isVersionsLoading={isVersionsLoading}
-        error={versionsQuery.error}
+        versions={versionsQuery.data ?? []}
+        isLoading={isLoading || isVersionsLoading}
       />
 
-      <ProjectVersionDownloadsChart analytics={analytics} />
+      <ProjectDownloadsTrendChart analytics={analytics} isLoading={isVersionsLoading} />
+
+      <ProjectVersionDownloadsChart analytics={analytics} isLoading={isVersionsLoading} />
     </div>
   );
 }

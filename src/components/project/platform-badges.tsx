@@ -5,13 +5,20 @@ import { Badge } from '@/components/ui/badge';
 
 const PLATFORM_BADGE_CLASS = 'h-6 rounded-full px-2.5 text-xs';
 
-interface ProjectTypeBadgeProps {
-  type: string;
+type BadgeSurface = 'card' | 'secondary';
+
+function getSurfaceClass(surface: BadgeSurface): string {
+  return surface === 'card' ? 'bg-card' : 'bg-secondary';
 }
 
-export function ProjectTypeBadge({ type }: ProjectTypeBadgeProps) {
+interface ProjectTypeBadgeProps {
+  type: string;
+  surface?: BadgeSurface;
+}
+
+export function ProjectTypeBadge({ type, surface = 'secondary' }: ProjectTypeBadgeProps) {
   return (
-    <Badge variant="outline" className={cn(PLATFORM_BADGE_CLASS, 'border-border bg-secondary')}>
+    <Badge variant="outline" className={cn(PLATFORM_BADGE_CLASS, 'border-border', getSurfaceClass(surface))}>
       {getPlatformLabel(type)}
     </Badge>
   );
@@ -19,16 +26,17 @@ export function ProjectTypeBadge({ type }: ProjectTypeBadgeProps) {
 
 interface LoaderBadgeProps {
   tag: string;
+  surface?: BadgeSurface;
 }
 
-export function LoaderBadge({ tag }: LoaderBadgeProps) {
+export function LoaderBadge({ tag, surface = 'secondary' }: LoaderBadgeProps) {
   const color = getPlatformColor(tag);
 
   return (
     <Badge
       variant="outline"
       style={color ? { color } : undefined}
-      className={cn(PLATFORM_BADGE_CLASS, 'gap-1.5 bg-secondary [&>svg]:size-4!')}
+      className={cn(PLATFORM_BADGE_CLASS, 'gap-1.5', getSurfaceClass(surface), '[&>svg]:size-4!')}
     >
       <PlatformIcon tag={tag} className="size-4 shrink-0" />
       {getPlatformLabel(tag)}

@@ -1,7 +1,7 @@
 import { useQueries } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import { getLatestStableRelease, getRecentReleaseSeries } from '@/lib/version-support';
+import { getLatestStableRelease, getRecentMajorReleases, getRecentReleaseSeries } from '@/lib/version-support';
 import type { GameVersionTag, SearchResults } from '@/types/modrinth';
 import type { ProjectTypeFilter, RecentVersionSupportItem } from '@/types/types';
 
@@ -26,6 +26,18 @@ export function useModrinthLatestGameVersion() {
     isError: query.isError,
     error: query.error,
     dataUpdatedAt: query.dataUpdatedAt,
+  };
+}
+
+export function useMinecraftMajorReleases(count = 6) {
+  const query = useModrinthQuery<GameVersionTag[]>(modrinthKeys.gameVersions(), '/v2/tag/game_version');
+  const releases = useMemo(() => getRecentMajorReleases(query.data, count), [query.data, count]);
+
+  return {
+    releases,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    error: query.error,
   };
 }
 
