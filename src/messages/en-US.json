@@ -41,8 +41,16 @@
   "explorer.row.versionsTitle": "{count} published versions",
   "explorer.title": "Project Explorer",
 
+  "footer.activeDevelopment": "In active development",
   "footer.apiDocs": "Modrinth API",
-  "footer.disclaimer": "{appName} · Not affiliated with Modrinth. Live figures come directly from Modrinth's public API.",
+  "footer.copyright": "© 2026 {name}",
+  "footer.creatorAria": "{name} on GitHub",
+  "footer.developedBy": "Developed by",
+  "footer.disclaimer": "{appName} · Not affiliated with Modrinth.",
+  "footer.github": "GitHub",
+  "footer.issues": "Report an issue",
+  "footer.legalDisclaimer": "DISCLAIMER: All metrics, timelines, and durations displayed on this site are computed solely from publicly accessible endpoints of the Modrinth API. Approval durations represent elapsed time between recorded timestamps and do not measure, reflect, or estimate active moderation queue or review times.",
+  "footer.openSource": "Proudly Open Source",
 
   "hero.cta.secondary": "Browse Explorer",
   "hero.description": "Publication timelines, project activity, and live statistics from across Modrinth.",
