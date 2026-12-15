@@ -36,7 +36,7 @@ interface ApprovalDelayChartProps {
 
 export function ApprovalDelayChart({ data }: ApprovalDelayChartProps) {
   const { t } = useT();
-  const chartHeight = Math.max(160, data.length * 40 + 24);
+  const chartHeight = 6 * 40 + 24;
 
   return (
     <ChartContainer config={CHART_CONFIG} style={{ height: chartHeight }} className="w-full">

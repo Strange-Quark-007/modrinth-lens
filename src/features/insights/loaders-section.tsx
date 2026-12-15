@@ -62,6 +62,7 @@ function LoaderBarChart({ title, items, isLoading, onBarClick, minSharePercent =
     <HorizontalBarChart
       title={title}
       data={chartData}
+      height={240}
       isLoading={isLoading}
       onBarClick={onBarClick ? (datum) => onBarClick(datum.loader) : undefined}
     />

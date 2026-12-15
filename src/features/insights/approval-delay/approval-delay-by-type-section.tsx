@@ -79,7 +79,7 @@ export function ApprovalDelayByTypeSection() {
           {t('insights.approvalDelay.error', { message: tracker.error.message })}
         </Text>
       ) : (
-        <ChartPanel isLoading={tracker.isLoading} skeletonClassName="h-[260px] w-full rounded-md">
+        <ChartPanel isLoading={tracker.isLoading} skeletonClassName="h-[264px] w-full rounded-md">
           {chartData.length === 0 ? (
             <Text variant="small" muted className="text-sm">
               {t('insights.approvalDelay.empty')}
