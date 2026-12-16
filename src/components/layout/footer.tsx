@@ -32,15 +32,6 @@ export async function Footer() {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-1 gap-y-2 text-sm text-muted-foreground lg:justify-center">
-            <a
-              href="https://docs.modrinth.com/api/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={FOOTER_LINK_CLASS}
-            >
-              {t('footer.apiDocs')}
-            </a>
-            <Dot className="size-4 shrink-0" aria-hidden="true" />
             <span>{t('footer.openSource')}</span>
             <Dot className="size-4 shrink-0" aria-hidden="true" />
             <Link
@@ -55,6 +46,15 @@ export async function Footer() {
             <Link href={ISSUES_URL} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK_CLASS}>
               {t('footer.issues')}
             </Link>
+            <Dot className="size-4 shrink-0" aria-hidden="true" />
+            <a
+              href="https://docs.modrinth.com/api/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={FOOTER_LINK_CLASS}
+            >
+              {t('footer.apiDocs')}
+            </a>
           </div>
 
           <Text as="p" variant="small" muted className="lg:text-right">

@@ -82,7 +82,7 @@
   "explorer.title": "Project Explorer",
 
   "footer.activeDevelopment": "In active development",
-  "footer.apiDocs": "Modrinth API",
+  "footer.apiDocs": "Powered by Modrinth API",
   "footer.copyright": "© 2026 {name}",
   "footer.creatorAria": "{name} on GitHub",
   "footer.developedBy": "Developed by",
