@@ -1,7 +1,8 @@
+import { useQueries } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { getPositiveDiffMs } from '@/lib/utils';
-import type { Project } from '@/types/modrinth';
+import type { Project, ProjectResult, SearchResults } from '@/types/modrinth';
 import type {
   ProjectTypeApprovalDelayItem,
   ProjectTypeFilter,
@@ -9,7 +10,11 @@ import type {
   PublicationTrackerItem,
 } from '@/types/types';
 
-import { useModrinthEarliestVersions, useModrinthProjects, useModrinthSearch } from './useProjects';
+import { buildModrinthSearchUrl, CACHE_TTL, modrinthFetcher } from './client';
+import { modrinthKeys } from './query-keys';
+import { useModrinthEarliestVersions, useModrinthProjects } from './useProjects';
+
+const SEARCH_PAGE_SIZE = 100;
 
 function getPercentile(sorted: number[], p: number): number | null {
   if (sorted.length === 0) {
@@ -58,15 +63,40 @@ function bucketDelays(delays: number[]): PublicationDelayBuckets {
 }
 
 export function useModrinthPublicationTracker(limit = 20, projectType: ProjectTypeFilter = 'all') {
-  const searchQuery = useModrinthSearch({
-    query: '',
-    projectType,
-    index: 'newest',
-    offset: 0,
-    limit,
+  const pageCount = Math.max(1, Math.ceil(limit / SEARCH_PAGE_SIZE));
+  const searchQueries = useQueries({
+    queries: Array.from({ length: pageCount }, (_, pageIndex) => {
+      const offset = pageIndex * SEARCH_PAGE_SIZE;
+      const params = {
+        query: '',
+        projectType,
+        index: 'newest' as const,
+        offset,
+        limit: Math.min(SEARCH_PAGE_SIZE, limit - offset),
+      };
+      return {
+        queryKey: modrinthKeys.search(params),
+        queryFn: () => modrinthFetcher<SearchResults>(buildModrinthSearchUrl(params)),
+        staleTime: CACHE_TTL.ONE_HOUR,
+      };
+    }),
   });
 
-  const hits = useMemo(() => searchQuery.data?.hits ?? [], [searchQuery.data]);
+  // Search caps at 100 hits per request, so a 200 sample spans two pages.
+  const hits = useMemo(() => {
+    const seen = new Set<string>();
+    const items: ProjectResult[] = [];
+    for (const query of searchQueries) {
+      for (const hit of query.data?.hits ?? []) {
+        if (!seen.has(hit.project_id)) {
+          seen.add(hit.project_id);
+          items.push(hit);
+        }
+      }
+    }
+    return items.slice(0, limit);
+  }, [searchQueries, limit]);
+
   const projectIds = useMemo(() => hits.map((h) => h.project_id), [hits]);
   const projectsQuery = useModrinthProjects(projectIds);
   const projects = useMemo(() => projectsQuery.data ?? [], [projectsQuery.data]);
@@ -124,9 +154,12 @@ export function useModrinthPublicationTracker(limit = 20, projectType: ProjectTy
   }, [hits, projects, earliestVersionsQuery.earliestByProjectId]);
 
   const isLoading =
-    searchQuery.isLoading || (projectIds.length > 0 && projectsQuery.isLoading) || earliestVersionsQuery.isLoading;
-  const error = searchQuery.error ?? projectsQuery.error ?? earliestVersionsQuery.error ?? null;
-  const dataUpdatedAt = Math.max(searchQuery.dataUpdatedAt, projectsQuery.dataUpdatedAt);
+    searchQueries.some((query) => query.isLoading) ||
+    (projectIds.length > 0 && projectsQuery.isLoading) ||
+    earliestVersionsQuery.isLoading;
+  const error =
+    searchQueries.find((query) => query.error)?.error ?? projectsQuery.error ?? earliestVersionsQuery.error ?? null;
+  const dataUpdatedAt = Math.max(...searchQueries.map((query) => query.dataUpdatedAt), projectsQuery.dataUpdatedAt);
 
   return {
     ...computed,

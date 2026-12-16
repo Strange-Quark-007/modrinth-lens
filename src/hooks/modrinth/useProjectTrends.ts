@@ -15,7 +15,7 @@ import {
 import { modrinthKeys } from './query-keys';
 
 export type ActivityBucketKey = 'last30d' | 'oneTo3m' | 'threeTo6m' | 'sixTo12m' | 'oneTo2y' | 'over2y';
-export type CreationRange = '6m' | '1y' | '2y' | 'all';
+export type CreationRange = '6m' | '1y' | '2y' | '3y' | '5y' | 'all';
 
 export interface CreationTrendPoint {
   key: string;
@@ -211,6 +211,24 @@ function buildCreationPeriods(year: number, month: number, range: CreationRange)
         startSec: Math.floor(start.getTime() / 1000),
         endSec: Math.floor(end.getTime() / 1000),
         isCurrent: offset === 0,
+      });
+    }
+    return periods;
+  }
+
+  if (range === '3y' || range === '5y') {
+    const count = range === '3y' ? 3 : 5;
+    const periods: CreationPeriod[] = [];
+    for (let offset = count - 1; offset >= 0; offset -= 1) {
+      const y = year - offset;
+      const start = new Date(Date.UTC(y, 0, 1));
+      const end = new Date(Date.UTC(y + 1, 0, 1));
+      periods.push({
+        key: String(y),
+        label: String(y),
+        startSec: Math.floor(start.getTime() / 1000),
+        endSec: Math.floor(end.getTime() / 1000),
+        isCurrent: y === year,
       });
     }
     return periods;

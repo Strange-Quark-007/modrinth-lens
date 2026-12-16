@@ -1,4 +1,5 @@
-export const SAMPLE_SIZES = [50, 100] as const;
+export const PUBLICATION_SAMPLE_SIZES = [50, 100, 200] as const;
+export const APPROVAL_DELAY_SAMPLE_SIZES = [50, 100] as const;
 
 export const BUCKET_META = [
   { key: 'under1d', fill: '#10b981', labelKey: 'insights.publication.bucket.under1d' },

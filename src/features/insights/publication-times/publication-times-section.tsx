@@ -12,7 +12,7 @@ import { useT } from '@/i18n/utils';
 import type { ProjectTypeFilter, PublicationDelayBuckets } from '@/types/types';
 
 import { type BucketProjectEntry, BucketProjectsCard } from './bucket-projects-card';
-import { BUCKET_META, SAMPLE_SIZES } from './constants';
+import { BUCKET_META, PUBLICATION_SAMPLE_SIZES } from './constants';
 import { type BucketTypeCounts, PublicationDistributionChart } from './publication-distribution-chart';
 import { PublicationSummaryCards } from './publication-summary-cards';
 
@@ -23,7 +23,7 @@ export function PublicationTimesSection() {
   const [selectedBucket, setSelectedBucket] = useState<keyof PublicationDelayBuckets | null>(null);
 
   const tracker = useModrinthPublicationTracker(sampleSize, selectedType);
-  const sampleOptions = SAMPLE_SIZES.map((value) => ({
+  const sampleOptions = PUBLICATION_SAMPLE_SIZES.map((value) => ({
     value: String(value),
     label: t('label.newestCount', { count: value }),
   }));
@@ -102,7 +102,7 @@ export function PublicationTimesSection() {
             }
           }}
         >
-          <SelectTrigger aria-label={t('aria.sampleSize')} label={t('label.sample')} className="w-full sm:w-44">
+          <SelectTrigger aria-label={t('aria.sampleSize')} label={t('label.sample')} className="w-full sm:w-64">
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>

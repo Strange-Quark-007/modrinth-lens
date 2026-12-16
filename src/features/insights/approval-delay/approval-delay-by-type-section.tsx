@@ -11,7 +11,7 @@ import { useT } from '@/i18n/utils';
 import { formatDurationMs } from '@/lib/format';
 
 import { PROJECT_TYPE_COLORS } from '../project-type-colors';
-import { SAMPLE_SIZES } from '../publication-times/constants';
+import { APPROVAL_DELAY_SAMPLE_SIZES } from '../publication-times/constants';
 
 import { ApprovalDelayChart, type ApprovalDelayDatum } from './approval-delay-chart';
 
@@ -19,7 +19,7 @@ export function ApprovalDelayByTypeSection() {
   const { t } = useT();
   const [sampleSize, setSampleSize] = useState<number>(50);
   const tracker = useModrinthApprovalDelayByType(sampleSize);
-  const sampleOptions = SAMPLE_SIZES.map((value) => ({
+  const sampleOptions = APPROVAL_DELAY_SAMPLE_SIZES.map((value) => ({
     value: String(value),
     label: t('label.newestCount', { count: value }),
   }));
@@ -61,7 +61,7 @@ export function ApprovalDelayByTypeSection() {
             }
           }}
         >
-          <SelectTrigger aria-label={t('aria.sampleSize')} label={t('label.sample')} className="w-full sm:w-44">
+          <SelectTrigger aria-label={t('aria.sampleSize')} label={t('label.sample')} className="w-full sm:w-64">
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>

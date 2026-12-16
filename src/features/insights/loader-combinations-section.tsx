@@ -18,10 +18,10 @@ import type { BaseProjectType } from '@/types/types';
 import { ProjectsBucketCard } from './projects-bucket-card';
 
 const COMBINATION_WINDOWS = [
-  { days: 30, key: '30d' },
-  { days: 60, key: '60d' },
-  { days: 90, key: '90d' },
-  { days: 180, key: '180d' },
+  { days: 30, key: '1m' },
+  { days: 60, key: '2m' },
+  { days: 90, key: '3m' },
+  { days: 180, key: '6m' },
   { days: 365, key: '1y' },
 ] as const;
 
@@ -67,7 +67,6 @@ export function LoaderCombinationsSection() {
     value: String(window.days),
     label: t(`insights.loaderTrends.combination.range.${window.key}`),
   }));
-  const selectedWindowLabel = windowOptions.find((option) => option.value === String(windowDays))?.label ?? '';
   const selectedDatum = selectedKey ? combinationData.find((row) => row.key === selectedKey) : undefined;
 
   return (
@@ -80,7 +79,6 @@ export function LoaderCombinationsSection() {
           <Text variant="small" muted className="block text-sm">
             {t('insights.loaderTrends.combination.description', {
               count: summary ? formatCompactNumber(summary.projectCount) : '…',
-              window: selectedWindowLabel,
             })}
           </Text>
         </div>
@@ -96,7 +94,7 @@ export function LoaderCombinationsSection() {
             }
           }}
         >
-          <SelectTrigger aria-label={t('aria.timeRange')} label={t('label.range')} className="w-full sm:w-44">
+          <SelectTrigger aria-label={t('aria.timeRange')} label={t('label.range')} className="w-full sm:w-64">
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>

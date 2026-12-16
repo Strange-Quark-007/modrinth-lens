@@ -21,7 +21,7 @@ import { useT } from '@/i18n/utils';
 import { formatCompactNumber, formatFullNumber } from '@/lib/format';
 import type { ProjectTypeFilter } from '@/types/types';
 
-const RANGE_OPTIONS: readonly CreationRange[] = ['6m', '1y', '2y', 'all'] as const;
+const RANGE_OPTIONS: readonly CreationRange[] = ['6m', '1y', '2y', '3y', '5y', 'all'] as const;
 
 const CREATION_CHART_CONFIG = {
   count: {
@@ -73,7 +73,7 @@ export function CreationTrendSection() {
             }
           }}
         >
-          <SelectTrigger aria-label={t('aria.timeRange')} label={t('label.range')} className="w-full sm:w-52 md:w-64">
+          <SelectTrigger aria-label={t('aria.timeRange')} label={t('label.range')} className="w-full sm:w-64">
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" alignItemWithTrigger={false}>
