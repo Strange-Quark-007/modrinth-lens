@@ -218,6 +218,31 @@ export function getRecentMajorReleases(tags: GameVersionTag[] | null | undefined
 }
 
 /**
+ * Return the most recent stable Minecraft releases, newest first.
+ */
+export function getRecentStableReleases(tags: GameVersionTag[] | null | undefined, count = 8): MinecraftRelease[] {
+  if (!tags || tags.length === 0 || count <= 0) {
+    return [];
+  }
+
+  const releases: Array<MinecraftRelease & { dateMs: number }> = [];
+  for (const tag of tags) {
+    if (!isStableReleaseTag(tag)) {
+      continue;
+    }
+    const dateMs = Date.parse(tag.date);
+    if (Number.isNaN(dateMs)) {
+      continue;
+    }
+    releases.push({ version: tag.version, date: tag.date, dateMs });
+  }
+
+  releases.sort((a, b) => b.dateMs - a.dateMs);
+
+  return releases.slice(0, count).map(({ version, date }) => ({ version, date }));
+}
+
+/**
  * A project supports the latest version if it lists the exact latest version
  * or any patch in the same major.minor series.
  */

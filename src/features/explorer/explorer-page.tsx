@@ -7,9 +7,10 @@ import { getPlatformLabel } from '@/components/icons/platform-icons';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { useModrinthLoaderTags } from '@/hooks/modrinth/useProjectCounts';
-import { useModrinthGameVersionTags } from '@/hooks/modrinth/useVersionSupport';
+import { useModrinthGameVersionTags, useModrinthLatestGameVersion } from '@/hooks/modrinth/useVersionSupport';
 import { useT } from '@/i18n/utils';
 import { getLoaderNamesForType } from '@/lib/loader-tags';
+import { getRecentStableReleases } from '@/lib/version-support';
 import type {
   LoaderProjectType,
   OpenSourceFilter,
@@ -18,8 +19,9 @@ import type {
   SearchSortIndex,
 } from '@/types/types';
 
+import { parseUpdatedWithinDays } from './contextual-filters';
 import { parseNumericFilter } from './custom-filters';
-import { DISCOVERY_PRESET_IDS, type DiscoveryPresetId } from './discovery-presets';
+import { DISCOVERY_PRESET_IDS, type DiscoveryPresetId, PORT_CANDIDATE_RECENT_RELEASES } from './discovery-presets';
 import { ProjectList } from './project-list';
 import { DEFAULT_EXPLORER_FILTERS, type ExplorerFiltersState, SearchFilters } from './search-filters';
 
@@ -60,6 +62,9 @@ function buildExplorerUrl(filters: ExplorerFiltersState, page: number): string {
   if (filters.preset) {
     params.set('preset', filters.preset);
   }
+  if (filters.omittedFacets.length > 0) {
+    params.set('omit', filters.omittedFacets.join(','));
+  }
   if (filters.downloads?.min.trim()) {
     params.set('dlMin', filters.downloads.min);
   }
@@ -71,6 +76,9 @@ function buildExplorerUrl(filters: ExplorerFiltersState, page: number): string {
   }
   if (filters.follows?.max.trim()) {
     params.set('flMax', filters.follows.max);
+  }
+  if (filters.updatedWithinDays !== null) {
+    params.set('updated', String(filters.updatedWithinDays));
   }
   if (filters.index !== DEFAULT_EXPLORER_FILTERS.index) {
     params.set('sort', filters.index);
@@ -101,10 +109,12 @@ export function ExplorerPage() {
   const rawLoader = searchParams.get('loader');
   const rawVersion = searchParams.get('version');
   const rawPreset = searchParams.get('preset') as DiscoveryPresetId | null;
+  const rawOmit = searchParams.get('omit');
   const rawDlMin = searchParams.get('dlMin');
   const rawDlMax = searchParams.get('dlMax');
   const rawFlMin = searchParams.get('flMin');
   const rawFlMax = searchParams.get('flMax');
+  const rawUpdated = searchParams.get('updated');
   const rawSort = searchParams.get('sort') as SearchSortIndex | null;
   const rawOrder = searchParams.get('order');
   const rawLimit = Number(searchParams.get('limit'));
@@ -126,8 +136,10 @@ export function ExplorerPage() {
       order: rawOrder === 'asc' ? 'asc' : 'desc',
       limit: VALID_LIMITS.has(rawLimit) ? rawLimit : DEFAULT_EXPLORER_FILTERS.limit,
       preset: rawPreset && DISCOVERY_PRESET_IDS.has(rawPreset) ? rawPreset : DEFAULT_EXPLORER_FILTERS.preset,
+      omittedFacets: rawOmit ? rawOmit.split(',').filter(Boolean) : [],
       downloads: parseNumericFilter(rawDlMin, rawDlMax),
       follows: parseNumericFilter(rawFlMin, rawFlMax),
+      updatedWithinDays: parseUpdatedWithinDays(rawUpdated),
     }),
     [
       urlQuery,
@@ -137,10 +149,12 @@ export function ExplorerPage() {
       rawLoader,
       rawVersion,
       rawPreset,
+      rawOmit,
       rawDlMin,
       rawDlMax,
       rawFlMin,
       rawFlMax,
+      rawUpdated,
       rawSort,
       rawOrder,
       rawLimit,
@@ -149,6 +163,12 @@ export function ExplorerPage() {
 
   const loaderTags = useModrinthLoaderTags();
   const gameVersionTags = useModrinthGameVersionTags();
+  const { latestRelease, isLoading: isVersionTagsLoading, error: latestReleaseError } = useModrinthLatestGameVersion();
+  const versionTagsError = gameVersionTags.error ?? latestReleaseError;
+  const recentReleases = useMemo(
+    () => getRecentStableReleases(gameVersionTags.releases, PORT_CANDIDATE_RECENT_RELEASES),
+    [gameVersionTags.releases]
+  );
   const gameVersionOptions = useMemo(() => {
     const options = gameVersionTags.releases.map((tag) => ({ value: tag.version, label: tag.version }));
     if (filters.gameVersion && !options.some((option) => option.value === filters.gameVersion)) {
@@ -220,9 +240,20 @@ export function ExplorerPage() {
         onChange={handleFiltersChange}
         loaderOptions={loaderOptions}
         gameVersionOptions={gameVersionOptions}
+        latestRelease={latestRelease}
+        recentReleases={recentReleases}
       />
 
-      <ProjectList filters={activeFilters} page={page} onPageChange={handlePageChange} />
+      <ProjectList
+        filters={activeFilters}
+        page={page}
+        onPageChange={handlePageChange}
+        onFiltersChange={handleFiltersChange}
+        latestRelease={latestRelease}
+        recentReleases={recentReleases}
+        isVersionTagsLoading={isVersionTagsLoading}
+        versionTagsError={versionTagsError}
+      />
     </div>
   );
 }
