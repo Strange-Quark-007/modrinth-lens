@@ -7,6 +7,8 @@ const COUNT = 'count';
 const PROJECT_TYPE = 'project-type';
 const ACTIVITY = 'activity';
 const CREATION = 'creation';
+const LOADER_CREATION = 'loader-creation';
+const LOADER_COMBINATIONS = 'loader-combinations';
 const VERSION_SUPPORT = 'version-support';
 const VERSION_SUPPORT_ACTIVE = `${VERSION_SUPPORT}-active`;
 
@@ -41,11 +43,13 @@ export const modrinthKeys = {
   activityBuckets: () => key('activity-buckets'),
   activityBucketProjects: (type: string, bucket: string) => key('activity-bucket-projects', type, bucket),
   currentUtc: () => key('current-utc-ym'),
+  loaderCombinations: (type: string, since: number) => key(LOADER_COMBINATIONS, type, since),
 
   count: {
     total: () => countKey('total'),
     projectType: (type: string) => countKey(PROJECT_TYPE, type),
     loader: (type: string, loader: string) => countKey('loader', type, loader),
+    loaderCreation: (type: string, period: string, loader: string) => countKey(LOADER_CREATION, type, period, loader),
     activity: (type: string, bucket: string, since: number) => countKey(ACTIVITY, type, bucket, since),
     downloadTier: (type: string, tier: string) => countKey('download-tier', type, tier),
     creation: (type: string, period: string) => countKey(CREATION, type, period),

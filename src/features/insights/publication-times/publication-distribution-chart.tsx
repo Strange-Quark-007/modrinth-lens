@@ -12,6 +12,7 @@ import {
   ChartPanel,
 } from '@/components/charts/chart-panel';
 import { ChartTooltipCard, ChartTooltipRow } from '@/components/charts/chart-tooltip';
+import { getPlatformLabel } from '@/components/icons/platform-icons';
 import { Text } from '@/components/typography/text';
 import { type ChartConfig, ChartContainer, ChartTooltip, type ChartTooltipContent } from '@/components/ui/chart';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -31,12 +32,15 @@ const HISTOGRAM_CONFIG = {
   },
 } satisfies ChartConfig;
 
+export type BucketTypeCounts = Record<keyof PublicationDelayBuckets, Record<string, number>>;
+
 interface HistogramDatum {
   key: keyof PublicationDelayBuckets;
   bucket: string;
   count: number;
   summary: string;
   fill: string;
+  typeCounts: Array<{ type: string; count: number }>;
 }
 
 function DistributionHeader() {
@@ -75,6 +79,19 @@ function DistributionTooltip({ active, payload, selectedBucket }: DistributionTo
   return (
     <ChartTooltipCard title={datum.bucket}>
       <ChartTooltipRow label={t('chart.projects')} value={formatFullNumber(count)} numeric />
+      {datum.typeCounts.length > 1 && (
+        <>
+          <div className="my-0.5 h-px bg-border" aria-hidden="true" />
+          {datum.typeCounts.map((typeCount) => (
+            <ChartTooltipRow
+              key={typeCount.type}
+              label={getPlatformLabel(typeCount.type)}
+              value={formatFullNumber(typeCount.count)}
+              numeric
+            />
+          ))}
+        </>
+      )}
       {count > 0 && (
         <div className="text-[11px] text-muted-foreground">
           {isSelected ? t('insights.publication.tooltipClose') : t('insights.publication.tooltipInspect')}
@@ -124,6 +141,7 @@ const DistributionBarChart = memo(function DistributionBarChart({
 
 interface PublicationDistributionChartProps {
   buckets: PublicationDelayBuckets;
+  bucketTypeCounts: BucketTypeCounts;
   activeSampleSize: number;
   requestedSampleSize: number;
   selectedBucket: keyof PublicationDelayBuckets | null;
@@ -133,6 +151,7 @@ interface PublicationDistributionChartProps {
 
 export function PublicationDistributionChart({
   buckets,
+  bucketTypeCounts,
   activeSampleSize,
   requestedSampleSize,
   selectedBucket,
@@ -146,15 +165,19 @@ export function PublicationDistributionChart({
       BUCKET_META.map(({ key, fill, labelKey }) => {
         const count = buckets[key];
         const share = activeSampleSize > 0 ? Math.round((count / activeSampleSize) * 100) : 0;
+        const typeCounts = Object.entries(bucketTypeCounts[key])
+          .map(([type, typeCount]) => ({ type, count: typeCount }))
+          .sort((a, b) => b.count - a.count);
         return {
           key,
           bucket: t(labelKey),
           count,
           summary: `${count} (${share}%)`,
           fill,
+          typeCounts,
         };
       }),
-    [buckets, activeSampleSize, t]
+    [buckets, bucketTypeCounts, activeSampleSize, t]
   );
 
   const header = <DistributionHeader />;

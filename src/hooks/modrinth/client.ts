@@ -31,6 +31,10 @@ export const BASE_PROJECT_TYPES: readonly BaseProjectType[] = [
 export const BASE_PROJECT_TYPE_FACET = BASE_PROJECT_TYPES.map((type) => `project_type:${type}`);
 export const PROJECT_TYPE_FILTERS: readonly ProjectTypeFilter[] = ['all', ...BASE_PROJECT_TYPES];
 
+// Resource packs and data packs mostly target "minecraft" itself, so they add
+// noise to loader-level breakdowns.
+export const LOADER_PROJECT_TYPES = BASE_PROJECT_TYPES.filter((type) => type !== 'resourcepack' && type !== 'datapack');
+
 export const { fetcher: modrinthFetcher, useApiQuery: useModrinthQuery } = createApiClient({
   baseUrl: BASE_URL,
   defaultStaleTime: CACHE_TTL.ONE_HOUR,

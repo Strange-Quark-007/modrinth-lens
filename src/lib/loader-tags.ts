@@ -1,5 +1,5 @@
 import type { LoaderTag } from '@/types/modrinth';
-import type { LoaderProjectType } from '@/types/types';
+import type { BaseProjectType } from '@/types/types';
 
 /** Loader names the tag API reports as plugin-capable. */
 export function getPluginLoaderNames(tags: LoaderTag[] | undefined): string[] {
@@ -12,7 +12,7 @@ export function getPluginLoaderNames(tags: LoaderTag[] | undefined): string[] {
  * The API lists plugin platforms (Paper, Spigot, ...) as `mod` loaders too, so
  * they are only shown under `plugin`.
  */
-export function getLoaderNamesForType(tags: LoaderTag[] | undefined, projectType: LoaderProjectType): string[] {
+export function getLoaderNamesForType(tags: LoaderTag[] | undefined, projectType: BaseProjectType): string[] {
   const pluginLoaders = new Set(getPluginLoaderNames(tags));
   return (tags ?? [])
     .filter((tag) => tag.supported_project_types.includes(projectType))

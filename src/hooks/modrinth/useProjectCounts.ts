@@ -2,7 +2,7 @@ import { useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import type { LoaderTag, SearchResults } from '@/types/modrinth';
-import type { LoaderCountItem, LoaderProjectType, ProjectTypeCountItem } from '@/types/types';
+import type { BaseProjectType, LoaderCountItem, ProjectTypeCountItem } from '@/types/types';
 
 import {
   BASE_PROJECT_TYPE_FACET,
@@ -159,11 +159,7 @@ export function useModrinthProjectTypeCounts() {
   };
 }
 
-export function useModrinthCategoryCounts(
-  projectType: LoaderProjectType,
-  categories: readonly string[],
-  enabled = true
-) {
+export function useModrinthCategoryCounts(projectType: BaseProjectType, categories: readonly string[], enabled = true) {
   const totalTypeQuery = useModrinthCountQuery(
     modrinthKeys.count.projectType(projectType),
     [[`project_type:${projectType}`]],

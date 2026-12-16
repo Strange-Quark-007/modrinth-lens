@@ -8,6 +8,8 @@ import { ActivitySection } from './activity-section';
 import { ApprovalDelayByTypeSection } from './approval-delay/approval-delay-by-type-section';
 import { CreationTrendSection } from './creation-trend-section';
 import { DownloadTiersSection } from './download-tiers/download-tiers-section';
+import { LoaderCombinationsSection } from './loader-combinations-section';
+import { LoaderTrendsSection } from './loader-trends-section';
 import { LoadersSection } from './loaders-section';
 import { ProjectTypesSection } from './project-types-section';
 import { PublicationTimesSection } from './publication-times/publication-times-section';
@@ -19,6 +21,8 @@ export function InsightsPage() {
   const sections = [
     { id: 'project-types', label: t('insights.composition.heading') },
     { id: 'loaders', label: t('insights.loaders.heading') },
+    { id: 'loader-trends', label: t('insights.loaderTrends.heading') },
+    { id: 'loader-combinations', label: t('insights.loaderTrends.combination.heading') },
     { id: 'download-tiers', label: t('insights.downloadTiers.heading') },
     { id: 'version-support', label: t('stats.versionSupport.heading') },
     { id: 'creation-trend', label: t('insights.creation.heading') },
@@ -55,6 +59,8 @@ export function InsightsPage() {
       </header>
       <ProjectTypesSection />
       <LoadersSection />
+      <LoaderTrendsSection />
+      <LoaderCombinationsSection />
       <DownloadTiersSection />
       <VersionSupportSection />
       <CreationTrendSection />

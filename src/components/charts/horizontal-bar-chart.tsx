@@ -46,6 +46,7 @@ interface HorizontalBarChartProps<T extends HorizontalBarDatum> {
   title?: string;
   height?: number;
   rightMargin?: number;
+  labelWidth?: number;
   isLoading?: boolean;
   onBarClick?: (datum: T) => void;
   barClassName?: string;
@@ -56,6 +57,7 @@ export function HorizontalBarChart<T extends HorizontalBarDatum>({
   title,
   height,
   rightMargin = 96,
+  labelWidth = 112,
   isLoading = false,
   onBarClick,
   barClassName,
@@ -94,7 +96,7 @@ export function HorizontalBarChart<T extends HorizontalBarDatum>({
               type="category"
               tickLine={false}
               axisLine={false}
-              width={112}
+              width={labelWidth}
               tick={CHART_AXIS_TICK}
             />
             <XAxis type="number" hide />

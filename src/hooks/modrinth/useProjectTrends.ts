@@ -161,7 +161,7 @@ export function useModrinthActivityBucketProjects(projectType: ProjectTypeFilter
   });
 }
 
-interface CreationPeriod {
+export interface CreationPeriod {
   key: string;
   label: string;
   startSec: number;
@@ -232,7 +232,7 @@ function buildCreationPeriods(year: number, month: number, range: CreationRange)
   return periods;
 }
 
-export function useModrinthCreationTrend(projectType: ProjectTypeFilter, range: CreationRange) {
+export function useCreationPeriods(range: CreationRange) {
   const { data: currentUtc } = useQuery<CurrentUtc>({
     queryKey: modrinthKeys.currentUtc(),
     queryFn: () => {
@@ -242,10 +242,14 @@ export function useModrinthCreationTrend(projectType: ProjectTypeFilter, range: 
     staleTime: CACHE_TTL.ONE_HOUR,
   });
 
-  const periods = useMemo(
+  return useMemo(
     () => (currentUtc ? buildCreationPeriods(currentUtc.year, currentUtc.month, range) : []),
     [currentUtc, range]
   );
+}
+
+export function useModrinthCreationTrend(projectType: ProjectTypeFilter, range: CreationRange) {
+  const periods = useCreationPeriods(range);
 
   const typeFacet = getTypeFacet(projectType);
   const enabled = periods.length > 0;

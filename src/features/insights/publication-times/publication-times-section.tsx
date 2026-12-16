@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { CategoryPills } from '@/components/filters/category-pills';
 import { Heading } from '@/components/typography/heading';
@@ -13,7 +13,7 @@ import type { ProjectTypeFilter, PublicationDelayBuckets } from '@/types/types';
 
 import { type BucketProjectEntry, BucketProjectsCard } from './bucket-projects-card';
 import { BUCKET_META, SAMPLE_SIZES } from './constants';
-import { PublicationDistributionChart } from './publication-distribution-chart';
+import { type BucketTypeCounts, PublicationDistributionChart } from './publication-distribution-chart';
 import { PublicationSummaryCards } from './publication-summary-cards';
 
 export function PublicationTimesSection() {
@@ -32,6 +32,31 @@ export function PublicationTimesSection() {
 
   const activeBuckets = tracker.buckets;
   const activeSampleSize = tracker.sampleSize;
+
+  const bucketTypeCounts = useMemo<BucketTypeCounts>(() => {
+    const counts = Object.fromEntries(BUCKET_META.map(({ key }) => [key, {}])) as BucketTypeCounts;
+
+    for (const item of tracker.items) {
+      const delayMs = item.approvalDelayMs;
+      if (delayMs === null) {
+        continue;
+      }
+
+      const bucket = getDelayBucketKey(delayMs);
+      const projectTypes =
+        selectedType === 'all'
+          ? item.hit.all_project_types?.length
+            ? item.hit.all_project_types
+            : [item.hit.project_type]
+          : [selectedType];
+
+      for (const type of projectTypes) {
+        counts[bucket][type] = (counts[bucket][type] ?? 0) + 1;
+      }
+    }
+
+    return counts;
+  }, [tracker.items, selectedType]);
 
   const selectedBucketMeta = selectedBucket ? BUCKET_META.find((b) => b.key === selectedBucket) : null;
   const selectedBucketEntries: BucketProjectEntry[] = selectedBucket
@@ -117,6 +142,7 @@ export function PublicationTimesSection() {
           >
             <PublicationDistributionChart
               buckets={activeBuckets}
+              bucketTypeCounts={bucketTypeCounts}
               activeSampleSize={activeSampleSize}
               requestedSampleSize={sampleSize}
               selectedBucket={selectedBucket}
