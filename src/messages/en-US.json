@@ -86,7 +86,7 @@
   "footer.copyright": "© 2026 {name}",
   "footer.creatorAria": "{name} on GitHub",
   "footer.developedBy": "Developed by",
-  "footer.disclaimer": "{appName} · Not affiliated with Modrinth.",
+  "footer.disclaimer": "{appName} · Not affiliated with Modrinth, Microsoft, or Mojang.",
   "footer.github": "GitHub",
   "footer.issues": "Report an issue",
   "footer.legalDisclaimer": "DISCLAIMER: All metrics, timelines, and durations displayed on this site are computed solely from publicly accessible endpoints of the Modrinth API. Approval durations represent elapsed time between recorded timestamps and do not measure, reflect, or estimate active moderation queue or review times.",
