@@ -1,7 +1,7 @@
 {
   "app.meta.description": "Historical observability, analytics, and archival for the Modrinth ecosystem.",
-  "app.meta.title": "Modrinth Observatory",
-  "app.name": "Modrinth Observatory",
+  "app.meta.title": "Modrinth Lens",
+  "app.name": "Modrinth Lens",
 
   "aria.environment": "Environment filter",
   "aria.gameVersion": "Game version filter",

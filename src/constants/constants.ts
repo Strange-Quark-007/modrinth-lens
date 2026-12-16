@@ -4,5 +4,5 @@ export const MODRINTH_URL = 'https://modrinth.com';
 
 export const CREATOR_NAME = 'Strange Quark';
 export const CREATOR_URL = 'https://github.com/Strange-Quark-007';
-export const GITHUB_URL = 'https://github.com/Strange-Quark-007/modrinth-observatory';
+export const GITHUB_URL = 'https://github.com/Strange-Quark-007/modrinth-lens';
 export const ISSUES_URL = `${GITHUB_URL}/issues`;
