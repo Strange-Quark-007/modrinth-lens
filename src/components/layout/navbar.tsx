@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Suspense } from 'react';
 
+import ModrinthLens from '@/assets/icons/ModrinthLens';
 import { ThemeToggle } from '@/components/theme/toggle-theme';
 import { useT } from '@/i18n/utils';
 
@@ -47,7 +48,8 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
-          <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-foreground">
+          <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight text-foreground text-xl">
+            <ModrinthLens className="size-8 shrink-0" />
             {t('app.name')}
           </Link>
 
