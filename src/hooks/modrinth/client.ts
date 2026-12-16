@@ -43,6 +43,10 @@ export function buildModrinthSearchUrl({
   offset,
   limit,
   loader,
+  gameVersion,
+  environment,
+  openSource,
+  facets: extraFacets,
 }: ModrinthSearchParams): string {
   const params = new URLSearchParams({
     index,
@@ -59,6 +63,26 @@ export function buildModrinthSearchUrl({
   const facets = [typeFacet];
   if (loader) {
     facets.push([`categories:${loader}`]);
+  }
+  if (gameVersion) {
+    facets.push([`versions:${gameVersion}`]);
+  }
+  if (environment === 'client') {
+    facets.push([`client_side:required`]);
+  } else if (environment === 'server') {
+    facets.push([`server_side:required`]);
+  } else if (environment === 'client-only') {
+    facets.push([`client_side:required`], [`server_side:unsupported`]);
+  } else if (environment === 'server-only') {
+    facets.push([`server_side:required`], [`client_side:unsupported`]);
+  }
+  if (openSource === 'open') {
+    facets.push([`open_source:true`]);
+  } else if (openSource === 'closed') {
+    facets.push([`open_source:false`]);
+  }
+  if (extraFacets && extraFacets.length > 0) {
+    facets.push(...extraFacets);
   }
   params.set('facets', JSON.stringify(facets));
 

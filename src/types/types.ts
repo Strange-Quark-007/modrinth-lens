@@ -3,6 +3,8 @@ import type { Project, ProjectResult, SearchProjectsData } from '@/types/modrint
 
 export type BaseProjectType = 'mod' | 'modpack' | 'resourcepack' | 'shader' | 'plugin' | 'datapack';
 export type ProjectTypeFilter = 'all' | BaseProjectType;
+export type ProjectEnvironmentFilter = 'all' | 'client' | 'server' | 'client-only' | 'server-only';
+export type OpenSourceFilter = 'all' | 'open' | 'closed';
 export type SearchSortIndex = NonNullable<NonNullable<SearchProjectsData['query']>['index']>;
 
 export interface ModrinthOrganization {
@@ -24,6 +26,10 @@ export interface ModrinthSearchParams {
   offset: number;
   limit: number;
   loader?: string | null;
+  gameVersion?: string | null;
+  environment?: ProjectEnvironmentFilter;
+  openSource?: OpenSourceFilter;
+  facets?: string[][];
 }
 
 export interface PublicationTrackerItem {

@@ -55,6 +55,7 @@ function SelectTrigger({
 function SelectContent({
   className,
   children,
+  header,
   side = 'bottom',
   sideOffset = 4,
   align = 'center',
@@ -62,7 +63,9 @@ function SelectContent({
   alignItemWithTrigger = true,
   ...props
 }: SelectPrimitive.Popup.Props &
-  Pick<SelectPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset' | 'alignItemWithTrigger'>) {
+  Pick<SelectPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset' | 'alignItemWithTrigger'> & {
+    header?: React.ReactNode;
+  }) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
@@ -83,6 +86,7 @@ function SelectContent({
           {...props}
         >
           <SelectScrollUpButton />
+          {header}
           <SelectPrimitive.List>{children}</SelectPrimitive.List>
           <SelectScrollDownButton />
         </SelectPrimitive.Popup>

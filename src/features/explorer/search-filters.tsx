@@ -1,26 +1,47 @@
 'use client';
 
 import { Search } from 'lucide-react';
+import { useState } from 'react';
 
+import { Text } from '@/components/typography/text';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useT } from '@/i18n/utils';
-import type { ProjectTypeFilter, SearchSortIndex } from '@/types/types';
+import type { OpenSourceFilter, ProjectEnvironmentFilter, ProjectTypeFilter, SearchSortIndex } from '@/types/types';
+
+import type { NumericFilter } from './custom-filters';
+import { DISCOVERY_PRESETS, type DiscoveryPresetId, type PresetNumericRange } from './discovery-presets';
 
 export interface ExplorerFiltersState {
   query: string;
   projectType: ProjectTypeFilter;
+  environment: ProjectEnvironmentFilter;
+  openSource: OpenSourceFilter;
   loader: string | null;
+  gameVersion: string | null;
   index: SearchSortIndex;
+  order: 'desc' | 'asc';
   limit: number;
+  preset: DiscoveryPresetId | null;
+  downloads: NumericFilter | null;
+  follows: NumericFilter | null;
 }
 
 export const DEFAULT_EXPLORER_FILTERS: ExplorerFiltersState = {
   query: '',
   projectType: 'all',
+  environment: 'all',
+  openSource: 'all',
   loader: null,
+  gameVersion: null,
   index: 'newest',
+  order: 'desc',
   limit: 20,
+  preset: null,
+  downloads: null,
+  follows: null,
 };
 
 interface SelectOption<T extends string> {
@@ -35,14 +56,73 @@ const PAGE_SIZE_OPTIONS = [
   { value: '100', label: '100' },
 ];
 
+interface NumericRangeInputProps {
+  label: string;
+  filter: NumericFilter | null;
+  onChange: (next: NumericFilter | null) => void;
+}
+
+function NumericRangeInput({ label, filter, onChange }: NumericRangeInputProps) {
+  const { t } = useT();
+  const [min, setMin] = useState(filter?.min ?? '');
+  const [max, setMax] = useState(filter?.max ?? '');
+  const [prevFilter, setPrevFilter] = useState(filter);
+
+  if (filter !== prevFilter) {
+    setPrevFilter(filter);
+    setMin(filter?.min ?? '');
+    setMax(filter?.max ?? '');
+  }
+
+  function commit(nextMin: string, nextMax: string) {
+    onChange(nextMin.trim() || nextMax.trim() ? { min: nextMin, max: nextMax } : null);
+  }
+
+  return (
+    <div className="flex h-9 items-center gap-2 rounded-md border border-input bg-card px-2.5 text-sm shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
+      <span className="shrink-0 pr-1 text-muted-foreground">{label}:</span>
+      <span className="shrink-0 text-xs text-muted-foreground">{t('explorer.advanced.min')}</span>
+      <Input
+        type="number"
+        min={0}
+        inputMode="numeric"
+        value={min}
+        onChange={(e) => {
+          setMin(e.target.value);
+          commit(e.target.value, max);
+        }}
+        aria-label={`${label} ${t('explorer.advanced.min')}`}
+        className="h-7 w-28 rounded-sm border-0 bg-muted/50 px-2 shadow-none focus-visible:ring-0"
+      />
+      <span className="mx-0.5 h-5 w-px shrink-0 bg-border" />
+      <span className="shrink-0 text-xs text-muted-foreground">{t('explorer.advanced.max')}</span>
+      <Input
+        type="number"
+        min={0}
+        inputMode="numeric"
+        value={max}
+        onChange={(e) => {
+          setMax(e.target.value);
+          commit(min, e.target.value);
+        }}
+        aria-label={`${label} ${t('explorer.advanced.max')}`}
+        className="h-7 w-28 rounded-sm border-0 bg-muted/50 px-2 shadow-none focus-visible:ring-0"
+      />
+    </div>
+  );
+}
+
 interface SearchFiltersProps {
   value: ExplorerFiltersState;
   onChange: (next: ExplorerFiltersState) => void;
   loaderOptions: SelectOption<string>[];
+  gameVersionOptions: SelectOption<string>[];
 }
 
-export function SearchFilters({ value, onChange, loaderOptions }: SearchFiltersProps) {
+export function SearchFilters({ value, onChange, loaderOptions, gameVersionOptions }: SearchFiltersProps) {
   const { t } = useT();
+  const activePreset = DISCOVERY_PRESETS.find((preset) => preset.id === value.preset);
+  const [gameVersionSearch, setGameVersionSearch] = useState('');
 
   const projectTypeOptions: SelectOption<ProjectTypeFilter>[] = [
     { value: 'all', label: t('categories.all') },
@@ -61,24 +141,150 @@ export function SearchFilters({ value, onChange, loaderOptions }: SearchFiltersP
     { value: 'updated', label: t('label.recentlyUpdated') },
     { value: 'relevance', label: t('label.relevance') },
   ];
+  const environmentOptions: SelectOption<ProjectEnvironmentFilter>[] = [
+    { value: 'all', label: t('explorer.environment.all') },
+    { value: 'client', label: t('explorer.environment.client') },
+    { value: 'server', label: t('explorer.environment.server') },
+    { value: 'client-only', label: t('explorer.environment.clientOnly') },
+    { value: 'server-only', label: t('explorer.environment.serverOnly') },
+  ];
+  const openSourceOptions: SelectOption<OpenSourceFilter>[] = [
+    { value: 'all', label: t('explorer.source.all') },
+    { value: 'open', label: t('explorer.source.open') },
+    { value: 'closed', label: t('explorer.source.closed') },
+  ];
+  const orderOptions: SelectOption<'desc' | 'asc'>[] = [
+    { value: 'desc', label: t('explorer.order.descending') },
+    { value: 'asc', label: t('explorer.order.ascending') },
+  ];
 
   const loaderItems: SelectOption<string>[] = [{ value: 'all', label: t('label.allLoaders') }, ...loaderOptions];
+  const gameVersionItems: SelectOption<string>[] = [
+    { value: 'all', label: t('label.allGameVersions') },
+    ...gameVersionOptions,
+  ];
+  const normalizedGameVersionSearch = gameVersionSearch.trim().toLowerCase();
+  const visibleGameVersionItems = normalizedGameVersionSearch
+    ? gameVersionItems.filter(
+        (option) => option.value === 'all' || option.label.toLowerCase().includes(normalizedGameVersionSearch)
+      )
+    : gameVersionItems;
+
+  function rangeToFilter(range?: PresetNumericRange): NumericFilter | null {
+    if (!range) {
+      return null;
+    }
+    return {
+      min: range.min !== undefined ? String(range.min) : '',
+      max: range.max !== undefined ? String(range.max) : '',
+    };
+  }
+
+  function matchesSeededRange(filter: NumericFilter | null, range?: PresetNumericRange): boolean {
+    const seeded = rangeToFilter(range);
+    return filter !== null && seeded !== null && filter.min === seeded.min && filter.max === seeded.max;
+  }
+
+  function handlePresetToggle(presetId: DiscoveryPresetId) {
+    const preset = DISCOVERY_PRESETS.find((item) => item.id === presetId);
+    if (!preset) {
+      return;
+    }
+
+    const isActive = value.preset === presetId;
+    if (isActive) {
+      onChange({
+        ...value,
+        preset: null,
+        downloads: matchesSeededRange(value.downloads, preset.numericFilters?.downloads) ? null : value.downloads,
+        follows: matchesSeededRange(value.follows, preset.numericFilters?.follows) ? null : value.follows,
+      });
+      return;
+    }
+
+    const presetDownloads = rangeToFilter(preset.numericFilters?.downloads);
+    const presetFollows = rangeToFilter(preset.numericFilters?.follows);
+
+    onChange({
+      ...value,
+      preset: presetId,
+      index: preset.defaultIndex,
+      downloads: presetDownloads,
+      follows: presetFollows,
+    });
+  }
+
+  const presetDescription = activePreset ? t(activePreset.descriptionKey) : null;
 
   return (
-    <div className="flex flex-col gap-2 text-sm sm:flex-row sm:items-center">
-      <div className="relative w-full sm:w-64 lg:w-96">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          type="search"
-          value={value.query}
-          onChange={(e) => onChange({ ...value, query: e.target.value })}
-          placeholder={t('explorer.filters.searchPlaceholder')}
-          aria-label={t('aria.searchProjects')}
-          className="pl-8 text-sm md:text-sm"
-        />
-      </div>
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <Select
+          modal={false}
+          value={value.gameVersion ?? 'all'}
+          items={gameVersionItems}
+          disabled={gameVersionOptions.length === 0}
+          onOpenChange={(open) => {
+            if (!open) {
+              setGameVersionSearch('');
+            }
+          }}
+          onValueChange={(next) => {
+            if (next) {
+              onChange({ ...value, gameVersion: next === 'all' ? null : next });
+            }
+          }}
+        >
+          <SelectTrigger aria-label={t('aria.gameVersion')} label={t('label.gameVersion')} className="w-56">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent
+            align="start"
+            alignItemWithTrigger={false}
+            className="max-h-80"
+            header={
+              <div className="sticky top-0 z-10 bg-popover p-1">
+                <Input
+                  value={gameVersionSearch}
+                  onChange={(e) => setGameVersionSearch(e.target.value)}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  placeholder={t('explorer.filters.gameVersionPlaceholder')}
+                  aria-label={t('aria.searchGameVersions')}
+                  className="h-8 text-sm md:text-sm"
+                />
+              </div>
+            }
+          >
+            {visibleGameVersionItems.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-      <div className="flex flex-wrap items-center gap-2 w-full">
+        <Select
+          modal={false}
+          value={value.environment}
+          items={environmentOptions}
+          onValueChange={(next) => {
+            if (next) {
+              onChange({ ...value, environment: next as ProjectEnvironmentFilter });
+            }
+          }}
+        >
+          <SelectTrigger aria-label={t('aria.environment')} label={t('label.environment')} className="w-52">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent align="start" alignItemWithTrigger={false}>
+            {environmentOptions.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
         <Select
           modal={false}
           value={value.projectType}
@@ -101,7 +307,7 @@ export function SearchFilters({ value, onChange, loaderOptions }: SearchFiltersP
           </SelectContent>
         </Select>
 
-        {loaderItems.length > 1 && (
+        {loaderOptions.length > 0 && (
           <Select
             modal={false}
             value={value.loader ?? 'all'}
@@ -112,7 +318,7 @@ export function SearchFilters({ value, onChange, loaderOptions }: SearchFiltersP
               }
             }}
           >
-            <SelectTrigger aria-label={t('aria.loader')} label={t('label.loader')} className="w-48">
+            <SelectTrigger aria-label={t('aria.loader')} label={t('label.loader')} className="w-52">
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="start" alignItemWithTrigger={false}>
@@ -124,23 +330,64 @@ export function SearchFilters({ value, onChange, loaderOptions }: SearchFiltersP
             </SelectContent>
           </Select>
         )}
+      </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+      <div className="flex flex-col gap-2 text-sm sm:flex-row sm:items-center">
+        <div className="relative w-full sm:min-w-48 sm:flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="search"
+            value={value.query}
+            onChange={(e) => onChange({ ...value, query: e.target.value })}
+            placeholder={t('explorer.filters.searchPlaceholder')}
+            aria-label={t('aria.searchProjects')}
+            className="pl-8 text-sm md:text-sm"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
           <Select
             modal={false}
             value={value.index}
             items={sortOptions}
             onValueChange={(next) => {
               if (next) {
-                onChange({ ...value, index: next as SearchSortIndex });
+                onChange({
+                  ...value,
+                  index: next as SearchSortIndex,
+                  order: next === 'relevance' ? 'desc' : value.order,
+                });
               }
             }}
           >
-            <SelectTrigger aria-label={t('aria.sortBy')} label={t('label.sort')} className="w-56">
+            <SelectTrigger aria-label={t('aria.sortBy')} label={t('label.sort')} className="w-52">
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="start" alignItemWithTrigger={false}>
               {sortOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select
+            modal={false}
+            value={value.order}
+            items={orderOptions}
+            disabled={value.index === 'relevance'}
+            onValueChange={(next) => {
+              if (next) {
+                onChange({ ...value, order: next as 'desc' | 'asc' });
+              }
+            }}
+          >
+            <SelectTrigger aria-label={t('aria.sortOrder')} label={t('label.order')} className="w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="start" alignItemWithTrigger={false}>
+              {orderOptions.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   {option.label}
                 </SelectItem>
@@ -158,7 +405,7 @@ export function SearchFilters({ value, onChange, loaderOptions }: SearchFiltersP
               }
             }}
           >
-            <SelectTrigger aria-label={t('aria.resultsPerPage')} label={t('label.limit')} className="w-36">
+            <SelectTrigger aria-label={t('aria.resultsPerPage')} label={t('label.limit')} className="w-32">
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="start" alignItemWithTrigger={false}>
@@ -171,6 +418,81 @@ export function SearchFilters({ value, onChange, loaderOptions }: SearchFiltersP
           </Select>
         </div>
       </div>
+
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <span className="text-xs font-medium text-muted-foreground">{t('explorer.advanced.heading')}</span>
+        <NumericRangeInput
+          label={t('label.downloads')}
+          filter={value.downloads}
+          onChange={(next) => onChange({ ...value, downloads: next, preset: null })}
+        />
+        <NumericRangeInput
+          label={t('label.followers')}
+          filter={value.follows}
+          onChange={(next) => onChange({ ...value, follows: next, preset: null })}
+        />
+        <Select
+          modal={false}
+          value={value.openSource}
+          items={openSourceOptions}
+          onValueChange={(next) => {
+            if (next) {
+              onChange({ ...value, openSource: next as OpenSourceFilter });
+            }
+          }}
+        >
+          <SelectTrigger aria-label={t('aria.source')} label={t('label.source')} className="w-44">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent align="start" alignItemWithTrigger={false}>
+            {openSourceOptions.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button
+          type="button"
+          size="xs"
+          variant="ghost"
+          disabled={!value.downloads && !value.follows}
+          onClick={() => onChange({ ...value, downloads: null, follows: null })}
+        >
+          {t('explorer.advanced.clear')}
+        </Button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 text-xs font-medium text-muted-foreground">{t('explorer.quickFilters.heading')}</span>
+        {DISCOVERY_PRESETS.map((preset) => {
+          const isActive = value.preset === preset.id;
+          return (
+            <Tooltip key={preset.id}>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant={isActive ? 'default' : 'outline'}
+                    aria-pressed={isActive}
+                    onClick={() => handlePresetToggle(preset.id)}
+                  >
+                    {t(preset.labelKey)}
+                  </Button>
+                }
+              />
+              <TooltipContent>{t(preset.descriptionKey)}</TooltipContent>
+            </Tooltip>
+          );
+        })}
+      </div>
+
+      {presetDescription && (
+        <Text variant="small" muted>
+          {presetDescription}
+        </Text>
+      )}
     </div>
   );
 }

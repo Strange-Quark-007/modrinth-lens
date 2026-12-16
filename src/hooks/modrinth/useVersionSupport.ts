@@ -1,7 +1,12 @@
 import { useQueries } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import { getLatestStableRelease, getRecentMajorReleases, getRecentReleaseSeries } from '@/lib/version-support';
+import {
+  getLatestStableRelease,
+  getRecentMajorReleases,
+  getRecentReleaseSeries,
+  isStableReleaseTag,
+} from '@/lib/version-support';
 import type { GameVersionTag, SearchResults } from '@/types/modrinth';
 import type { ProjectTypeFilter, RecentVersionSupportItem } from '@/types/types';
 
@@ -26,6 +31,21 @@ export function useModrinthLatestGameVersion() {
     isError: query.isError,
     error: query.error,
     dataUpdatedAt: query.dataUpdatedAt,
+  };
+}
+
+export function useModrinthGameVersionTags() {
+  const query = useModrinthQuery<GameVersionTag[]>(modrinthKeys.gameVersions(), '/v2/tag/game_version');
+
+  const releases = useMemo(
+    () => [...(query.data ?? [])].filter(isStableReleaseTag).sort((a, b) => Date.parse(b.date) - Date.parse(a.date)),
+    [query.data]
+  );
+
+  return {
+    releases,
+    isLoading: query.isLoading,
+    error: query.error,
   };
 }
 

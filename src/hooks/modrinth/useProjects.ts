@@ -8,11 +8,12 @@ import type { ModrinthOrganization, ModrinthSearchParams } from '@/types/types';
 import { buildModrinthSearchUrl, CACHE_TTL, modrinthFetcher, useModrinthQuery } from './client';
 import { modrinthKeys } from './query-keys';
 
-export function useModrinthSearch(params: ModrinthSearchParams) {
+export function useModrinthSearch(params: ModrinthSearchParams, options?: { enabled?: boolean }) {
   const endpoint = buildModrinthSearchUrl(params);
   return useModrinthQuery<SearchResults>(modrinthKeys.search(params), endpoint, {
     staleTime: undefined,
     placeholderData: (prev) => prev,
+    enabled: options?.enabled,
   });
 }
 
