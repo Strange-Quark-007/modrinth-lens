@@ -8,6 +8,7 @@ import { CategoryPills } from '@/components/filters/category-pills';
 import { Heading } from '@/components/typography/heading';
 import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
+import { CHART_PALETTE } from '@/constants/constants';
 import { PROJECT_TYPE_FILTERS } from '@/hooks/modrinth/client';
 import {
   type ActivityBucketKey,
@@ -21,12 +22,12 @@ import type { ProjectTypeFilter } from '@/types/types';
 import { ProjectsBucketCard } from './projects-bucket-card';
 
 const ACTIVITY_COLORS: Record<ActivityBucketKey, string> = {
-  last30d: '#10b981',
-  oneTo3m: '#0ea5e9',
-  threeTo6m: '#8b5cf6',
-  sixTo12m: '#f59e0b',
-  oneTo2y: '#f97316',
-  over2y: '#f43f5e',
+  last30d: CHART_PALETTE.emerald,
+  oneTo3m: CHART_PALETTE.sky,
+  threeTo6m: CHART_PALETTE.violet,
+  sixTo12m: CHART_PALETTE.amber,
+  oneTo2y: CHART_PALETTE.orange,
+  over2y: CHART_PALETTE.rose,
 };
 
 export function ActivitySection() {
