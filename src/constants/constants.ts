@@ -1,6 +1,26 @@
 /** Base URL for public Modrinth API requests. */
 export const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
 
+/** Shared semantic palette for multi-category insight charts. */
+export const CHART_PALETTE = {
+  emerald: '#10b981',
+  sky: '#0ea5e9',
+  violet: '#8b5cf6',
+  amber: '#f59e0b',
+  orange: '#f97316',
+  rose: '#f43f5e',
+  teal: '#14b8a6',
+} as const;
+
+/** Repeating chart color palette, in display order. */
+export const CHART_COLORS = [
+  CHART_PALETTE.emerald,
+  CHART_PALETTE.sky,
+  CHART_PALETTE.violet,
+  CHART_PALETTE.amber,
+  CHART_PALETTE.teal,
+] as const;
+
 /** Locale used for request-time translations. */
 export const DEFAULT_LOCALE = 'en-US';
 

@@ -5,19 +5,20 @@ import { Bar, BarChart, type BarShapeProps, CartesianGrid, LabelList, Rectangle,
 import { CHART_AXIS_TICK, CHART_LABEL_LIST_CLASS, CHART_TOOLTIP_CURSOR } from '@/components/charts/chart-panel';
 import { ChartTooltipCard, ChartTooltipRow } from '@/components/charts/chart-tooltip';
 import { type ChartConfig, ChartContainer, ChartTooltip } from '@/components/ui/chart';
+import { CHART_PALETTE } from '@/constants/constants';
 import type { DownloadTierKey } from '@/hooks/modrinth/useDownloadTiers';
 import { useT } from '@/i18n/utils';
 import { formatFullNumber, formatPercent } from '@/lib/format';
 
 /** Chart colors for each download tier. */
 export const DOWNLOAD_TIER_COLORS: Record<DownloadTierKey, string> = {
-  upto100: '#f43f5e',
-  upto1k: '#f97316',
-  upto10k: '#f59e0b',
-  upto100k: '#10b981',
-  upto1m: '#14b8a6',
-  upto10m: '#0ea5e9',
-  over10m: '#8b5cf6',
+  upto100: CHART_PALETTE.rose,
+  upto1k: CHART_PALETTE.orange,
+  upto10k: CHART_PALETTE.amber,
+  upto100k: CHART_PALETTE.emerald,
+  upto1m: CHART_PALETTE.teal,
+  upto10m: CHART_PALETTE.sky,
+  over10m: CHART_PALETTE.violet,
 };
 
 /** Chart datum for one download tier. */
@@ -33,7 +34,7 @@ export interface DownloadTierDatum {
 const CHART_CONFIG = {
   count: {
     label: 'Projects',
-    color: '#0ea5e9',
+    color: CHART_PALETTE.sky,
   },
 } satisfies ChartConfig;
 

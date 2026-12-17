@@ -1,11 +1,12 @@
+import { CHART_PALETTE } from '@/constants/constants';
 import type { BaseProjectType } from '@/types/types';
 
 /** Chart colors for each downloadable project type. */
 export const PROJECT_TYPE_COLORS: Record<BaseProjectType, string> = {
-  mod: '#10b981',
-  resourcepack: '#0ea5e9',
-  datapack: '#f59e0b',
-  modpack: '#8b5cf6',
-  shader: '#f43f5e',
-  plugin: '#14b8a6',
+  mod: CHART_PALETTE.emerald,
+  resourcepack: CHART_PALETTE.sky,
+  datapack: CHART_PALETTE.amber,
+  modpack: CHART_PALETTE.violet,
+  shader: CHART_PALETTE.rose,
+  plugin: CHART_PALETTE.teal,
 };

@@ -10,6 +10,7 @@ import { getPlatformColor, getPlatformLabel } from '@/components/icons/platform-
 import { Heading } from '@/components/typography/heading';
 import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
+import { CHART_COLORS } from '@/constants/constants';
 import { useModrinthCategoryCounts, useModrinthLoaderTags } from '@/hooks/modrinth/useProjectCounts';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber, formatPercent } from '@/lib/format';
@@ -25,14 +26,6 @@ const LOADER_TYPE_OPTIONS: readonly LoaderProjectType[] = ['mod', 'modpack', 'pl
  * presentation-only. Unknown new tags stay in the main loader chart.
  */
 const PLUGIN_PLATFORM_TAGS: readonly string[] = ['bungeecord', 'geyser', 'velocity', 'waterfall'];
-
-const FALLBACK_COLORS = [
-  'var(--chart-1)',
-  'var(--chart-2)',
-  'var(--chart-3)',
-  'var(--chart-4)',
-  'var(--chart-5)',
-] as const;
 
 interface LoaderBarChartProps {
   title?: string;
@@ -54,7 +47,7 @@ function LoaderBarChart({ title, items, isLoading, onBarClick, minSharePercent =
         label: getPlatformLabel(item.loader),
         count,
         summary: `${formatCompactNumber(count)} (${shareLabel})`,
-        fill: getPlatformColor(item.loader) ?? FALLBACK_COLORS[idx % FALLBACK_COLORS.length],
+        fill: getPlatformColor(item.loader) ?? CHART_COLORS[idx % CHART_COLORS.length],
       };
     });
 

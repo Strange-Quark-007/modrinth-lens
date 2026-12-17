@@ -12,6 +12,7 @@ import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
 import { type ChartConfig, ChartContainer, ChartTooltip } from '@/components/ui/chart';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { CHART_COLORS } from '@/constants/constants';
 import { LOADER_PROJECT_TYPES } from '@/hooks/modrinth/client';
 import { useModrinthLoaderCohort } from '@/hooks/modrinth/useLoaderTrends';
 import { type CreationRange } from '@/hooks/modrinth/useProjectTrends';
@@ -20,14 +21,6 @@ import { formatCompactNumber, formatFullNumber, formatPercent } from '@/lib/form
 import type { BaseProjectType } from '@/types/types';
 
 const RANGE_OPTIONS: readonly CreationRange[] = ['6m', '1y', '2y', '3y', '5y'] as const;
-
-const FALLBACK_COLORS = [
-  'var(--chart-1)',
-  'var(--chart-2)',
-  'var(--chart-3)',
-  'var(--chart-4)',
-  'var(--chart-5)',
-] as const;
 
 interface LoaderCohortTooltipRow {
   label: string;
@@ -51,7 +44,7 @@ export function LoaderTrendsSection() {
     cohort.loaders.forEach((loader, idx) => {
       config[loader.loader] = {
         label: getPlatformLabel(loader.loader),
-        color: getPlatformColor(loader.loader) ?? FALLBACK_COLORS[idx % FALLBACK_COLORS.length],
+        color: getPlatformColor(loader.loader) ?? CHART_COLORS[idx % CHART_COLORS.length],
       };
     });
     return config;
