@@ -10,7 +10,6 @@ import { useModrinthLoaderTags } from '@/hooks/modrinth/useProjectCounts';
 import { useModrinthGameVersionTags, useModrinthLatestGameVersion } from '@/hooks/modrinth/useVersionSupport';
 import { useT } from '@/i18n/utils';
 import { getLoaderNamesForType } from '@/lib/loader-tags';
-import { getRecentStableReleases } from '@/lib/version-support';
 import type {
   LoaderProjectType,
   OpenSourceFilter,
@@ -21,7 +20,7 @@ import type {
 
 import { parseUpdatedWithinDays } from './contextual-filters';
 import { parseNumericFilter } from './custom-filters';
-import { DISCOVERY_PRESET_IDS, PORT_CANDIDATE_RECENT_RELEASES } from './discovery-presets';
+import { DISCOVERY_PRESET_IDS } from './discovery-presets';
 import type { DiscoveryPresetId } from './discovery-presets.config';
 import { ProjectList } from './project-list';
 import { DEFAULT_EXPLORER_FILTERS, type ExplorerFiltersState, SearchFilters } from './search-filters';
@@ -166,10 +165,6 @@ export function ExplorerPage() {
   const gameVersionTags = useModrinthGameVersionTags();
   const { latestRelease, isLoading: isVersionTagsLoading, error: latestReleaseError } = useModrinthLatestGameVersion();
   const versionTagsError = gameVersionTags.error ?? latestReleaseError;
-  const recentReleases = useMemo(
-    () => getRecentStableReleases(gameVersionTags.releases, PORT_CANDIDATE_RECENT_RELEASES),
-    [gameVersionTags.releases]
-  );
   const gameVersionOptions = useMemo(() => {
     const options = gameVersionTags.releases.map((tag) => ({ value: tag.version, label: tag.version }));
     if (filters.gameVersion && !options.some((option) => option.value === filters.gameVersion)) {
@@ -242,7 +237,6 @@ export function ExplorerPage() {
         loaderOptions={loaderOptions}
         gameVersionOptions={gameVersionOptions}
         latestRelease={latestRelease}
-        recentReleases={recentReleases}
       />
 
       <ProjectList
@@ -251,7 +245,6 @@ export function ExplorerPage() {
         onPageChange={handlePageChange}
         onFiltersChange={handleFiltersChange}
         latestRelease={latestRelease}
-        recentReleases={recentReleases}
         isVersionTagsLoading={isVersionTagsLoading}
         versionTagsError={versionTagsError}
       />

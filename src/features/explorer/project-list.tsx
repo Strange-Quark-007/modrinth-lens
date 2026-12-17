@@ -20,7 +20,7 @@ import { useModrinthEarliestVersions, useModrinthProjects, useModrinthSearch } f
 import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber } from '@/lib/format';
-import type { LatestReleaseInfo, MinecraftRelease } from '@/lib/version-support';
+import type { LatestReleaseInfo } from '@/lib/version-support';
 import type { Project } from '@/types/modrinth';
 
 import {
@@ -40,7 +40,6 @@ interface ProjectListProps {
   onPageChange: (nextPage: number) => void;
   onFiltersChange: (next: ExplorerFiltersState) => void;
   latestRelease: LatestReleaseInfo | null;
-  recentReleases: readonly MinecraftRelease[];
   isVersionTagsLoading: boolean;
   versionTagsError: Error | null;
 }
@@ -97,7 +96,6 @@ export function ProjectList({
   onPageChange,
   onFiltersChange,
   latestRelease,
-  recentReleases,
   isVersionTagsLoading,
   versionTagsError,
 }: ProjectListProps) {
@@ -122,16 +120,13 @@ export function ProjectList({
         nowMs,
         omittedFacets: filters.omittedFacets,
         latestRelease,
-        recentReleases,
       }),
-    [filters.preset, filters.omittedFacets, nowMs, latestRelease, recentReleases]
+    [filters.preset, filters.omittedFacets, nowMs, latestRelease]
   );
   const requiresLatestRelease = activePreset?.versionRule === 'latest-series';
-  const requiresRecentVersions = activePreset?.versionRule === 'recent-releases';
-  const needsVersionTags = requiresLatestRelease || requiresRecentVersions;
+  const needsVersionTags = requiresLatestRelease;
   const waitingForVersionTags = needsVersionTags && isVersionTagsLoading;
-  const canQuery =
-    (!requiresLatestRelease || Boolean(latestRelease)) && (!requiresRecentVersions || recentReleases.length > 0);
+  const canQuery = !requiresLatestRelease || Boolean(latestRelease);
 
   const customFacets = useMemo(
     () => [

@@ -1,6 +1,6 @@
 import { getHourlyUnixBucket } from '@/hooks/modrinth/client';
 import { formatFullNumber } from '@/lib/format';
-import type { LatestReleaseInfo, MinecraftRelease } from '@/lib/version-support';
+import type { LatestReleaseInfo } from '@/lib/version-support';
 
 import {
   DISCOVERY_PRESETS,
@@ -11,32 +11,9 @@ import {
 
 const DAY_SECONDS = 24 * 3600;
 
-// Last 8 stable releases: currently 1.21.10, 1.21.11, and all 26.1-26.4 releases.
-export const PORT_CANDIDATE_RECENT_RELEASES = 8;
-
-export function getRecentVersionsLabel(recentReleases: readonly MinecraftRelease[]): string {
-  return recentReleases
-    .map((release) => release.version)
-    .reverse()
-    .join(', ');
-}
-
 export const DISCOVERY_PRESET_IDS = new Set<DiscoveryPresetId>(DISCOVERY_PRESETS.map((preset) => preset.id));
 
 const LIBRARY_EXCLUSION_FACET = 'categories!=library';
-
-// Modrinth facets are AND across groups and OR within each group. "Exactly one
-// loader" needs one "at least one loader" clause plus a "not both" clause for
-// every pair of loaders.
-const SINGLE_LOADER_FACETS = [
-  ['loaders:fabric', 'loaders:forge', 'loaders:neoforge', 'loaders:quilt'],
-  ['loaders!=fabric', 'loaders!=forge'],
-  ['loaders!=fabric', 'loaders!=neoforge'],
-  ['loaders!=fabric', 'loaders!=quilt'],
-  ['loaders!=forge', 'loaders!=neoforge'],
-  ['loaders!=forge', 'loaders!=quilt'],
-  ['loaders!=neoforge', 'loaders!=quilt'],
-];
 
 export interface DiscoveryPresetNegation {
   facet: string;
@@ -52,18 +29,21 @@ export interface DiscoveryFilterTag {
 // other than X" rather than "does not support X", so version exclusions cannot
 // be expressed as facets. Loader and category exclusions (`loaders!=X`,
 // `categories!=X`) do exclude matching projects.
-export function getDiscoveryPresetNegations(preset: DiscoveryPresetId | null): DiscoveryPresetNegation[] {
-  const config = getDiscoveryPresetConfig(preset);
-  if (!config?.excludeLibraries) {
+function getNegationsForConfig(config: DiscoveryPresetDefinition): DiscoveryPresetNegation[] {
+  if (!config.excludeLibraries) {
     return [];
   }
   return [{ facet: LIBRARY_EXCLUSION_FACET, labelKey: 'explorer.negation.library' }];
 }
 
+export function getDiscoveryPresetNegations(preset: DiscoveryPresetId | null): DiscoveryPresetNegation[] {
+  const config = getDiscoveryPresetConfig(preset);
+  return config ? getNegationsForConfig(config) : [];
+}
+
 export function getDiscoveryPresetAppliedFilters(
   preset: DiscoveryPresetId | null,
-  latestRelease: LatestReleaseInfo | null | undefined,
-  recentReleases: readonly MinecraftRelease[] = []
+  latestRelease: LatestReleaseInfo | null | undefined
 ): DiscoveryFilterTag[] {
   const config = getDiscoveryPresetConfig(preset);
   if (!config) {
@@ -76,7 +56,6 @@ export function getDiscoveryPresetAppliedFilters(
         labelParams: { version: latestRelease.series },
       }
     : { labelKey: 'explorer.filter.supportsLatestVersion' };
-  const recentVersions = getRecentVersionsLabel(recentReleases);
   const tags: DiscoveryFilterTag[] = [];
 
   if (config.createdWithinDays !== undefined) {
@@ -96,15 +75,6 @@ export function getDiscoveryPresetAppliedFilters(
   }
   if (config.loaderRule === 'all-fabric-forge-neoforge') {
     tags.push({ labelKey: 'explorer.filter.supportsAllLoaders' });
-  }
-  if (config.loaderRule === 'exactly-one-mod-loader') {
-    tags.push({ labelKey: 'explorer.filter.singleLoader' });
-  }
-  if (config.versionRule === 'recent-releases' && recentVersions) {
-    tags.push({
-      labelKey: 'explorer.filter.supportsRecentVersions',
-      labelParams: { versions: recentVersions },
-    });
   }
   if (config.categoryRule === 'library') {
     tags.push({ labelKey: 'explorer.filter.categoryLibrary' });
@@ -133,13 +103,9 @@ export interface DiscoveryPresetDescription {
 export function getDiscoveryPresetDescription(
   preset: DiscoveryPresetDefinition,
   latestRelease: LatestReleaseInfo | null | undefined,
-  recentReleases: readonly MinecraftRelease[] = [],
   exclusion = ''
 ): DiscoveryPresetDescription {
-  const recentVersions = getRecentVersionsLabel(recentReleases);
-  const missingVersionData =
-    (preset.versionRule === 'latest-series' && !latestRelease) ||
-    (preset.versionRule === 'recent-releases' && recentReleases.length === 0);
+  const missingVersionData = preset.versionRule === 'latest-series' && !latestRelease;
   const descriptionKey =
     missingVersionData && preset.descriptionFallbackKey ? preset.descriptionFallbackKey : preset.descriptionKey;
 
@@ -180,9 +146,6 @@ export function getDiscoveryPresetDescription(
   if (preset.versionRule === 'latest-series' && latestRelease) {
     params.version = latestRelease.series;
   }
-  if (preset.versionRule === 'recent-releases' && recentVersions) {
-    params.versions = recentVersions;
-  }
 
   return { descriptionKey, params };
 }
@@ -191,29 +154,31 @@ interface DiscoveryFacetContext {
   nowMs: number | undefined;
   omittedFacets?: readonly string[];
   latestRelease?: LatestReleaseInfo | null;
-  recentReleases?: readonly MinecraftRelease[];
 }
 
-export function getDiscoveryPresetFacets(
-  preset: DiscoveryPresetId | null,
-  { nowMs, omittedFacets = [], latestRelease, recentReleases = [] }: DiscoveryFacetContext
-): string[][] {
+export function getDiscoveryPresetFacets(preset: DiscoveryPresetId | null, context: DiscoveryFacetContext): string[][] {
   const config = getDiscoveryPresetConfig(preset);
-  if (!config || nowMs === undefined) {
+  if (!config) {
+    return [];
+  }
+  return getDiscoveryPresetFacetsForConfig(config, context);
+}
+
+export function getDiscoveryPresetFacetsForConfig(
+  config: DiscoveryPresetDefinition,
+  { nowMs, omittedFacets = [], latestRelease }: DiscoveryFacetContext
+): string[][] {
+  if (nowMs === undefined) {
     return [];
   }
   if (config.versionRule === 'latest-series' && !latestRelease) {
     return [];
   }
-  if (config.versionRule === 'recent-releases' && recentReleases.length === 0) {
-    return [];
-  }
 
   const ago = (days: number) => getHourlyUnixBucket(nowMs, days * DAY_SECONDS);
-  const exclusions = getDiscoveryPresetNegations(preset)
+  const exclusions = getNegationsForConfig(config)
     .map((negation) => negation.facet)
     .filter((facet) => !omittedFacets.includes(facet));
-  const recentVersionFacets = recentReleases.map((release) => `versions:${release.version}`);
 
   const layers: string[][] = [];
 
@@ -225,12 +190,6 @@ export function getDiscoveryPresetFacets(
   }
   if (config.loaderRule === 'all-fabric-forge-neoforge') {
     layers.push(['loaders:fabric'], ['loaders:forge'], ['loaders:neoforge']);
-  }
-  if (config.loaderRule === 'exactly-one-mod-loader') {
-    layers.push(...SINGLE_LOADER_FACETS);
-  }
-  if (config.versionRule === 'recent-releases') {
-    layers.push(recentVersionFacets);
   }
   if (config.categoryRule === 'library') {
     layers.push(['categories:library']);

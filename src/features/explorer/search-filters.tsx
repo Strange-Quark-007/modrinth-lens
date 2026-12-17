@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useT } from '@/i18n/utils';
-import type { LatestReleaseInfo, MinecraftRelease } from '@/lib/version-support';
+import type { LatestReleaseInfo } from '@/lib/version-support';
 import type { OpenSourceFilter, ProjectEnvironmentFilter, ProjectTypeFilter, SearchSortIndex } from '@/types/types';
 
 import type { NumericFilter } from './custom-filters';
@@ -133,7 +133,6 @@ interface SearchFiltersProps {
   loaderOptions: SelectOption<string>[];
   gameVersionOptions: SelectOption<string>[];
   latestRelease: LatestReleaseInfo | null;
-  recentReleases: readonly MinecraftRelease[];
 }
 
 export function SearchFilters({
@@ -142,7 +141,6 @@ export function SearchFilters({
   loaderOptions,
   gameVersionOptions,
   latestRelease,
-  recentReleases,
 }: SearchFiltersProps) {
   const { t } = useT();
   const activePreset = DISCOVERY_PRESETS.find((preset) => preset.id === value.preset);
@@ -259,7 +257,7 @@ export function SearchFilters({
             items: activeNegations.map((negation) => t(negation.labelKey)).join(', '),
           })
         : '';
-    const { descriptionKey, params } = getDiscoveryPresetDescription(preset, latestRelease, recentReleases, exclusion);
+    const { descriptionKey, params } = getDiscoveryPresetDescription(preset, latestRelease, exclusion);
     return t(descriptionKey, params);
   }
 
@@ -267,9 +265,7 @@ export function SearchFilters({
   const activeNegations = activePreset
     ? getDiscoveryPresetNegations(activePreset.id).filter((negation) => !value.omittedFacets.includes(negation.facet))
     : [];
-  const activePresetFilters = activePreset
-    ? getDiscoveryPresetAppliedFilters(activePreset.id, latestRelease, recentReleases)
-    : [];
+  const activePresetFilters = activePreset ? getDiscoveryPresetAppliedFilters(activePreset.id, latestRelease) : [];
 
   return (
     <div className="space-y-2">

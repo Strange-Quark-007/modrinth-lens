@@ -8,7 +8,6 @@ export type DiscoveryPresetId =
   | 'popular-inactive'
   | 'old-but-active'
   | 'cross-loader-stalwarts'
-  | 'port-candidates'
   | 'silent-infrastructure';
 
 export interface PresetNumericRange {
@@ -16,8 +15,8 @@ export interface PresetNumericRange {
   max?: number;
 }
 
-export type DiscoveryPresetVersionRule = 'latest-series' | 'recent-releases';
-export type DiscoveryPresetLoaderRule = 'all-fabric-forge-neoforge' | 'exactly-one-mod-loader';
+export type DiscoveryPresetVersionRule = 'latest-series';
+export type DiscoveryPresetLoaderRule = 'all-fabric-forge-neoforge';
 export type DiscoveryPresetUpdatedChips = 'all' | 'none' | 'from-created-window' | 'from-updated-window';
 
 export interface DiscoveryPresetDefinition {
@@ -40,6 +39,13 @@ export interface DiscoveryPresetDefinition {
   contextualUpdatedChips: DiscoveryPresetUpdatedChips;
 }
 
+// Calibrated 2026-12-17 against live Modrinth search counts (servers excluded).
+// Catalog percentiles: 13% below 100 downloads, 59% below 1K, 86% below 10K,
+// 95% below 100K, 98% below 1M. So 1K is roughly median, 10K is top 14%, and
+// 100K is top 5%.
+// Measured total_hits: early-traction 1152, underfollowed 4524, niche-favorite 4381,
+// hidden-gems 4000, popular-inactive 2301, old-but-active 3412,
+// cross-loader-stalwarts 4560, silent-infrastructure 1269.
 export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
   {
     id: 'early-traction',
@@ -48,8 +54,7 @@ export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
     descriptionFallbackKey: 'explorer.presetDesc.earlyTractionLatest',
     defaultIndex: 'follows',
     downloads: { min: 500 },
-    follows: { min: 5 },
-    createdWithinDays: 90,
+    createdWithinDays: 180,
     versionRule: 'latest-series',
     excludeLibraries: true,
     contextualUpdatedChips: 'from-created-window',
@@ -59,10 +64,10 @@ export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
     labelKey: 'explorer.preset.underfollowed',
     descriptionKey: 'explorer.presetDesc.underfollowed',
     defaultIndex: 'updated',
-    downloads: { min: 100, max: 50_000 },
-    follows: { max: 25 },
+    downloads: { min: 10_000 },
+    follows: { max: 50 },
     createdOlderThanDays: 90,
-    updatedWithinDays: 30,
+    updatedWithinDays: 120,
     excludeLibraries: true,
     contextualUpdatedChips: 'from-updated-window',
   },
@@ -71,8 +76,8 @@ export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
     labelKey: 'explorer.preset.nicheFavorite',
     descriptionKey: 'explorer.presetDesc.nicheFavorite',
     defaultIndex: 'follows',
-    downloads: { max: 1_000 },
-    follows: { min: 25, max: 500 },
+    downloads: { max: 2_500 },
+    follows: { min: 10 },
     createdOlderThanDays: 365,
     excludeLibraries: true,
     contextualUpdatedChips: 'all',
@@ -82,8 +87,8 @@ export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
     labelKey: 'explorer.preset.hiddenGems',
     descriptionKey: 'explorer.presetDesc.hiddenGems',
     defaultIndex: 'follows',
-    downloads: { min: 1_000, max: 50_000 },
-    follows: { min: 75, max: 750 },
+    downloads: { min: 1_000, max: 10_000 },
+    follows: { min: 20 },
     createdOlderThanDays: 365,
     excludeLibraries: true,
     contextualUpdatedChips: 'all',
@@ -93,7 +98,7 @@ export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
     labelKey: 'explorer.preset.popularInactive',
     descriptionKey: 'explorer.presetDesc.popularInactive',
     defaultIndex: 'downloads',
-    downloads: { min: 10_000 },
+    downloads: { min: 100_000 },
     updatedOlderThanDays: 365,
     excludeLibraries: true,
     contextualUpdatedChips: 'none',
@@ -103,9 +108,9 @@ export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
     labelKey: 'explorer.preset.oldButActive',
     descriptionKey: 'explorer.presetDesc.oldButActive',
     defaultIndex: 'updated',
-    downloads: { min: 1_000 },
-    createdOlderThanDays: 365,
-    updatedWithinDays: 30,
+    downloads: { min: 500 },
+    createdOlderThanDays: 1_095,
+    updatedWithinDays: 120,
     excludeLibraries: true,
     contextualUpdatedChips: 'from-updated-window',
   },
@@ -117,20 +122,6 @@ export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
     downloads: { min: 1_000 },
     updatedWithinDays: 90,
     loaderRule: 'all-fabric-forge-neoforge',
-    projectTypeRule: 'mod',
-    excludeLibraries: true,
-    contextualUpdatedChips: 'from-updated-window',
-  },
-  {
-    id: 'port-candidates',
-    labelKey: 'explorer.preset.portCandidates',
-    descriptionKey: 'explorer.presetDesc.portCandidates',
-    descriptionFallbackKey: 'explorer.presetDesc.portCandidatesLatest',
-    defaultIndex: 'follows',
-    downloads: { min: 1_000, max: 500_000 },
-    updatedWithinDays: 365,
-    versionRule: 'recent-releases',
-    loaderRule: 'exactly-one-mod-loader',
     projectTypeRule: 'mod',
     excludeLibraries: true,
     contextualUpdatedChips: 'from-updated-window',
