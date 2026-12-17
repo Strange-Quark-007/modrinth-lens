@@ -1,6 +1,7 @@
 import { getHourlyUnixBucket } from '@/hooks/modrinth/client';
 
-import { type DiscoveryPresetId, getDiscoveryPresetConfig, type PresetNumericRange } from './discovery-presets.config';
+import type { NumericFilter } from './custom-filters';
+import type { PresetNumericRange } from './discovery-presets.config';
 
 /** Download tier adjusted to a preset's numeric bounds. */
 export interface ContextualDownloadTier {
@@ -60,49 +61,37 @@ export function getContextualDownloadTiers(range?: PresetNumericRange): Contextu
   return tiers;
 }
 
-/** Updated-within day windows offered as contextual sub-filter chips. */
-export const CONTEXTUAL_UPDATED_DAYS = [7, 30, 90] as const;
+const DAY_SECONDS = 24 * 3600;
+
+/** Timestamp field that an age range applies to. */
+export type AgeField = 'created_timestamp' | 'modified_timestamp';
 
 /**
- * List updated-within chip options valid for the active discovery preset.
+ * Build timestamp facets from an age range in days.
  *
- * @param preset - Active discovery preset ID.
+ * @param field - Timestamp facet field.
+ * @param filter - Minimum and maximum age in days.
+ * @param nowMs - Current time in milliseconds.
  */
-export function getContextualUpdatedOptions(preset: DiscoveryPresetId | null | undefined): number[] {
-  const config = getDiscoveryPresetConfig(preset);
-  if (!config || config.contextualUpdatedChips === 'none') {
+export function getAgeRangeFacets(
+  field: AgeField,
+  filter: NumericFilter | null,
+  nowMs: number | undefined
+): string[][] {
+  if (!filter || nowMs === undefined) {
     return [];
   }
 
-  let windowDays: number | undefined;
-  if (config.contextualUpdatedChips === 'from-created-window') {
-    windowDays = config.createdWithinDays;
-  } else if (config.contextualUpdatedChips === 'from-updated-window') {
-    windowDays = config.updatedWithinDays;
+  const facets: string[][] = [];
+  const min = Number(filter.min);
+  if (filter.min.trim() !== '' && Number.isFinite(min) && min >= 0) {
+    facets.push([`${field} <= ${getHourlyUnixBucket(nowMs, min * DAY_SECONDS)}`]);
   }
 
-  return CONTEXTUAL_UPDATED_DAYS.filter((days) => windowDays === undefined || days < windowDays);
-}
-
-/**
- * Parse a URL `updated` parameter into a supported day window.
- *
- * @param raw - Raw URL value or null.
- */
-export function parseUpdatedWithinDays(raw: string | null): number | null {
-  if (!raw) {
-    return null;
+  const max = Number(filter.max);
+  if (filter.max.trim() !== '' && Number.isFinite(max) && max >= 0) {
+    facets.push([`${field} >= ${getHourlyUnixBucket(nowMs, max * DAY_SECONDS)}`]);
   }
-  const days = Number(raw);
-  return (CONTEXTUAL_UPDATED_DAYS as readonly number[]).includes(days) ? days : null;
-}
 
-/**
- * Build the `modified_timestamp` facet for an updated-within day window.
- *
- * @param nowMs - Current time in milliseconds.
- * @param days - Number of days to look back.
- */
-export function getUpdatedWithinFacet(nowMs: number, days: number): string {
-  return `modified_timestamp >= ${getHourlyUnixBucket(nowMs, days * 24 * 3600)}`;
+  return facets;
 }
