@@ -38,7 +38,9 @@ export interface ModrinthSearchParams {
   offset: number;
   limit: number;
   loader?: string | null;
-  gameVersion?: string | null;
+  categories?: string[];
+  excludeCategories?: string[];
+  gameVersions?: string[];
   environment?: ProjectEnvironmentFilter;
   openSource?: OpenSourceFilter;
   facets?: string[][];

@@ -1,10 +1,10 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-/** Option rendered inside a {@link FilterSelect}. */
+/** Option rendered inside explorer filter select controls. */
 export interface FilterSelectOption<T extends string> {
   value: T;
   label: string;
@@ -59,10 +59,11 @@ export function FilterSelect<T extends string>({
         <SelectValue />
       </SelectTrigger>
       <SelectContent align="start" alignItemWithTrigger={false} className={contentClassName} header={header}>
-        {visibleOptions.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
+        {visibleOptions.map((option, index) => (
+          <Fragment key={option.value}>
+            <SelectItem value={option.value}>{option.label}</SelectItem>
+            {option.value === 'all' && index < visibleOptions.length - 1 && <SelectSeparator />}
+          </Fragment>
         ))}
       </SelectContent>
     </Select>

@@ -6,7 +6,7 @@ import { useMemo, useRef, useState } from 'react';
 import { getPlatformLabel } from '@/components/icons/platform-icons';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
-import { useModrinthLoaderTags } from '@/hooks/modrinth/useProjectCounts';
+import { useModrinthCategoryTags, useModrinthLoaderTags } from '@/hooks/modrinth/useProjectCounts';
 import { useModrinthGameVersionTags, useModrinthLatestGameVersion } from '@/hooks/modrinth/useVersionSupport';
 import { useT } from '@/i18n/utils';
 import { getLoaderNamesForType } from '@/lib/loader-tags';
@@ -28,16 +28,19 @@ export function ExplorerPage() {
   const urlQuery = filters.query;
 
   const loaderTags = useModrinthLoaderTags();
+  const categoryTags = useModrinthCategoryTags();
   const gameVersionTags = useModrinthGameVersionTags();
   const { latestRelease, isLoading: isVersionTagsLoading, error: latestReleaseError } = useModrinthLatestGameVersion();
   const versionTagsError = gameVersionTags.error ?? latestReleaseError;
   const gameVersionOptions = useMemo(() => {
     const options = gameVersionTags.releases.map((tag) => ({ value: tag.version, label: tag.version }));
-    if (filters.gameVersion && !options.some((option) => option.value === filters.gameVersion)) {
-      options.unshift({ value: filters.gameVersion, label: filters.gameVersion });
+    for (const v of filters.gameVersions) {
+      if (!options.some((option) => option.value === v)) {
+        options.unshift({ value: v, label: v });
+      }
     }
     return options;
-  }, [gameVersionTags.releases, filters.gameVersion]);
+  }, [gameVersionTags.releases, filters.gameVersions]);
 
   const loaderOptions = useMemo(() => {
     if (!['mod', 'modpack', 'plugin', 'shader'].includes(filters.projectType)) {
@@ -49,12 +52,47 @@ export function ExplorerPage() {
       .map((name) => ({ value: name, label: getPlatformLabel(name) }));
   }, [loaderTags.data, filters.projectType]);
 
+  const categoryOptions = useMemo(() => {
+    if (filters.projectType === 'all' || !categoryTags.data) {
+      return [];
+    }
+
+    return categoryTags.data
+      .filter((tag) => tag.project_type === filters.projectType)
+      .map((tag) => ({
+        value: tag.name,
+        label: tag.name
+          .split('-')
+          .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : part))
+          .join(' '),
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [categoryTags.data, filters.projectType]);
+
   const activeFilters = useMemo<ExplorerFiltersState>(() => {
-    if (!filters.loader || loaderTags.isLoading || loaderOptions.some((option) => option.value === filters.loader)) {
+    const validLoader =
+      !filters.loader || loaderTags.isLoading || loaderOptions.some((option) => option.value === filters.loader);
+    const filteredCategories = categoryTags.isLoading
+      ? filters.categories
+      : filters.categories.filter((cat) => categoryOptions.some((option) => option.value === cat));
+    const filteredExcludeCategories = categoryTags.isLoading
+      ? filters.excludeCategories
+      : filters.excludeCategories.filter((cat) => categoryOptions.some((option) => option.value === cat));
+
+    if (
+      validLoader &&
+      filteredCategories.length === filters.categories.length &&
+      filteredExcludeCategories.length === filters.excludeCategories.length
+    ) {
       return filters;
     }
-    return { ...filters, loader: null };
-  }, [filters, loaderTags.isLoading, loaderOptions]);
+    return {
+      ...filters,
+      loader: validLoader ? filters.loader : null,
+      categories: filteredCategories,
+      excludeCategories: filteredExcludeCategories,
+    };
+  }, [filters, loaderTags.isLoading, loaderOptions, categoryTags.isLoading, categoryOptions]);
 
   const [draftQuery, setDraftQuery] = useState<string | null>(null);
   const [prevUrlQuery, setPrevUrlQuery] = useState(urlQuery);
@@ -101,6 +139,7 @@ export function ExplorerPage() {
         value={{ ...activeFilters, query: displayedQuery }}
         onChange={handleFiltersChange}
         loaderOptions={loaderOptions}
+        categoryOptions={categoryOptions}
         gameVersionOptions={gameVersionOptions}
         latestRelease={latestRelease}
       />

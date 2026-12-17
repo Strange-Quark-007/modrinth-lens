@@ -25,6 +25,7 @@ export const modrinthKeys = {
   statistics: () => key('statistics'),
   gameVersions: () => key('game-versions'),
   loaderTags: () => key('loader-tags'),
+  categoryTags: () => key('category-tags'),
 
   search: (params: ModrinthSearchParams) => key('search', params),
   downloadTierProjects: (type: string, tier: string) => key('download-tier-projects', type, tier),

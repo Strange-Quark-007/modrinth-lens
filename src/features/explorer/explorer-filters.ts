@@ -11,7 +11,9 @@ export interface ExplorerFiltersState {
   environment: ProjectEnvironmentFilter;
   openSource: OpenSourceFilter;
   loader: string | null;
-  gameVersion: string | null;
+  categories: string[];
+  excludeCategories: string[];
+  gameVersions: string[];
   index: SearchSortIndex;
   order: 'desc' | 'asc';
   limit: number;
@@ -32,7 +34,9 @@ export const DEFAULT_EXPLORER_FILTERS: ExplorerFiltersState = {
   environment: 'all',
   openSource: 'all',
   loader: null,
-  gameVersion: null,
+  categories: [],
+  excludeCategories: [],
+  gameVersions: [],
   index: 'newest',
   order: 'desc',
   limit: 20,
@@ -75,7 +79,9 @@ export function parseExplorerFilters(searchParams: Pick<URLSearchParams, 'get'>)
   const rawEnvironment = searchParams.get('env') as ProjectEnvironmentFilter | null;
   const rawOpenSource = searchParams.get('oss') as OpenSourceFilter | null;
   const rawLoader = searchParams.get('loader');
-  const rawVersion = searchParams.get('version');
+  const rawCategories = searchParams.get('categories') ?? searchParams.get('category');
+  const rawExcludeCategories = searchParams.get('excludeCategories');
+  const rawVersions = searchParams.get('versions') ?? searchParams.get('version');
   const rawPreset = searchParams.get('preset') as DiscoveryPresetId | null;
   const rawOmit = searchParams.get('omit');
   const rawDlMin = searchParams.get('dlMin');
@@ -104,7 +110,9 @@ export function parseExplorerFilters(searchParams: Pick<URLSearchParams, 'get'>)
       openSource:
         rawOpenSource && VALID_OPEN_SOURCE.has(rawOpenSource) ? rawOpenSource : DEFAULT_EXPLORER_FILTERS.openSource,
       loader: rawLoader || null,
-      gameVersion: rawVersion || null,
+      categories: rawCategories ? rawCategories.split(',').filter(Boolean) : [],
+      excludeCategories: rawExcludeCategories ? rawExcludeCategories.split(',').filter(Boolean) : [],
+      gameVersions: rawVersions ? rawVersions.split(',').filter(Boolean) : [],
       index: rawSort && VALID_SORTS.has(rawSort) ? rawSort : DEFAULT_EXPLORER_FILTERS.index,
       order: rawOrder === 'asc' ? 'asc' : 'desc',
       limit: VALID_LIMITS.has(rawLimit) ? rawLimit : DEFAULT_EXPLORER_FILTERS.limit,
@@ -145,8 +153,14 @@ export function buildExplorerUrl(filters: ExplorerFiltersState, page: number): s
   if (filters.loader) {
     params.set('loader', filters.loader);
   }
-  if (filters.gameVersion) {
-    params.set('version', filters.gameVersion);
+  if (filters.categories.length > 0) {
+    params.set('categories', filters.categories.join(','));
+  }
+  if (filters.excludeCategories.length > 0) {
+    params.set('excludeCategories', filters.excludeCategories.join(','));
+  }
+  if (filters.gameVersions.length > 0) {
+    params.set('versions', filters.gameVersions.join(','));
   }
   if (filters.preset) {
     params.set('preset', filters.preset);
