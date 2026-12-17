@@ -22,8 +22,14 @@ export interface DiscoveryPresetNegation {
   labelKey: string;
 }
 
+/** Visual group for a preset-applied filter tag. */
+export type DiscoveryFilterGroup = 'time' | 'metrics' | 'compatibility' | 'content';
+
 /** Rendered description tag for a preset-applied filter. */
 export interface DiscoveryFilterTag {
+  /** Stable rule identifier, also used for omission. */
+  rule: string;
+  group: DiscoveryFilterGroup;
   labelKey: string;
   labelParams?: Record<string, string | number>;
 }
@@ -66,20 +72,60 @@ export function getDiscoveryPresetAppliedFilters(
 
   const latestVersionTag: DiscoveryFilterTag = latestRelease
     ? {
+        rule: 'version',
+        group: 'compatibility',
         labelKey: 'explorer.filter.supportsVersion',
         labelParams: { version: latestRelease.series },
       }
-    : { labelKey: 'explorer.filter.supportsLatestVersion' };
+    : { rule: 'version', group: 'compatibility', labelKey: 'explorer.filter.supportsLatestVersion' };
   const tags: DiscoveryFilterTag[] = [];
 
+  if (config.downloads) {
+    const { min, max } = config.downloads;
+    tags.push({
+      rule: 'downloads',
+      group: 'metrics',
+      labelKey:
+        min !== undefined && max !== undefined
+          ? 'explorer.presetTag.downloadsRange'
+          : min !== undefined
+            ? 'explorer.presetTag.downloadsMin'
+            : 'explorer.presetTag.downloadsMax',
+      labelParams: {
+        min: min !== undefined ? formatFullNumber(min) : '',
+        max: max !== undefined ? formatFullNumber(max) : '',
+      },
+    });
+  }
+  if (config.follows) {
+    const { min, max } = config.follows;
+    tags.push({
+      rule: 'follows',
+      group: 'metrics',
+      labelKey:
+        min !== undefined && max !== undefined
+          ? 'explorer.presetTag.followsRange'
+          : min !== undefined
+            ? 'explorer.presetTag.followsMin'
+            : 'explorer.presetTag.followsMax',
+      labelParams: {
+        min: min !== undefined ? formatFullNumber(min) : '',
+        max: max !== undefined ? formatFullNumber(max) : '',
+      },
+    });
+  }
   if (config.createdWithinDays !== undefined) {
     tags.push({
+      rule: 'created-within',
+      group: 'time',
       labelKey: 'explorer.timeFilter.createdWithin',
       labelParams: { days: config.createdWithinDays },
     });
   }
   if (config.createdOlderThanDays !== undefined) {
     tags.push({
+      rule: 'created-older-than',
+      group: 'time',
       labelKey: 'explorer.timeFilter.createdOlderThan',
       labelParams: { days: config.createdOlderThanDays },
     });
@@ -88,19 +134,23 @@ export function getDiscoveryPresetAppliedFilters(
     tags.push(latestVersionTag);
   }
   if (config.loaderRule === 'all-fabric-forge-neoforge') {
-    tags.push({ labelKey: 'explorer.filter.supportsAllLoaders' });
+    tags.push({ rule: 'loaders', group: 'compatibility', labelKey: 'explorer.filter.supportsAllLoaders' });
   }
   if (config.categoryRule === 'library') {
-    tags.push({ labelKey: 'explorer.filter.categoryLibrary' });
+    tags.push({ rule: 'category', group: 'content', labelKey: 'explorer.filter.categoryLibrary' });
   }
   if (config.updatedWithinDays !== undefined) {
     tags.push({
+      rule: 'updated-within',
+      group: 'time',
       labelKey: 'explorer.timeFilter.updatedWithin',
       labelParams: { days: config.updatedWithinDays },
     });
   }
   if (config.updatedOlderThanDays !== undefined) {
     tags.push({
+      rule: 'updated-older-than',
+      group: 'time',
       labelKey: 'explorer.timeFilter.updatedOlderThan',
       labelParams: { days: config.updatedOlderThanDays },
     });
@@ -210,34 +260,35 @@ export function getDiscoveryPresetFacetsForConfig(
   }
 
   const ago = (days: number) => getHourlyUnixBucket(nowMs, days * DAY_SECONDS);
+  const omitted = new Set(omittedFacets);
   const exclusions = getNegationsForConfig(config)
     .map((negation) => negation.facet)
-    .filter((facet) => !omittedFacets.includes(facet));
+    .filter((facet) => !omitted.has(facet));
 
   const layers: string[][] = [];
 
-  if (config.versionRule === 'latest-series') {
+  if (config.versionRule === 'latest-series' && !omitted.has('version')) {
     layers.push(latestRelease!.seriesVersions.map((version) => `versions:${version}`));
   }
-  if (config.projectTypeRule === 'mod') {
+  if (config.projectTypeRule === 'mod' && !omitted.has('project-type')) {
     layers.push(['project_type:mod']);
   }
-  if (config.loaderRule === 'all-fabric-forge-neoforge') {
+  if (config.loaderRule === 'all-fabric-forge-neoforge' && !omitted.has('loaders')) {
     layers.push(['loaders:fabric'], ['loaders:forge'], ['loaders:neoforge']);
   }
-  if (config.categoryRule === 'library') {
+  if (config.categoryRule === 'library' && !omitted.has('category')) {
     layers.push(['categories:library']);
   }
-  if (config.createdWithinDays !== undefined) {
+  if (config.createdWithinDays !== undefined && !omitted.has('created-within')) {
     layers.push([`created_timestamp >= ${ago(config.createdWithinDays)}`]);
   }
-  if (config.createdOlderThanDays !== undefined) {
+  if (config.createdOlderThanDays !== undefined && !omitted.has('created-older-than')) {
     layers.push([`created_timestamp < ${ago(config.createdOlderThanDays)}`]);
   }
-  if (config.updatedWithinDays !== undefined) {
+  if (config.updatedWithinDays !== undefined && !omitted.has('updated-within')) {
     layers.push([`modified_timestamp >= ${ago(config.updatedWithinDays)}`]);
   }
-  if (config.updatedOlderThanDays !== undefined) {
+  if (config.updatedOlderThanDays !== undefined && !omitted.has('updated-older-than')) {
     layers.push([`modified_timestamp < ${ago(config.updatedOlderThanDays)}`]);
   }
 

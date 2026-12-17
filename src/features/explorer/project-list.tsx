@@ -1,5 +1,6 @@
 'use client';
 
+import { SlidersHorizontal } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import { ProjectCard, ProjectCardSkeleton } from '@/components/project/card/project-card';
@@ -12,12 +13,7 @@ import { formatCompactNumber } from '@/lib/format';
 import type { LatestReleaseInfo } from '@/lib/version-support';
 import type { Project } from '@/types/modrinth';
 
-import {
-  type ContextualDownloadTier,
-  getContextualDownloadTiers,
-  getContextualUpdatedOptions,
-  getUpdatedWithinFacet,
-} from './contextual-filters';
+import { type ContextualDownloadTier, getAgeRangeFacets, getContextualDownloadTiers } from './contextual-filters';
 import {
   getNumericFilterFacets,
   type NumericFilter,
@@ -93,13 +89,12 @@ export function ProjectList({
 
   const customFacets = useMemo(
     () => [
-      ...(filters.updatedWithinDays !== null && nowMs !== undefined
-        ? [[getUpdatedWithinFacet(nowMs, filters.updatedWithinDays)]]
-        : []),
+      ...getAgeRangeFacets('created_timestamp', filters.createdAge, nowMs),
+      ...getAgeRangeFacets('modified_timestamp', filters.updatedAge, nowMs),
       ...getNumericFilterFacets('downloads', filters.downloads),
       ...getNumericFilterFacets('follows', filters.follows),
     ],
-    [filters.updatedWithinDays, filters.downloads, filters.follows, nowMs]
+    [filters.createdAge, filters.updatedAge, filters.downloads, filters.follows, nowMs]
   );
 
   const facets = useMemo(() => [...presetFacets, ...customFacets], [presetFacets, customFacets]);
@@ -153,21 +148,14 @@ export function ProjectList({
   const presetDownloadRange = activePreset?.downloads;
   const presetDownloads = rangeToNumericFilter(presetDownloadRange);
   const downloadTiers = getContextualDownloadTiers(presetDownloadRange);
-  const updatedDayOptions = filters.index === 'updated' ? [] : getContextualUpdatedOptions(activePreset?.id);
-  const visibleUpdatedDays =
-    filters.updatedWithinDays !== null && !updatedDayOptions.includes(filters.updatedWithinDays)
-      ? [...updatedDayOptions, filters.updatedWithinDays].sort((a, b) => a - b)
-      : updatedDayOptions;
   const hasCustomDownloads = !numericFiltersEqual(filters.downloads, presetDownloads);
   // A single option is not a refinement: it either duplicates the preset range
   // or is already selected. Keep it only when it is the active custom value.
   const showDownloadTiers = downloadTiers.length > 1 || hasCustomDownloads;
-  const showUpdatedDays = visibleUpdatedDays.length > 1 || filters.updatedWithinDays !== null;
   const showContextualFilters =
     Boolean(activePreset) &&
-    ((showDownloadTiers && hasCustomDownloads) ||
-      (showUpdatedDays && filters.updatedWithinDays !== null) ||
-      (!isLoading && totalHits > CONTEXTUAL_FILTER_HIT_THRESHOLD && (showDownloadTiers || showUpdatedDays)));
+    showDownloadTiers &&
+    (hasCustomDownloads || (!isLoading && totalHits > CONTEXTUAL_FILTER_HIT_THRESHOLD));
 
   function handleDownloadTierClick(tier: ContextualDownloadTier) {
     const tierFilter = downloadTierToNumericFilter(tier);
@@ -175,13 +163,6 @@ export function ProjectList({
     onFiltersChange({
       ...filters,
       downloads: isActive ? presetDownloads : tierFilter,
-    });
-  }
-
-  function handleUpdatedWithinClick(days: number) {
-    onFiltersChange({
-      ...filters,
-      updatedWithinDays: filters.updatedWithinDays === days ? null : days,
     });
   }
 
@@ -207,8 +188,13 @@ export function ProjectList({
     <div className="space-y-3">
       {showContextualFilters && (
         <div className="rounded-lg border border-border bg-card px-4 py-3 shadow-xs">
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-sm">
-            <span className="text-xs font-medium text-muted-foreground">{t('explorer.subFilters.heading')}</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-foreground/80 uppercase">
+              <SlidersHorizontal className="size-3 text-muted-foreground" />
+              {t('explorer.subFilters.heading')}
+            </span>
+
+            <span className="hidden h-3.5 w-px bg-border sm:inline-block" />
 
             {showDownloadTiers && (
               <div className="flex flex-wrap items-center gap-1.5">
@@ -236,29 +222,6 @@ export function ProjectList({
                       onClick={() => handleDownloadTierClick(tier)}
                     >
                       {label}
-                    </Button>
-                  );
-                })}
-              </div>
-            )}
-
-            {showUpdatedDays && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 text-xs font-medium text-muted-foreground">
-                  {t('explorer.subFilters.updated')}
-                </span>
-                {visibleUpdatedDays.map((days) => {
-                  const isActive = filters.updatedWithinDays === days;
-                  return (
-                    <Button
-                      key={days}
-                      type="button"
-                      size="xs"
-                      variant={isActive ? 'default' : 'outline'}
-                      aria-pressed={isActive}
-                      onClick={() => handleUpdatedWithinClick(days)}
-                    >
-                      {t('explorer.subFilters.updatedDays', { days })}
                     </Button>
                   );
                 })}

@@ -1,6 +1,5 @@
 import type { OpenSourceFilter, ProjectEnvironmentFilter, ProjectTypeFilter, SearchSortIndex } from '@/types/types';
 
-import { parseUpdatedWithinDays } from './contextual-filters';
 import { type NumericFilter, parseNumericFilter } from './custom-filters';
 import { DISCOVERY_PRESET_IDS } from './discovery-presets';
 import type { DiscoveryPresetId } from './discovery-presets.config';
@@ -20,7 +19,10 @@ export interface ExplorerFiltersState {
   omittedFacets: string[];
   downloads: NumericFilter | null;
   follows: NumericFilter | null;
-  updatedWithinDays: number | null;
+  /** Created age range in days. `min` is the oldest bound, `max` the newest. */
+  createdAge: NumericFilter | null;
+  /** Updated age range in days. `min` is the oldest bound, `max` the newest. */
+  updatedAge: NumericFilter | null;
 }
 
 /** Default explorer filters used when a URL parameter is absent or invalid. */
@@ -38,7 +40,8 @@ export const DEFAULT_EXPLORER_FILTERS: ExplorerFiltersState = {
   omittedFacets: [],
   downloads: null,
   follows: null,
-  updatedWithinDays: null,
+  createdAge: null,
+  updatedAge: null,
 };
 
 const VALID_TYPES = new Set<ProjectTypeFilter>([
@@ -79,7 +82,11 @@ export function parseExplorerFilters(searchParams: Pick<URLSearchParams, 'get'>)
   const rawDlMax = searchParams.get('dlMax');
   const rawFlMin = searchParams.get('flMin');
   const rawFlMax = searchParams.get('flMax');
-  const rawUpdated = searchParams.get('updated');
+  const rawCreatedMin = searchParams.get('createdMin');
+  const rawCreatedMax = searchParams.get('createdMax');
+  const rawUpdatedMin = searchParams.get('updatedMin');
+  const rawUpdatedMax = searchParams.get('updatedMax');
+  const legacyUpdated = searchParams.get('updated');
   const rawSort = searchParams.get('sort') as SearchSortIndex | null;
   const rawOrder = searchParams.get('order');
   const rawLimit = Number(searchParams.get('limit'));
@@ -105,7 +112,9 @@ export function parseExplorerFilters(searchParams: Pick<URLSearchParams, 'get'>)
       omittedFacets: rawOmit ? rawOmit.split(',').filter(Boolean) : [],
       downloads: parseNumericFilter(rawDlMin, rawDlMax),
       follows: parseNumericFilter(rawFlMin, rawFlMax),
-      updatedWithinDays: parseUpdatedWithinDays(rawUpdated),
+      createdAge: parseNumericFilter(rawCreatedMin, rawCreatedMax),
+      updatedAge:
+        parseNumericFilter(rawUpdatedMin, rawUpdatedMax) ?? (legacyUpdated ? { min: '', max: legacyUpdated } : null),
     },
   };
 }
@@ -157,8 +166,17 @@ export function buildExplorerUrl(filters: ExplorerFiltersState, page: number): s
   if (filters.follows?.max.trim()) {
     params.set('flMax', filters.follows.max);
   }
-  if (filters.updatedWithinDays !== null) {
-    params.set('updated', String(filters.updatedWithinDays));
+  if (filters.createdAge?.min.trim()) {
+    params.set('createdMin', filters.createdAge.min);
+  }
+  if (filters.createdAge?.max.trim()) {
+    params.set('createdMax', filters.createdAge.max);
+  }
+  if (filters.updatedAge?.min.trim()) {
+    params.set('updatedMin', filters.updatedAge.min);
+  }
+  if (filters.updatedAge?.max.trim()) {
+    params.set('updatedMax', filters.updatedAge.max);
   }
   if (filters.index !== DEFAULT_EXPLORER_FILTERS.index) {
     params.set('sort', filters.index);

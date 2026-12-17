@@ -23,9 +23,6 @@ export type DiscoveryPresetVersionRule = 'latest-series';
 /** Loader rule used by a discovery preset. */
 export type DiscoveryPresetLoaderRule = 'all-fabric-forge-neoforge';
 
-/** Updated-within chip visibility rule used by a discovery preset. */
-export type DiscoveryPresetUpdatedChips = 'all' | 'none' | 'from-created-window' | 'from-updated-window';
-
 /** Declarative definition of one explorer discovery preset. */
 export interface DiscoveryPresetDefinition {
   id: DiscoveryPresetId;
@@ -44,7 +41,6 @@ export interface DiscoveryPresetDefinition {
   projectTypeRule?: 'mod';
   categoryRule?: 'library';
   excludeLibraries: boolean;
-  contextualUpdatedChips: DiscoveryPresetUpdatedChips;
 }
 
 // Calibrated 2026-12-17 against live Modrinth search counts (servers excluded).
@@ -66,7 +62,6 @@ export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
     createdWithinDays: 180,
     versionRule: 'latest-series',
     excludeLibraries: true,
-    contextualUpdatedChips: 'from-created-window',
   },
   {
     id: 'underfollowed',
@@ -78,7 +73,6 @@ export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
     createdOlderThanDays: 90,
     updatedWithinDays: 120,
     excludeLibraries: true,
-    contextualUpdatedChips: 'from-updated-window',
   },
   {
     id: 'niche-favorite',
@@ -89,7 +83,6 @@ export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
     follows: { min: 10 },
     createdOlderThanDays: 365,
     excludeLibraries: true,
-    contextualUpdatedChips: 'all',
   },
   {
     id: 'hidden-gems',
@@ -100,7 +93,6 @@ export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
     follows: { min: 20 },
     createdOlderThanDays: 365,
     excludeLibraries: true,
-    contextualUpdatedChips: 'all',
   },
   {
     id: 'popular-inactive',
@@ -110,7 +102,6 @@ export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
     downloads: { min: 100_000 },
     updatedOlderThanDays: 365,
     excludeLibraries: true,
-    contextualUpdatedChips: 'none',
   },
   {
     id: 'old-but-active',
@@ -121,7 +112,6 @@ export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
     createdOlderThanDays: 1_095,
     updatedWithinDays: 120,
     excludeLibraries: true,
-    contextualUpdatedChips: 'from-updated-window',
   },
   {
     id: 'cross-loader-stalwarts',
@@ -133,7 +123,6 @@ export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
     loaderRule: 'all-fabric-forge-neoforge',
     projectTypeRule: 'mod',
     excludeLibraries: true,
-    contextualUpdatedChips: 'from-updated-window',
   },
   {
     id: 'silent-infrastructure',
@@ -143,7 +132,6 @@ export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
     downloads: { min: 10_000 },
     categoryRule: 'library',
     excludeLibraries: false,
-    contextualUpdatedChips: 'all',
   },
 ];
 
