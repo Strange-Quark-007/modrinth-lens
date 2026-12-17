@@ -1,5 +1,5 @@
 /** Sample sizes offered by publication-time charts. */
-export const PUBLICATION_SAMPLE_SIZES = [50, 100, 200] as const;
+export const PUBLICATION_SAMPLE_SIZES = [50, 100, 200, 500] as const;
 /** Sample sizes offered by approval-delay charts. */
 export const APPROVAL_DELAY_SAMPLE_SIZES = [50, 100] as const;
 
