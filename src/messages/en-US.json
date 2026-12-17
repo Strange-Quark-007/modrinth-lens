@@ -1,5 +1,5 @@
 {
-  "app.meta.description": "Historical observability, analytics, and archival for the Modrinth ecosystem.",
+  "app.meta.description": "Analytics and discovery for the public Modrinth catalog: projects, loaders, Minecraft versions, downloads, and publication timing.",
   "app.meta.title": "Modrinth Lens",
   "app.name": "Modrinth Lens",
 

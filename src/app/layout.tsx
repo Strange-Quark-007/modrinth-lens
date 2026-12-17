@@ -25,14 +25,37 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : 'http://localhost:3000');
+
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
+  const title = t('app.meta.title');
+  const description = t('app.meta.description');
+
   return {
+    metadataBase: new URL(siteUrl),
     title: {
-      default: t('app.meta.title'),
+      default: title,
       template: `%s | ${t('app.name')}`,
     },
-    description: t('app.meta.description'),
+    description,
+    openGraph: {
+      type: 'website',
+      siteName: t('app.name'),
+      title,
+      description,
+      locale: 'en_US',
+      url: '/',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+    },
   };
 }
 
