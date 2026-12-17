@@ -1,6 +1,7 @@
 'use client';
 import { cn } from 'cn';
 
+import { MODRINTH_URL } from '@/constants/constants';
 import { useModrinthLoaderTags } from '@/hooks/modrinth/useProjectCounts';
 import { useModrinthOrganization } from '@/hooks/modrinth/useProjects';
 import { getProjectTypeTags } from '@/lib/project-types';
@@ -45,12 +46,17 @@ export function ProjectCard({
   const organizationName = hitOrganization ?? organizationQuery.data?.name;
   const slug = hit?.slug ?? project?.slug ?? project?.id ?? '';
   const projectHref = `/project/${encodeURIComponent(slug)}`;
+  const modrinthHref =
+    (hit?.slug ?? project?.slug)
+      ? `${MODRINTH_URL}/${projectType}/${encodeURIComponent(hit?.slug ?? project?.slug ?? '')}`
+      : undefined;
   const gameVersions = project?.game_versions?.length ? project.game_versions : (hit?.versions ?? []);
 
   return (
     <div className={cn('group transition-all hover:border-foreground/25 hover:shadow-sm', CARD_STYLE)}>
       <CardSummary
         projectHref={projectHref}
+        modrinthHref={modrinthHref}
         iconUrl={hit?.icon_url ?? project?.icon_url}
         title={hit?.title ?? project?.title ?? ''}
         description={hit?.description ?? project?.description ?? ''}

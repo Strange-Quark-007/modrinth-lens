@@ -159,11 +159,15 @@ export function ProjectList({
       ? [...updatedDayOptions, filters.updatedWithinDays].sort((a, b) => a - b)
       : updatedDayOptions;
   const hasCustomDownloads = !numericFiltersEqual(filters.downloads, presetDownloads);
+  // A single option is not a refinement: it either duplicates the preset range
+  // or is already selected. Keep it only when it is the active custom value.
+  const showDownloadTiers = downloadTiers.length > 1 || hasCustomDownloads;
+  const showUpdatedDays = visibleUpdatedDays.length > 1 || filters.updatedWithinDays !== null;
   const showContextualFilters =
     Boolean(activePreset) &&
-    (hasCustomDownloads ||
-      filters.updatedWithinDays !== null ||
-      (!isLoading && totalHits > CONTEXTUAL_FILTER_HIT_THRESHOLD));
+    ((showDownloadTiers && hasCustomDownloads) ||
+      (showUpdatedDays && filters.updatedWithinDays !== null) ||
+      (!isLoading && totalHits > CONTEXTUAL_FILTER_HIT_THRESHOLD && (showDownloadTiers || showUpdatedDays)));
 
   function handleDownloadTierClick(tier: ContextualDownloadTier) {
     const tierFilter = downloadTierToNumericFilter(tier);
@@ -206,7 +210,7 @@ export function ProjectList({
           <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-sm">
             <span className="text-xs font-medium text-muted-foreground">{t('explorer.subFilters.heading')}</span>
 
-            {downloadTiers.length > 0 && (
+            {showDownloadTiers && (
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="mr-1 text-xs font-medium text-muted-foreground">
                   {t('explorer.subFilters.downloads')}
@@ -238,7 +242,7 @@ export function ProjectList({
               </div>
             )}
 
-            {visibleUpdatedDays.length > 0 && (
+            {showUpdatedDays && (
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="mr-1 text-xs font-medium text-muted-foreground">
                   {t('explorer.subFilters.updated')}

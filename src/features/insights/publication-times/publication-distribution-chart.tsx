@@ -23,7 +23,7 @@ import type { PublicationDelayBuckets } from '@/types/types';
 
 import { BUCKET_META } from './constants';
 
-const CHART_HEIGHT_CLASS = 'h-[220px] w-full';
+const CHART_HEIGHT_CLASS = 'h-[240px] w-full';
 
 const HISTOGRAM_CONFIG = {
   count: {
@@ -121,7 +121,7 @@ const DistributionBarChart = memo(function DistributionBarChart({
   return (
     <BarChart
       data={data}
-      margin={{ top: 20, right: 12, left: 12, bottom: 4 }}
+      margin={{ top: 36, right: 12, left: 12, bottom: 4 }}
       onClick={(state) => {
         const matched = data.find((d) => d.bucket === state?.activeLabel);
         if (matched?.key && matched.count) {

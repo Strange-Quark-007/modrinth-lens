@@ -18,7 +18,7 @@ import {
   getDiscoveryPresetNegations,
 } from './discovery-presets';
 import { DISCOVERY_PRESETS, type DiscoveryPresetDefinition, type DiscoveryPresetId } from './discovery-presets.config';
-import { type ExplorerFiltersState } from './explorer-filters';
+import { DEFAULT_EXPLORER_FILTERS, type ExplorerFiltersState } from './explorer-filters';
 import { FilterSelect, type FilterSelectOption } from './filter-select';
 import { NumericRangeInput } from './numeric-range-input';
 
@@ -107,15 +107,16 @@ export function SearchFilters({
 
     const isActive = value.preset === presetId;
     if (isActive) {
+      // Remove only what the preset still owns. User tweaks stay.
       onChange({
         ...value,
         preset: null,
         omittedFacets: [],
+        index: value.index === preset.defaultIndex ? DEFAULT_EXPLORER_FILTERS.index : value.index,
         downloads: numericFiltersEqual(value.downloads, rangeToNumericFilter(preset.downloads))
           ? null
           : value.downloads,
         follows: numericFiltersEqual(value.follows, rangeToNumericFilter(preset.follows)) ? null : value.follows,
-        updatedWithinDays: null,
       });
       return;
     }
@@ -271,16 +272,12 @@ export function SearchFilters({
         <NumericRangeInput
           label={t('label.downloads')}
           filter={value.downloads}
-          onChange={(next) =>
-            onChange({ ...value, downloads: next, preset: null, omittedFacets: [], updatedWithinDays: null })
-          }
+          onChange={(next) => onChange({ ...value, downloads: next })}
         />
         <NumericRangeInput
           label={t('label.followers')}
           filter={value.follows}
-          onChange={(next) =>
-            onChange({ ...value, follows: next, preset: null, omittedFacets: [], updatedWithinDays: null })
-          }
+          onChange={(next) => onChange({ ...value, follows: next })}
         />
         <FilterSelect
           value={value.openSource}
@@ -298,10 +295,9 @@ export function SearchFilters({
           onClick={() =>
             onChange({
               ...value,
-              downloads: null,
-              follows: null,
-              preset: null,
-              omittedFacets: [],
+              // With a preset active, clear back to its baseline instead of dropping it.
+              downloads: activePreset ? rangeToNumericFilter(activePreset.downloads) : null,
+              follows: activePreset ? rangeToNumericFilter(activePreset.follows) : null,
               updatedWithinDays: null,
             })
           }

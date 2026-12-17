@@ -1,10 +1,11 @@
 'use client';
 
 import { cn } from 'cn';
-import { Box } from 'lucide-react';
+import { ArrowUpRight, Box } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { ModrinthIcon } from '@/components/icons/modrinth-icon';
 import { getPlatformLabel, isKnownPlatformTag } from '@/components/icons/platform-icons';
 import { LoaderBadge, ProjectTypeBadge } from '@/components/project/platform-badges';
 import { Text } from '@/components/typography/text';
@@ -16,6 +17,7 @@ import type { Project } from '@/types/modrinth';
 
 interface CardSummaryProps {
   projectHref: string;
+  modrinthHref?: string;
   iconUrl?: string | null;
   title: string;
   description: string;
@@ -34,6 +36,7 @@ const SUMMARY_BADGE_CLASS = 'h-6 rounded-full px-2.5 text-xs';
 
 export function CardSummary({
   projectHref,
+  modrinthHref,
   iconUrl,
   title,
   description,
@@ -44,7 +47,7 @@ export function CardSummary({
   status,
   loaders,
 }: CardSummaryProps) {
-  const { richT } = useT();
+  const { richT, t } = useT();
   const uniqueLoaders = Array.from(new Set(loaders.filter(isKnownPlatformTag)));
   const visibleLoaders = uniqueLoaders.slice(0, 4);
   const hiddenLoaders = uniqueLoaders.slice(4);
@@ -92,6 +95,29 @@ export function CardSummary({
                   ),
               })}
             </Text>
+          )}
+          {modrinthHref && (
+            <Tooltip>
+              <TooltipTrigger
+                delay={400}
+                render={
+                  <a
+                    href={modrinthHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t('label.viewOnModrinth')}
+                    className={cn(
+                      SUMMARY_BADGE_CLASS,
+                      'p-1 inline-flex shrink-0 items-center gap-1 border border-border bg-secondary text-muted-foreground transition-colors hover:text-foreground'
+                    )}
+                  >
+                    <ModrinthIcon className="size-4 text-[#00AF5C]" />
+                    <ArrowUpRight className="size-3 self-start" aria-hidden="true" />
+                  </a>
+                }
+              />
+              <TooltipContent>{t('label.viewOnModrinth')}</TooltipContent>
+            </Tooltip>
           )}
         </div>
 
