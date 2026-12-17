@@ -30,7 +30,8 @@ import {
   getUpdatedWithinFacet,
 } from './contextual-filters';
 import { getNumericFilterFacets, type NumericFilter } from './custom-filters';
-import { DISCOVERY_PRESETS, getDiscoveryPresetFacets, type PresetNumericRange } from './discovery-presets';
+import { getDiscoveryPresetFacets } from './discovery-presets';
+import { getDiscoveryPresetConfig, type PresetNumericRange } from './discovery-presets.config';
 import type { ExplorerFiltersState } from './search-filters';
 
 interface ProjectListProps {
@@ -113,6 +114,7 @@ export function ProjectList({
   const offset = (activePage - 1) * filters.limit;
 
   const nowMs = useNowMs();
+  const activePreset = getDiscoveryPresetConfig(filters.preset);
 
   const presetFacets = useMemo(
     () =>
@@ -124,8 +126,8 @@ export function ProjectList({
       }),
     [filters.preset, filters.omittedFacets, nowMs, latestRelease, recentReleases]
   );
-  const requiresLatestRelease = filters.preset === 'early-traction';
-  const requiresRecentVersions = filters.preset === 'port-candidates';
+  const requiresLatestRelease = activePreset?.versionRule === 'latest-series';
+  const requiresRecentVersions = activePreset?.versionRule === 'recent-releases';
   const needsVersionTags = requiresLatestRelease || requiresRecentVersions;
   const waitingForVersionTags = needsVersionTags && isVersionTagsLoading;
   const canQuery =
@@ -190,8 +192,7 @@ export function ProjectList({
     return map;
   }, [batchProjects]);
 
-  const activePreset = DISCOVERY_PRESETS.find((preset) => preset.id === filters.preset);
-  const presetDownloadRange = activePreset?.numericFilters?.downloads;
+  const presetDownloadRange = activePreset?.downloads;
   const presetDownloads = presetRangeToNumericFilter(presetDownloadRange);
   const downloadTiers = getContextualDownloadTiers(presetDownloadRange);
   const updatedDayOptions = filters.index === 'updated' ? [] : getContextualUpdatedOptions(activePreset?.id);

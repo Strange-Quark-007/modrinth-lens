@@ -9,23 +9,21 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useT } from '@/i18n/utils';
-import { formatFullNumber } from '@/lib/format';
 import type { LatestReleaseInfo, MinecraftRelease } from '@/lib/version-support';
 import type { OpenSourceFilter, ProjectEnvironmentFilter, ProjectTypeFilter, SearchSortIndex } from '@/types/types';
 
 import type { NumericFilter } from './custom-filters';
 import {
-  DISCOVERY_DOWNLOAD_THRESHOLDS,
-  DISCOVERY_FOLLOWER_THRESHOLDS,
+  getDiscoveryPresetAppliedFilters,
+  getDiscoveryPresetDescription,
+  getDiscoveryPresetNegations,
+} from './discovery-presets';
+import {
   DISCOVERY_PRESETS,
-  DISCOVERY_THRESHOLDS,
   type DiscoveryPresetDefinition,
   type DiscoveryPresetId,
-  getDiscoveryPresetAppliedFilters,
-  getDiscoveryPresetNegations,
-  getRecentVersionsLabel,
   type PresetNumericRange,
-} from './discovery-presets';
+} from './discovery-presets.config';
 
 export interface ExplorerFiltersState {
   query: string;
@@ -223,15 +221,15 @@ export function SearchFilters({
         ...value,
         preset: null,
         omittedFacets: [],
-        downloads: matchesSeededRange(value.downloads, preset.numericFilters?.downloads) ? null : value.downloads,
-        follows: matchesSeededRange(value.follows, preset.numericFilters?.follows) ? null : value.follows,
+        downloads: matchesSeededRange(value.downloads, preset.downloads) ? null : value.downloads,
+        follows: matchesSeededRange(value.follows, preset.follows) ? null : value.follows,
         updatedWithinDays: null,
       });
       return;
     }
 
-    const presetDownloads = rangeToFilter(preset.numericFilters?.downloads);
-    const presetFollows = rangeToFilter(preset.numericFilters?.follows);
+    const presetDownloads = rangeToFilter(preset.downloads);
+    const presetFollows = rangeToFilter(preset.follows);
 
     onChange({
       ...value,
@@ -251,9 +249,6 @@ export function SearchFilters({
   }
 
   function describePreset(preset: DiscoveryPresetDefinition): string {
-    const T = DISCOVERY_THRESHOLDS;
-    const D = DISCOVERY_DOWNLOAD_THRESHOLDS;
-    const F = DISCOVERY_FOLLOWER_THRESHOLDS;
     const omittedFacets = value.preset === preset.id ? value.omittedFacets : [];
     const activeNegations = getDiscoveryPresetNegations(preset.id).filter(
       (negation) => !omittedFacets.includes(negation.facet)
@@ -264,85 +259,8 @@ export function SearchFilters({
             items: activeNegations.map((negation) => t(negation.labelKey)).join(', '),
           })
         : '';
-
-    switch (preset.id) {
-      case 'early-traction':
-        return latestRelease
-          ? t(preset.descriptionKey, {
-              days: T.earlyTractionMaxAgeDays,
-              downloads: formatFullNumber(D.earlyMin),
-              follows: formatFullNumber(F.earlyMin),
-              version: latestRelease.series,
-              exclusion,
-            })
-          : t('explorer.presetDesc.earlyTractionLatest', {
-              days: T.earlyTractionMaxAgeDays,
-              downloads: formatFullNumber(D.earlyMin),
-              follows: formatFullNumber(F.earlyMin),
-              exclusion,
-            });
-      case 'underfollowed':
-        return t(preset.descriptionKey, {
-          minAge: T.underfollowedMinAgeDays,
-          activeDays: T.underfollowedActiveDays,
-          downloadsMin: formatFullNumber(D.underfollowedMin),
-          downloadsMax: formatFullNumber(D.underfollowedMax),
-          followsMax: formatFullNumber(F.underfollowedMax),
-          exclusion,
-        });
-      case 'niche-favorite':
-        return t(preset.descriptionKey, {
-          minAge: T.nicheFavoriteMinAgeDays,
-          downloadsMax: formatFullNumber(D.nicheMax),
-          followsMin: formatFullNumber(F.nicheMin),
-          followsMax: formatFullNumber(F.nicheMax),
-          exclusion,
-        });
-      case 'hidden-gems':
-        return t(preset.descriptionKey, {
-          minAge: T.hiddenGemsMinAgeDays,
-          downloadsMin: formatFullNumber(D.gemMin),
-          downloadsMax: formatFullNumber(D.gemMax),
-          followsMin: formatFullNumber(F.lovedMin),
-          followsMax: formatFullNumber(F.gemMax),
-          exclusion,
-        });
-      case 'popular-inactive':
-        return t(preset.descriptionKey, {
-          days: T.popularInactiveStaleDays,
-          downloads: formatFullNumber(D.popularMin),
-          exclusion,
-        });
-      case 'old-but-active':
-        return t(preset.descriptionKey, {
-          minAge: T.oldButActiveMinAgeDays,
-          activeDays: T.activeUpdatedDays,
-          downloads: formatFullNumber(D.oldActiveMin),
-          exclusion,
-        });
-      case 'cross-loader-stalwarts':
-        return t(preset.descriptionKey, {
-          days: T.crossLoaderActiveDays,
-          downloads: formatFullNumber(D.stalwartMin),
-          exclusion,
-        });
-      case 'port-candidates': {
-        const recentVersions = getRecentVersionsLabel(recentReleases);
-        const values = {
-          days: T.portActiveDays,
-          minDownloads: formatFullNumber(D.portMin),
-          maxDownloads: formatFullNumber(D.portMax),
-          exclusion,
-        };
-        return recentVersions
-          ? t(preset.descriptionKey, { ...values, versions: recentVersions })
-          : t('explorer.presetDesc.portCandidatesLatest', values);
-      }
-      case 'silent-infrastructure':
-        return t(preset.descriptionKey, {
-          downloads: formatFullNumber(D.infrastructureMin),
-        });
-    }
+    const { descriptionKey, params } = getDiscoveryPresetDescription(preset, latestRelease, recentReleases, exclusion);
+    return t(descriptionKey, params);
   }
 
   const presetDescription = activePreset ? describePreset(activePreset) : null;

@@ -21,7 +21,8 @@ import type {
 
 import { parseUpdatedWithinDays } from './contextual-filters';
 import { parseNumericFilter } from './custom-filters';
-import { DISCOVERY_PRESET_IDS, type DiscoveryPresetId, PORT_CANDIDATE_RECENT_RELEASES } from './discovery-presets';
+import { DISCOVERY_PRESET_IDS, PORT_CANDIDATE_RECENT_RELEASES } from './discovery-presets';
+import type { DiscoveryPresetId } from './discovery-presets.config';
 import { ProjectList } from './project-list';
 import { DEFAULT_EXPLORER_FILTERS, type ExplorerFiltersState, SearchFilters } from './search-filters';
 

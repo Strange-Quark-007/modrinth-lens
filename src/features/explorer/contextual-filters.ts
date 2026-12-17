@@ -1,6 +1,6 @@
 import { getHourlyUnixBucket } from '@/hooks/modrinth/client';
 
-import { DISCOVERY_THRESHOLDS, type DiscoveryPresetId, type PresetNumericRange } from './discovery-presets';
+import { type DiscoveryPresetId, getDiscoveryPresetConfig, type PresetNumericRange } from './discovery-presets.config';
 
 export interface ContextualDownloadTier {
   id: string;
@@ -25,10 +25,6 @@ const BASE_DOWNLOAD_TIERS: readonly BaseDownloadTier[] = [
   { id: '100k-plus', min: 100_000, max: null, displayMax: null },
 ];
 
-/**
- * Intersect the catalog download tiers with a preset's download range.
- * Tiers outside the preset range are omitted; partially overlapping tiers are clamped.
- */
 export function getContextualDownloadTiers(range?: PresetNumericRange): ContextualDownloadTier[] {
   const presetMin = range?.min ?? 0;
   const presetMax = range?.max ?? null;
@@ -60,22 +56,19 @@ export function getContextualDownloadTiers(range?: PresetNumericRange): Contextu
 
 export const CONTEXTUAL_UPDATED_DAYS = [7, 30, 90] as const;
 
-// Freshness chips only narrow an existing update window. Popular but Inactive
-// requires stale projects, so a "recently updated" filter would always be empty.
-const PRESET_UPDATED_WINDOW_DAYS: Partial<Record<DiscoveryPresetId, number>> = {
-  'early-traction': DISCOVERY_THRESHOLDS.earlyTractionMaxAgeDays,
-  underfollowed: DISCOVERY_THRESHOLDS.underfollowedActiveDays,
-  'old-but-active': DISCOVERY_THRESHOLDS.activeUpdatedDays,
-  'cross-loader-stalwarts': DISCOVERY_THRESHOLDS.crossLoaderActiveDays,
-  'port-candidates': DISCOVERY_THRESHOLDS.portActiveDays,
-};
-
 export function getContextualUpdatedOptions(preset: DiscoveryPresetId | null | undefined): number[] {
-  if (!preset || preset === 'popular-inactive') {
+  const config = getDiscoveryPresetConfig(preset);
+  if (!config || config.contextualUpdatedChips === 'none') {
     return [];
   }
 
-  const windowDays = PRESET_UPDATED_WINDOW_DAYS[preset];
+  let windowDays: number | undefined;
+  if (config.contextualUpdatedChips === 'from-created-window') {
+    windowDays = config.createdWithinDays;
+  } else if (config.contextualUpdatedChips === 'from-updated-window') {
+    windowDays = config.updatedWithinDays;
+  }
+
   return CONTEXTUAL_UPDATED_DAYS.filter((days) => windowDays === undefined || days < windowDays);
 }
 
