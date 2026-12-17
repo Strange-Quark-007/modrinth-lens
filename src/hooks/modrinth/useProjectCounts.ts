@@ -1,7 +1,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import type { LoaderTag } from '@/types/modrinth';
+import type { CategoryTag, LoaderTag } from '@/types/modrinth';
 import type { BaseProjectType, LoaderCountItem, ProjectTypeCountItem } from '@/types/types';
 
 import {
@@ -221,6 +221,13 @@ export function useModrinthCategoryCounts(projectType: BaseProjectType, categori
 /** Query Modrinth loader tags with their supported project types. */
 export function useModrinthLoaderTags() {
   return useModrinthQuery<LoaderTag[]>(modrinthKeys.loaderTags(), '/v2/tag/loader', {
+    staleTime: CACHE_TTL.ONE_HOUR,
+  });
+}
+
+/** Query Modrinth category tags with their supported project types. */
+export function useModrinthCategoryTags() {
+  return useModrinthQuery<CategoryTag[]>(modrinthKeys.categoryTags(), '/v2/tag/category', {
     staleTime: CACHE_TTL.ONE_HOUR,
   });
 }

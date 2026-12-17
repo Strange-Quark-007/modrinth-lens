@@ -81,7 +81,9 @@ export function buildModrinthSearchUrl({
   offset,
   limit,
   loader,
-  gameVersion,
+  categories,
+  excludeCategories,
+  gameVersions,
   environment,
   openSource,
   facets: extraFacets,
@@ -101,8 +103,16 @@ export function buildModrinthSearchUrl({
   if (loader) {
     facets.push([`categories:${loader}`]);
   }
-  if (gameVersion) {
-    facets.push([`versions:${gameVersion}`]);
+  if (categories && categories.length > 0) {
+    facets.push(categories.map((cat) => `categories:${cat}`));
+  }
+  if (excludeCategories && excludeCategories.length > 0) {
+    for (const cat of excludeCategories) {
+      facets.push([`categories!=${cat}`]);
+    }
+  }
+  if (gameVersions && gameVersions.length > 0) {
+    facets.push(gameVersions.map((v) => `versions:${v}`));
   }
   if (environment === 'client') {
     facets.push([`client_side:required`]);

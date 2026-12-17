@@ -7,10 +7,12 @@ trigger: always_on
 Client-side Next.js 16 App Router app over the public Modrinth API (no backend/API routes, no tests). **Toolchain:** `pnpm` only.
 
 ## Commands
+
 - `pnpm dev` | `pnpm build` | `pnpm typecheck` | `pnpm lint` | `pnpm exec eslint --fix <paths>` | `pnpm types:generate-modrinth`
-- Verify edits with `pnpm typecheck` and `pnpm lint` separately (PowerShell has no `&&`).
+- Skip `pnpm typecheck`, `pnpm lint`, and `pnpm build` for small edits; for larger changes, run `pnpm typecheck` and `pnpm lint` separately
 
 ## Invariants
+
 - **Dynamic routes:** `cacheComponents` is enabled; wrap client content in `<Suspense>` and keep `await connection()`.
 - **Types:** never edit `src/types/modrinth/**` (generated); put app types in `src/types/types.ts`.
 - **API & cache:** fetch via `src/lib/api-client.ts` & `src/hooks/modrinth/*`; register keys in `query-keys.ts` (`CACHE_TTL`, defaults in `QueryProvider`). Reuse batched hooks and `getHourlyUnixBucket`; never set custom `User-Agent` in browser fetches.

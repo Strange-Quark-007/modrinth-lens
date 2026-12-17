@@ -22,7 +22,9 @@ import {
 } from './discovery-presets';
 import { DISCOVERY_PRESETS, type DiscoveryPresetDefinition, type DiscoveryPresetId } from './discovery-presets.config';
 import { DEFAULT_EXPLORER_FILTERS, type ExplorerFiltersState } from './explorer-filters';
+import { FilterMultiSelect } from './filter-multi-select';
 import { FilterSelect, type FilterSelectOption } from './filter-select';
+import { FilterTriStateSelect } from './filter-tri-state-select';
 import { DOWNLOADS_STOPS, FOLLOWERS_STOPS, MetricRangeSlider } from './metric-range-slider';
 import { formatMetricRangeSummary } from './range-slider-stops';
 import { TimeRangeSlider } from './time-range-slider';
@@ -65,6 +67,7 @@ interface SearchFiltersProps {
   value: ExplorerFiltersState;
   onChange: (next: ExplorerFiltersState) => void;
   loaderOptions: FilterSelectOption<string>[];
+  categoryOptions: FilterSelectOption<string>[];
   gameVersionOptions: FilterSelectOption<string>[];
   latestRelease: LatestReleaseInfo | null;
 }
@@ -78,12 +81,14 @@ export function SearchFilters({
   value,
   onChange,
   loaderOptions,
+  categoryOptions,
   gameVersionOptions,
   latestRelease,
 }: SearchFiltersProps) {
   const { t } = useT();
   const activePreset = DISCOVERY_PRESETS.find((preset) => preset.id === value.preset);
   const [gameVersionSearch, setGameVersionSearch] = useState('');
+  const [categorySearch, setCategorySearch] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [draft, setDraft] = useState<RefineDraft | null>(null);
 
@@ -132,16 +137,14 @@ export function SearchFilters({
   ];
 
   const loaderItems: FilterSelectOption<string>[] = [{ value: 'all', label: t('label.allLoaders') }, ...loaderOptions];
-  const gameVersionItems: FilterSelectOption<string>[] = [
-    { value: 'all', label: t('label.allGameVersions') },
-    ...gameVersionOptions,
-  ];
+  const normalizedCategorySearch = categorySearch.trim().toLowerCase();
+  const visibleCategoryOptions = normalizedCategorySearch
+    ? categoryOptions.filter((option) => option.label.toLowerCase().includes(normalizedCategorySearch))
+    : categoryOptions;
   const normalizedGameVersionSearch = gameVersionSearch.trim().toLowerCase();
-  const visibleGameVersionItems = normalizedGameVersionSearch
-    ? gameVersionItems.filter(
-        (option) => option.value === 'all' || option.label.toLowerCase().includes(normalizedGameVersionSearch)
-      )
-    : gameVersionItems;
+  const visibleGameVersionOptions = normalizedGameVersionSearch
+    ? gameVersionOptions.filter((option) => option.label.toLowerCase().includes(normalizedGameVersionSearch))
+    : gameVersionOptions;
 
   function handlePresetToggle(presetId: DiscoveryPresetId) {
     const preset = DISCOVERY_PRESETS.find((item) => item.id === presetId);
@@ -425,23 +428,24 @@ export function SearchFilters({
     <div className="space-y-4">
       <FilterGroup label={t('explorer.group.scope')}>
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <FilterSelect
-            value={value.gameVersion ?? 'all'}
-            options={gameVersionItems}
-            visibleOptions={visibleGameVersionItems}
+          <FilterMultiSelect
+            value={value.gameVersions}
+            options={gameVersionOptions}
+            visibleOptions={visibleGameVersionOptions}
             disabled={gameVersionOptions.length === 0}
             ariaLabel={t('aria.gameVersion')}
             label={t('label.gameVersion')}
-            className="w-56"
+            placeholder={t('label.allGameVersions')}
+            className="min-w-48 flex-1"
             contentClassName="max-h-80"
             onOpenChange={(open) => {
               if (!open) {
                 setGameVersionSearch('');
               }
             }}
-            onChange={(next) => onChange({ ...value, gameVersion: next === 'all' ? null : next })}
+            onChange={(next) => onChange({ ...value, gameVersions: next })}
             header={
-              <div className="sticky top-0 z-10 bg-popover p-1">
+              <div className="sticky top-0 z-10 mb-1 flex items-center gap-1 border-b border-border bg-popover p-1.5">
                 <Input
                   value={gameVersionSearch}
                   onChange={(e) => setGameVersionSearch(e.target.value)}
@@ -450,6 +454,17 @@ export function SearchFilters({
                   aria-label={t('aria.searchGameVersions')}
                   className="h-8 text-sm md:text-sm"
                 />
+                {value.gameVersions.length > 0 && (
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="ghost"
+                    onClick={() => onChange({ ...value, gameVersions: [] })}
+                    className="h-8 shrink-0 px-2 text-xs"
+                  >
+                    {t('explorer.advanced.clear')}
+                  </Button>
+                )}
               </div>
             }
           />
@@ -459,6 +474,7 @@ export function SearchFilters({
             options={environmentOptions}
             ariaLabel={t('aria.environment')}
             label={t('label.environment')}
+            className="min-w-40 flex-1"
             onChange={(next) => onChange({ ...value, environment: next })}
           />
 
@@ -467,7 +483,10 @@ export function SearchFilters({
             options={projectTypeOptions}
             ariaLabel={t('aria.projectType')}
             label={t('label.type')}
-            onChange={(next) => onChange({ ...value, projectType: next, loader: null })}
+            className="min-w-40 flex-1"
+            onChange={(next) =>
+              onChange({ ...value, projectType: next, loader: null, categories: [], excludeCategories: [] })
+            }
           />
 
           {loaderOptions.length > 0 && (
@@ -476,7 +495,53 @@ export function SearchFilters({
               options={loaderItems}
               ariaLabel={t('aria.loader')}
               label={t('label.loader')}
+              className="min-w-40 flex-1"
               onChange={(next) => onChange({ ...value, loader: next === 'all' ? null : next })}
+            />
+          )}
+
+          {categoryOptions.length > 0 && (
+            <FilterTriStateSelect
+              include={value.categories}
+              exclude={value.excludeCategories}
+              options={categoryOptions}
+              visibleOptions={visibleCategoryOptions}
+              ariaLabel={t('aria.category')}
+              label={t('label.category')}
+              placeholder={t('label.allCategories')}
+              className="min-w-48 flex-1"
+              contentClassName="max-h-80"
+              onOpenChange={(open) => {
+                if (!open) {
+                  setCategorySearch('');
+                }
+              }}
+              onChange={(nextInclude, nextExclude) =>
+                onChange({ ...value, categories: nextInclude, excludeCategories: nextExclude })
+              }
+              header={
+                <div className="sticky top-0 z-10 mb-1 flex items-center gap-1 border-b border-border bg-popover p-1.5">
+                  <Input
+                    value={categorySearch}
+                    onChange={(e) => setCategorySearch(e.target.value)}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    placeholder={t('explorer.filters.categoryPlaceholder')}
+                    aria-label={t('aria.searchCategories')}
+                    className="h-8 text-sm md:text-sm"
+                  />
+                  {(value.categories.length > 0 || value.excludeCategories.length > 0) && (
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="ghost"
+                      onClick={() => onChange({ ...value, categories: [], excludeCategories: [] })}
+                      className="h-8 shrink-0 px-2 text-xs"
+                    >
+                      {t('explorer.advanced.clear')}
+                    </Button>
+                  )}
+                </div>
+              }
             />
           )}
         </div>
