@@ -1,10 +1,12 @@
-import type { MinecraftRelease } from '@/lib/version-support';
+import { isVersionInRelease, type MinecraftRelease } from '@/lib/version-support';
 import type { Project, Version } from '@/types/modrinth';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** Support state of a tracked Minecraft release. */
 export type ReleaseLagStatus = 'supported' | 'unsupported' | 'pending';
 
+/** Lag measurement for one tracked Minecraft release. */
 export interface ReleaseLagTrack {
   version: string;
   releaseDate: string;
@@ -15,6 +17,7 @@ export interface ReleaseLagTrack {
   firstBuildDate: string | null;
 }
 
+/** Aggregated release-lag measurement across tracked Minecraft releases. */
 export interface ProjectReleaseLag {
   tracks: ReleaseLagTrack[];
   medianLagDays: number | null;
@@ -22,6 +25,7 @@ export interface ProjectReleaseLag {
   allSameDay: boolean;
 }
 
+/** Inputs for {@link computeProjectReleaseLag}. */
 export interface ComputeProjectReleaseLagArgs {
   project: Project;
   versions: Version[];
@@ -56,6 +60,9 @@ function getMedian(values: number[]): number | null {
 /**
  * Earliest time the project existed: its publish date or its oldest visible
  * version, whichever is earlier. Releases before this are ignored.
+ *
+ * @param project - Project metadata.
+ * @param versions - Published versions of the project.
  */
 export function getProjectStartMs(project: Project, versions: Version[]): number | null {
   const publishedMs = parseDateMs(project.published);
@@ -79,6 +86,8 @@ export function getProjectStartMs(project: Project, versions: Version[]): number
  * show artificial lag. Releases the project predates but never supported stay
  * in the list as empty tracks. Projects that match no tracked release return
  * null so the section stays hidden.
+ *
+ * @param args - Project, versions, and tracked major releases.
  */
 export function computeProjectReleaseLag({
   project,
@@ -109,7 +118,7 @@ export function computeProjectReleaseLag({
     }
 
     const firstSupporting = datedVersions.find(({ version }) =>
-      (version.game_versions ?? []).includes(release.version)
+      (version.game_versions ?? []).some((gameVersion) => isVersionInRelease(gameVersion, release))
     );
 
     if (firstSupporting) {

@@ -6,135 +6,42 @@ import { useState } from 'react';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useT } from '@/i18n/utils';
 import type { LatestReleaseInfo } from '@/lib/version-support';
 import type { OpenSourceFilter, ProjectEnvironmentFilter, ProjectTypeFilter, SearchSortIndex } from '@/types/types';
 
-import type { NumericFilter } from './custom-filters';
+import { numericFiltersEqual, rangeToNumericFilter } from './custom-filters';
 import {
   getDiscoveryPresetAppliedFilters,
   getDiscoveryPresetDescription,
   getDiscoveryPresetNegations,
 } from './discovery-presets';
-import {
-  DISCOVERY_PRESETS,
-  type DiscoveryPresetDefinition,
-  type DiscoveryPresetId,
-  type PresetNumericRange,
-} from './discovery-presets.config';
+import { DISCOVERY_PRESETS, type DiscoveryPresetDefinition, type DiscoveryPresetId } from './discovery-presets.config';
+import { type ExplorerFiltersState } from './explorer-filters';
+import { FilterSelect, type FilterSelectOption } from './filter-select';
+import { NumericRangeInput } from './numeric-range-input';
 
-export interface ExplorerFiltersState {
-  query: string;
-  projectType: ProjectTypeFilter;
-  environment: ProjectEnvironmentFilter;
-  openSource: OpenSourceFilter;
-  loader: string | null;
-  gameVersion: string | null;
-  index: SearchSortIndex;
-  order: 'desc' | 'asc';
-  limit: number;
-  preset: DiscoveryPresetId | null;
-  omittedFacets: string[];
-  downloads: NumericFilter | null;
-  follows: NumericFilter | null;
-  updatedWithinDays: number | null;
-}
-
-export const DEFAULT_EXPLORER_FILTERS: ExplorerFiltersState = {
-  query: '',
-  projectType: 'all',
-  environment: 'all',
-  openSource: 'all',
-  loader: null,
-  gameVersion: null,
-  index: 'newest',
-  order: 'desc',
-  limit: 20,
-  preset: null,
-  omittedFacets: [],
-  downloads: null,
-  follows: null,
-  updatedWithinDays: null,
-};
-
-interface SelectOption<T extends string> {
-  value: T;
-  label: string;
-}
-
-const PAGE_SIZE_OPTIONS = [
+const PAGE_SIZE_OPTIONS: FilterSelectOption<string>[] = [
   { value: '10', label: '10' },
   { value: '20', label: '20' },
   { value: '50', label: '50' },
   { value: '100', label: '100' },
 ];
 
-interface NumericRangeInputProps {
-  label: string;
-  filter: NumericFilter | null;
-  onChange: (next: NumericFilter | null) => void;
-}
-
-function NumericRangeInput({ label, filter, onChange }: NumericRangeInputProps) {
-  const { t } = useT();
-  const [min, setMin] = useState(filter?.min ?? '');
-  const [max, setMax] = useState(filter?.max ?? '');
-  const [prevFilter, setPrevFilter] = useState(filter);
-
-  if (filter !== prevFilter) {
-    setPrevFilter(filter);
-    setMin(filter?.min ?? '');
-    setMax(filter?.max ?? '');
-  }
-
-  function commit(nextMin: string, nextMax: string) {
-    onChange(nextMin.trim() || nextMax.trim() ? { min: nextMin, max: nextMax } : null);
-  }
-
-  return (
-    <div className="flex h-9 items-center gap-2 rounded-md border border-input bg-card px-2.5 text-sm shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
-      <span className="shrink-0 pr-1 text-muted-foreground">{label}:</span>
-      <span className="shrink-0 text-xs text-muted-foreground">{t('explorer.advanced.min')}</span>
-      <Input
-        type="number"
-        min={0}
-        inputMode="numeric"
-        value={min}
-        onChange={(e) => {
-          setMin(e.target.value);
-          commit(e.target.value, max);
-        }}
-        aria-label={`${label} ${t('explorer.advanced.min')}`}
-        className="h-7 w-28 rounded-sm border-0 bg-muted/50 px-2 shadow-none focus-visible:ring-0"
-      />
-      <span className="mx-0.5 h-5 w-px shrink-0 bg-border" />
-      <span className="shrink-0 text-xs text-muted-foreground">{t('explorer.advanced.max')}</span>
-      <Input
-        type="number"
-        min={0}
-        inputMode="numeric"
-        value={max}
-        onChange={(e) => {
-          setMax(e.target.value);
-          commit(min, e.target.value);
-        }}
-        aria-label={`${label} ${t('explorer.advanced.max')}`}
-        className="h-7 w-28 rounded-sm border-0 bg-muted/50 px-2 shadow-none focus-visible:ring-0"
-      />
-    </div>
-  );
-}
-
 interface SearchFiltersProps {
   value: ExplorerFiltersState;
   onChange: (next: ExplorerFiltersState) => void;
-  loaderOptions: SelectOption<string>[];
-  gameVersionOptions: SelectOption<string>[];
+  loaderOptions: FilterSelectOption<string>[];
+  gameVersionOptions: FilterSelectOption<string>[];
   latestRelease: LatestReleaseInfo | null;
 }
 
+/**
+ * Explorer search, filter, sort, and discovery-preset controls.
+ *
+ * @param props - Current filter state, change handler, and dynamic options.
+ */
 export function SearchFilters({
   value,
   onChange,
@@ -146,7 +53,7 @@ export function SearchFilters({
   const activePreset = DISCOVERY_PRESETS.find((preset) => preset.id === value.preset);
   const [gameVersionSearch, setGameVersionSearch] = useState('');
 
-  const projectTypeOptions: SelectOption<ProjectTypeFilter>[] = [
+  const projectTypeOptions: FilterSelectOption<ProjectTypeFilter>[] = [
     { value: 'all', label: t('categories.all') },
     { value: 'mod', label: t('categories.mod') },
     { value: 'modpack', label: t('categories.modpack') },
@@ -156,32 +63,32 @@ export function SearchFilters({
     { value: 'datapack', label: t('categories.datapack') },
   ];
 
-  const sortOptions: SelectOption<SearchSortIndex>[] = [
+  const sortOptions: FilterSelectOption<SearchSortIndex>[] = [
     { value: 'downloads', label: t('label.downloads') },
     { value: 'follows', label: t('label.followers') },
     { value: 'newest', label: t('label.recentlyPublished') },
     { value: 'updated', label: t('label.recentlyUpdated') },
     { value: 'relevance', label: t('label.relevance') },
   ];
-  const environmentOptions: SelectOption<ProjectEnvironmentFilter>[] = [
+  const environmentOptions: FilterSelectOption<ProjectEnvironmentFilter>[] = [
     { value: 'all', label: t('explorer.environment.all') },
     { value: 'client', label: t('explorer.environment.client') },
     { value: 'server', label: t('explorer.environment.server') },
     { value: 'client-only', label: t('explorer.environment.clientOnly') },
     { value: 'server-only', label: t('explorer.environment.serverOnly') },
   ];
-  const openSourceOptions: SelectOption<OpenSourceFilter>[] = [
+  const openSourceOptions: FilterSelectOption<OpenSourceFilter>[] = [
     { value: 'all', label: t('explorer.source.all') },
     { value: 'open', label: t('explorer.source.open') },
     { value: 'closed', label: t('explorer.source.closed') },
   ];
-  const orderOptions: SelectOption<'desc' | 'asc'>[] = [
+  const orderOptions: FilterSelectOption<'desc' | 'asc'>[] = [
     { value: 'desc', label: t('explorer.order.descending') },
     { value: 'asc', label: t('explorer.order.ascending') },
   ];
 
-  const loaderItems: SelectOption<string>[] = [{ value: 'all', label: t('label.allLoaders') }, ...loaderOptions];
-  const gameVersionItems: SelectOption<string>[] = [
+  const loaderItems: FilterSelectOption<string>[] = [{ value: 'all', label: t('label.allLoaders') }, ...loaderOptions];
+  const gameVersionItems: FilterSelectOption<string>[] = [
     { value: 'all', label: t('label.allGameVersions') },
     ...gameVersionOptions,
   ];
@@ -191,21 +98,6 @@ export function SearchFilters({
         (option) => option.value === 'all' || option.label.toLowerCase().includes(normalizedGameVersionSearch)
       )
     : gameVersionItems;
-
-  function rangeToFilter(range?: PresetNumericRange): NumericFilter | null {
-    if (!range) {
-      return null;
-    }
-    return {
-      min: range.min !== undefined ? String(range.min) : '',
-      max: range.max !== undefined ? String(range.max) : '',
-    };
-  }
-
-  function matchesSeededRange(filter: NumericFilter | null, range?: PresetNumericRange): boolean {
-    const seeded = rangeToFilter(range);
-    return filter !== null && seeded !== null && filter.min === seeded.min && filter.max === seeded.max;
-  }
 
   function handlePresetToggle(presetId: DiscoveryPresetId) {
     const preset = DISCOVERY_PRESETS.find((item) => item.id === presetId);
@@ -219,23 +111,22 @@ export function SearchFilters({
         ...value,
         preset: null,
         omittedFacets: [],
-        downloads: matchesSeededRange(value.downloads, preset.downloads) ? null : value.downloads,
-        follows: matchesSeededRange(value.follows, preset.follows) ? null : value.follows,
+        downloads: numericFiltersEqual(value.downloads, rangeToNumericFilter(preset.downloads))
+          ? null
+          : value.downloads,
+        follows: numericFiltersEqual(value.follows, rangeToNumericFilter(preset.follows)) ? null : value.follows,
         updatedWithinDays: null,
       });
       return;
     }
-
-    const presetDownloads = rangeToFilter(preset.downloads);
-    const presetFollows = rangeToFilter(preset.follows);
 
     onChange({
       ...value,
       preset: presetId,
       omittedFacets: [],
       index: preset.defaultIndex,
-      downloads: presetDownloads,
-      follows: presetFollows,
+      downloads: rangeToNumericFilter(preset.downloads),
+      follows: rangeToNumericFilter(preset.follows),
       updatedWithinDays: null,
     });
   }
@@ -270,116 +161,59 @@ export function SearchFilters({
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <Select
-          modal={false}
+        <FilterSelect
           value={value.gameVersion ?? 'all'}
-          items={gameVersionItems}
+          options={gameVersionItems}
+          visibleOptions={visibleGameVersionItems}
           disabled={gameVersionOptions.length === 0}
+          ariaLabel={t('aria.gameVersion')}
+          label={t('label.gameVersion')}
+          className="w-56"
+          contentClassName="max-h-80"
           onOpenChange={(open) => {
             if (!open) {
               setGameVersionSearch('');
             }
           }}
-          onValueChange={(next) => {
-            if (next) {
-              onChange({ ...value, gameVersion: next === 'all' ? null : next });
-            }
-          }}
-        >
-          <SelectTrigger aria-label={t('aria.gameVersion')} label={t('label.gameVersion')} className="w-56">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent
-            align="start"
-            alignItemWithTrigger={false}
-            className="max-h-80"
-            header={
-              <div className="sticky top-0 z-10 bg-popover p-1">
-                <Input
-                  value={gameVersionSearch}
-                  onChange={(e) => setGameVersionSearch(e.target.value)}
-                  onKeyDown={(e) => e.stopPropagation()}
-                  placeholder={t('explorer.filters.gameVersionPlaceholder')}
-                  aria-label={t('aria.searchGameVersions')}
-                  className="h-8 text-sm md:text-sm"
-                />
-              </div>
-            }
-          >
-            {visibleGameVersionItems.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          onChange={(next) => onChange({ ...value, gameVersion: next === 'all' ? null : next })}
+          header={
+            <div className="sticky top-0 z-10 bg-popover p-1">
+              <Input
+                value={gameVersionSearch}
+                onChange={(e) => setGameVersionSearch(e.target.value)}
+                onKeyDown={(e) => e.stopPropagation()}
+                placeholder={t('explorer.filters.gameVersionPlaceholder')}
+                aria-label={t('aria.searchGameVersions')}
+                className="h-8 text-sm md:text-sm"
+              />
+            </div>
+          }
+        />
 
-        <Select
-          modal={false}
+        <FilterSelect
           value={value.environment}
-          items={environmentOptions}
-          onValueChange={(next) => {
-            if (next) {
-              onChange({ ...value, environment: next as ProjectEnvironmentFilter });
-            }
-          }}
-        >
-          <SelectTrigger aria-label={t('aria.environment')} label={t('label.environment')} className="w-52">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent align="start" alignItemWithTrigger={false}>
-            {environmentOptions.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          options={environmentOptions}
+          ariaLabel={t('aria.environment')}
+          label={t('label.environment')}
+          onChange={(next) => onChange({ ...value, environment: next })}
+        />
 
-        <Select
-          modal={false}
+        <FilterSelect
           value={value.projectType}
-          items={projectTypeOptions}
-          onValueChange={(next) => {
-            if (next) {
-              onChange({ ...value, projectType: next as ProjectTypeFilter, loader: null });
-            }
-          }}
-        >
-          <SelectTrigger aria-label={t('aria.projectType')} label={t('label.type')} className="w-52">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent align="start" alignItemWithTrigger={false}>
-            {projectTypeOptions.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          options={projectTypeOptions}
+          ariaLabel={t('aria.projectType')}
+          label={t('label.type')}
+          onChange={(next) => onChange({ ...value, projectType: next, loader: null })}
+        />
 
         {loaderOptions.length > 0 && (
-          <Select
-            modal={false}
+          <FilterSelect
             value={value.loader ?? 'all'}
-            items={loaderItems}
-            onValueChange={(next) => {
-              if (next) {
-                onChange({ ...value, loader: next === 'all' ? null : next });
-              }
-            }}
-          >
-            <SelectTrigger aria-label={t('aria.loader')} label={t('label.loader')} className="w-52">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="start" alignItemWithTrigger={false}>
-              {loaderItems.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            options={loaderItems}
+            ariaLabel={t('aria.loader')}
+            label={t('label.loader')}
+            onChange={(next) => onChange({ ...value, loader: next === 'all' ? null : next })}
+          />
         )}
       </div>
 
@@ -397,76 +231,38 @@ export function SearchFilters({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Select
-            modal={false}
+          <FilterSelect
             value={value.index}
-            items={sortOptions}
-            onValueChange={(next) => {
-              if (next) {
-                onChange({
-                  ...value,
-                  index: next as SearchSortIndex,
-                  order: next === 'relevance' ? 'desc' : value.order,
-                });
-              }
-            }}
-          >
-            <SelectTrigger aria-label={t('aria.sortBy')} label={t('label.sort')} className="w-52">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="start" alignItemWithTrigger={false}>
-              {sortOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            options={sortOptions}
+            ariaLabel={t('aria.sortBy')}
+            label={t('label.sort')}
+            onChange={(next) =>
+              onChange({
+                ...value,
+                index: next,
+                order: next === 'relevance' ? 'desc' : value.order,
+              })
+            }
+          />
 
-          <Select
-            modal={false}
+          <FilterSelect
             value={value.order}
-            items={orderOptions}
+            options={orderOptions}
             disabled={value.index === 'relevance'}
-            onValueChange={(next) => {
-              if (next) {
-                onChange({ ...value, order: next as 'desc' | 'asc' });
-              }
-            }}
-          >
-            <SelectTrigger aria-label={t('aria.sortOrder')} label={t('label.order')} className="w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="start" alignItemWithTrigger={false}>
-              {orderOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            ariaLabel={t('aria.sortOrder')}
+            label={t('label.order')}
+            className="w-48"
+            onChange={(next) => onChange({ ...value, order: next })}
+          />
 
-          <Select
-            modal={false}
+          <FilterSelect
             value={String(value.limit)}
-            items={PAGE_SIZE_OPTIONS}
-            onValueChange={(next) => {
-              if (next) {
-                onChange({ ...value, limit: Number(next) });
-              }
-            }}
-          >
-            <SelectTrigger aria-label={t('aria.resultsPerPage')} label={t('label.limit')} className="w-32">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="start" alignItemWithTrigger={false}>
-              {PAGE_SIZE_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            options={PAGE_SIZE_OPTIONS}
+            ariaLabel={t('aria.resultsPerPage')}
+            label={t('label.limit')}
+            className="w-32"
+            onChange={(next) => onChange({ ...value, limit: Number(next) })}
+          />
         </div>
       </div>
 
@@ -486,27 +282,14 @@ export function SearchFilters({
             onChange({ ...value, follows: next, preset: null, omittedFacets: [], updatedWithinDays: null })
           }
         />
-        <Select
-          modal={false}
+        <FilterSelect
           value={value.openSource}
-          items={openSourceOptions}
-          onValueChange={(next) => {
-            if (next) {
-              onChange({ ...value, openSource: next as OpenSourceFilter });
-            }
-          }}
-        >
-          <SelectTrigger aria-label={t('aria.source')} label={t('label.source')} className="w-44">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent align="start" alignItemWithTrigger={false}>
-            {openSourceOptions.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          options={openSourceOptions}
+          ariaLabel={t('aria.source')}
+          label={t('label.source')}
+          className="w-44"
+          onChange={(next) => onChange({ ...value, openSource: next })}
+        />
         <Button
           type="button"
           size="xs"

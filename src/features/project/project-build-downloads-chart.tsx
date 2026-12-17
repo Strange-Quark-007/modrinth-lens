@@ -10,6 +10,7 @@ import { type ChartConfig, ChartContainer, ChartTooltip } from '@/components/ui/
 import { useMinecraftMajorReleases } from '@/hooks/modrinth/useVersionSupport';
 import { useT } from '@/i18n/utils';
 import { formatCompactNumber, formatDate, formatFullNumber, formatRelativeTime } from '@/lib/format';
+import { isVersionInRelease } from '@/lib/version-support';
 
 import { DownloadRangeSelect } from './download-range-select';
 import {
@@ -49,11 +50,14 @@ export function ProjectBuildDownloadsChart({ analytics, isLoading, nowMs }: Proj
   const majorReleases = useMinecraftMajorReleases(Number.POSITIVE_INFINITY);
 
   const filteredTrend = useMemo(() => {
-    const majorVersions = new Set(majorReleases.releases.map((release) => release.version));
-    if (majorVersions.size === 0) {
+    if (majorReleases.releases.length === 0) {
       return [];
     }
-    return analytics.buildTrend.filter((point) => point.gameVersions.some((version) => majorVersions.has(version)));
+    return analytics.buildTrend.filter((point) =>
+      point.gameVersions.some((version) =>
+        majorReleases.releases.some((release) => isVersionInRelease(version, release))
+      )
+    );
   }, [analytics.buildTrend, majorReleases.releases]);
 
   const chartLoading = isLoading || majorReleases.isLoading;

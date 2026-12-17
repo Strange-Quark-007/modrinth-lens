@@ -13,6 +13,7 @@ import { useT } from '@/i18n/utils';
 import { formatDurationMs } from '@/lib/format';
 import type { PublicationTrackerItem } from '@/types/types';
 
+/** One project entry shown inside a publication-delay bucket card. */
 export interface BucketProjectEntry {
   item: PublicationTrackerItem;
   delayMs: number;

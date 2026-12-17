@@ -4,7 +4,7 @@ import Link from 'next/link';
 import StrangeQuark from '@/assets/icons/StrangeQuark';
 import { Text } from '@/components/typography/text';
 import { Badge } from '@/components/ui/badge';
-import { CREATOR_NAME, CREATOR_URL, GITHUB_URL, ISSUES_URL } from '@/constants/constants';
+import { CREATOR_NAME, CREATOR_URL, GITHUB_URL, ISSUES_URL, MODRINTH_API_DOCS_URL } from '@/constants/constants';
 import { getT } from '@/i18n/utils';
 
 const FOOTER_LINK_CLASS = 'transition-colors hover:text-foreground';
@@ -47,12 +47,7 @@ export async function Footer() {
               {t('footer.issues')}
             </Link>
             <Dot className="size-4 shrink-0" aria-hidden="true" />
-            <a
-              href="https://docs.modrinth.com/api/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={FOOTER_LINK_CLASS}
-            >
+            <a href={MODRINTH_API_DOCS_URL} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK_CLASS}>
               {t('footer.apiDocs')}
             </a>
           </div>

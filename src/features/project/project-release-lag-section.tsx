@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useMinecraftMajorReleases } from '@/hooks/modrinth/useVersionSupport';
 import { type TranslationFunction, useT } from '@/i18n/utils';
 import { formatDate, formatMonthYear } from '@/lib/format';
+import { isVersionInRelease } from '@/lib/version-support';
 import type { Project, Version } from '@/types/modrinth';
 
 import { computeProjectReleaseLag, getProjectStartMs, type ReleaseLagTrack } from './project-release-lag';
@@ -131,7 +132,9 @@ export function ProjectReleaseLagSection({ project, versions, isLoading }: Proje
 
   const projectStartMs = project ? getProjectStartMs(project, versions) : null;
   const matchedReleases = majorReleases.releases.filter((release) =>
-    versions.some((version) => (version.game_versions ?? []).includes(release.version))
+    versions.some((version) =>
+      (version.game_versions ?? []).some((gameVersion) => isVersionInRelease(gameVersion, release))
+    )
   );
   const hasPreCreationMatch =
     projectStartMs !== null &&

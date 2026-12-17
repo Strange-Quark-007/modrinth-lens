@@ -1,5 +1,6 @@
 import type { SearchSortIndex } from '@/types/types';
 
+/** Valid discovery preset identifiers. */
 export type DiscoveryPresetId =
   | 'early-traction'
   | 'underfollowed'
@@ -10,15 +11,22 @@ export type DiscoveryPresetId =
   | 'cross-loader-stalwarts'
   | 'silent-infrastructure';
 
+/** Optional inclusive numeric bounds for a discovery preset. */
 export interface PresetNumericRange {
   min?: number;
   max?: number;
 }
 
+/** Version rule used by a discovery preset. */
 export type DiscoveryPresetVersionRule = 'latest-series';
+
+/** Loader rule used by a discovery preset. */
 export type DiscoveryPresetLoaderRule = 'all-fabric-forge-neoforge';
+
+/** Updated-within chip visibility rule used by a discovery preset. */
 export type DiscoveryPresetUpdatedChips = 'all' | 'none' | 'from-created-window' | 'from-updated-window';
 
+/** Declarative definition of one explorer discovery preset. */
 export interface DiscoveryPresetDefinition {
   id: DiscoveryPresetId;
   labelKey: string;
@@ -46,6 +54,7 @@ export interface DiscoveryPresetDefinition {
 // Measured total_hits: early-traction 1152, underfollowed 4524, niche-favorite 4381,
 // hidden-gems 4000, popular-inactive 2301, old-but-active 3412,
 // cross-loader-stalwarts 4560, silent-infrastructure 1269.
+/** Ordered explorer discovery presets. */
 export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
   {
     id: 'early-traction',
@@ -138,6 +147,11 @@ export const DISCOVERY_PRESETS: readonly DiscoveryPresetDefinition[] = [
   },
 ];
 
+/**
+ * Look up a discovery preset definition by ID.
+ *
+ * @param preset - Discovery preset ID or nullish value.
+ */
 export function getDiscoveryPresetConfig(
   preset: DiscoveryPresetId | null | undefined
 ): DiscoveryPresetDefinition | undefined {

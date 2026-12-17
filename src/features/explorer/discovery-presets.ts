@@ -11,15 +11,18 @@ import {
 
 const DAY_SECONDS = 24 * 3600;
 
+/** Set of valid discovery preset IDs for URL parsing. */
 export const DISCOVERY_PRESET_IDS = new Set<DiscoveryPresetId>(DISCOVERY_PRESETS.map((preset) => preset.id));
 
 const LIBRARY_EXCLUSION_FACET = 'categories!=library';
 
+/** Facet explicitly excluded by a discovery preset. */
 export interface DiscoveryPresetNegation {
   facet: string;
   labelKey: string;
 }
 
+/** Rendered description tag for a preset-applied filter. */
 export interface DiscoveryFilterTag {
   labelKey: string;
   labelParams?: Record<string, string | number>;
@@ -36,11 +39,22 @@ function getNegationsForConfig(config: DiscoveryPresetDefinition): DiscoveryPres
   return [{ facet: LIBRARY_EXCLUSION_FACET, labelKey: 'explorer.negation.library' }];
 }
 
+/**
+ * List exclusion facets active for a discovery preset.
+ *
+ * @param preset - Discovery preset ID or null.
+ */
 export function getDiscoveryPresetNegations(preset: DiscoveryPresetId | null): DiscoveryPresetNegation[] {
   const config = getDiscoveryPresetConfig(preset);
   return config ? getNegationsForConfig(config) : [];
 }
 
+/**
+ * List human-readable filter tags applied by a discovery preset.
+ *
+ * @param preset - Discovery preset ID or null.
+ * @param latestRelease - Latest stable release used for version-dependent presets.
+ */
 export function getDiscoveryPresetAppliedFilters(
   preset: DiscoveryPresetId | null,
   latestRelease: LatestReleaseInfo | null | undefined
@@ -95,11 +109,19 @@ export function getDiscoveryPresetAppliedFilters(
   return tags;
 }
 
+/** Translation key and params for a discovery preset description. */
 export interface DiscoveryPresetDescription {
   descriptionKey: string;
   params: Record<string, string | number>;
 }
 
+/**
+ * Resolve the description translation key and interpolation params for a preset.
+ *
+ * @param preset - Preset config.
+ * @param latestRelease - Latest stable release, if available.
+ * @param exclusion - Preformatted exclusion text.
+ */
 export function getDiscoveryPresetDescription(
   preset: DiscoveryPresetDefinition,
   latestRelease: LatestReleaseInfo | null | undefined,
@@ -156,6 +178,12 @@ interface DiscoveryFacetContext {
   latestRelease?: LatestReleaseInfo | null;
 }
 
+/**
+ * Build Modrinth facets for a discovery preset.
+ *
+ * @param preset - Discovery preset ID or null.
+ * @param context - Time bucket, omitted facets, and latest release data.
+ */
 export function getDiscoveryPresetFacets(preset: DiscoveryPresetId | null, context: DiscoveryFacetContext): string[][] {
   const config = getDiscoveryPresetConfig(preset);
   if (!config) {
@@ -164,6 +192,12 @@ export function getDiscoveryPresetFacets(preset: DiscoveryPresetId | null, conte
   return getDiscoveryPresetFacetsForConfig(config, context);
 }
 
+/**
+ * Build Modrinth facets directly from a preset config.
+ *
+ * @param config - Preset config.
+ * @param context - Time bucket, omitted facets, and latest release data.
+ */
 export function getDiscoveryPresetFacetsForConfig(
   config: DiscoveryPresetDefinition,
   { nowMs, omittedFacets = [], latestRelease }: DiscoveryFacetContext

@@ -32,6 +32,7 @@ const HISTOGRAM_CONFIG = {
   },
 } satisfies ChartConfig;
 
+/** Project counts per delay bucket, broken down by project type. */
 export type BucketTypeCounts = Record<keyof PublicationDelayBuckets, Record<string, number>>;
 
 interface HistogramDatum {

@@ -4,23 +4,35 @@ import type React from 'react';
 
 import { DEFAULT_LOCALE } from '@/constants/constants';
 
+/** Flat dotted translation key. */
 export type TranslationKey = string;
+
+/** Scalar interpolation values accepted by translation functions. */
 export type TranslationValues = Record<string, string | number>;
+
+/** Inline HTML tags supported by rich translations. */
 export type RichTag = 'span' | 'p' | 'b' | 'strong' | 'i' | 'em' | 'code' | 'br' | 'ul' | 'ol' | 'li';
 
+/** Values and class overrides accepted by rich translations. */
 export type RichTranslationValues = {
   classNames?: Partial<Record<RichTag, string>>;
   [key: string]:
     string | number | ((chunk: React.ReactNode) => React.ReactNode) | Partial<Record<RichTag, string>> | undefined;
 };
 
+/** Plain translation function signature. */
 export type TranslationFunction = (key: TranslationKey, values?: TranslationValues) => string;
+
+/** Rich translation function signature returning rendered nodes. */
 export type RichTranslationFunction = (key: TranslationKey, values?: RichTranslationValues) => React.ReactNode;
 
+/** Plain and rich translation helpers scoped to the active locale. */
 export interface Translations {
   t: TranslationFunction;
   richT: RichTranslationFunction;
 }
+
+type NextIntlTranslator = ReturnType<typeof useTranslations>;
 
 const createDefaultComponents = (classNames?: Partial<Record<RichTag, string>>) => ({
   span: (chunk: React.ReactNode) => <span className={classNames?.span}>{chunk}</span>,
@@ -36,30 +48,29 @@ const createDefaultComponents = (classNames?: Partial<Record<RichTag, string>>) 
   li: (chunk: React.ReactNode) => <li className={classNames?.li}>{chunk}</li>,
 });
 
-export function useT(): Translations {
-  const t = useTranslations();
-  const appName = t('app.name');
+function createTranslations(translator: NextIntlTranslator): Translations {
+  const appName = translator('app.name');
 
-  const plainT = (key: TranslationKey, values?: TranslationValues) => t(key, { appName, ...values });
+  const t: TranslationFunction = (key, values) => translator(key, { appName, ...values });
 
-  const richT = (key: TranslationKey, values?: RichTranslationValues) => {
+  const richT: RichTranslationFunction = (key, values) => {
     const { classNames, ...rest } = values ?? {};
-    return t.rich(key, { ...createDefaultComponents(classNames), appName, ...rest });
+    return translator.rich(key, { ...createDefaultComponents(classNames), appName, ...rest });
   };
 
-  return { t: plainT, richT };
+  return { t, richT };
 }
 
+/**
+ * Client hook for plain and rich translations with the app name injected.
+ */
+export function useT(): Translations {
+  return createTranslations(useTranslations());
+}
+
+/**
+ * Server helper for plain and rich translations with the app name injected.
+ */
 export async function getT(): Promise<Translations> {
-  const t = await getTranslations({ locale: DEFAULT_LOCALE });
-  const appName = t('app.name');
-
-  const plainT = (key: TranslationKey, values?: TranslationValues) => t(key, { appName, ...values });
-
-  const richT = (key: TranslationKey, values?: RichTranslationValues) => {
-    const { classNames, ...rest } = values ?? {};
-    return t.rich(key, { ...createDefaultComponents(classNames), appName, ...rest });
-  };
-
-  return { t: plainT, richT };
+  return createTranslations(await getTranslations({ locale: DEFAULT_LOCALE }));
 }

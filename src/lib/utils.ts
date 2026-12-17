@@ -1,7 +1,11 @@
-import type { Version } from '@/types/modrinth';
+﻿import type { Version } from '@/types/modrinth';
 
 /**
  * Compute elapsed milliseconds between two ISO timestamps, returning null when missing, invalid, or non-positive.
+ *
+ * @param startIso - Earlier ISO timestamp.
+ * @param endIso - Later ISO timestamp.
+ * @returns Positive duration in milliseconds, or null when the range is invalid.
  */
 export function getPositiveDiffMs(startIso?: string | null, endIso?: string | null): number | null {
   if (!startIso || !endIso) {
@@ -13,6 +17,9 @@ export function getPositiveDiffMs(startIso?: string | null, endIso?: string | nu
 
 /**
  * Find the earliest published version from a project's version list.
+ *
+ * @param versions - Versions to scan. Versions with invalid dates are ignored.
+ * @returns The earliest version by `date_published`, or null when none are valid.
  */
 export function getEarliestVersion(versions: Version[]): Version | null {
   let earliest: Version | null = null;

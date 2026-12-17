@@ -9,6 +9,7 @@ import type { DownloadTierKey } from '@/hooks/modrinth/useDownloadTiers';
 import { useT } from '@/i18n/utils';
 import { formatFullNumber, formatPercent } from '@/lib/format';
 
+/** Chart colors for each download tier. */
 export const DOWNLOAD_TIER_COLORS: Record<DownloadTierKey, string> = {
   upto100: '#f43f5e',
   upto1k: '#f97316',
@@ -19,6 +20,7 @@ export const DOWNLOAD_TIER_COLORS: Record<DownloadTierKey, string> = {
   over10m: '#8b5cf6',
 };
 
+/** Chart datum for one download tier. */
 export interface DownloadTierDatum {
   key: DownloadTierKey;
   label: string;

@@ -7,20 +7,22 @@ import {
   getRecentReleaseSeries,
   isStableReleaseTag,
 } from '@/lib/version-support';
-import type { GameVersionTag, SearchResults } from '@/types/modrinth';
+import type { GameVersionTag } from '@/types/modrinth';
 import type { ProjectTypeFilter, RecentVersionSupportItem } from '@/types/types';
 
 import {
   BASE_PROJECT_TYPE_FACET,
-  buildModrinthFacetCountUrl,
   CACHE_TTL,
-  modrinthFetcher,
+  fetchModrinthFacetCount,
   useHourlyTimestampBucket,
   useModrinthCountQuery,
   useModrinthQuery,
 } from './client';
 import { modrinthKeys } from './query-keys';
 
+/**
+ * Query game-version tags and derive the latest stable Minecraft release.
+ */
 export function useModrinthLatestGameVersion() {
   const query = useModrinthQuery<GameVersionTag[]>(modrinthKeys.gameVersions(), '/v2/tag/game_version');
   const latestRelease = useMemo(() => getLatestStableRelease(query.data), [query.data]);
@@ -34,6 +36,9 @@ export function useModrinthLatestGameVersion() {
   };
 }
 
+/**
+ * Query all stable game-version tags, ordered newest-first.
+ */
 export function useModrinthGameVersionTags() {
   const query = useModrinthQuery<GameVersionTag[]>(modrinthKeys.gameVersions(), '/v2/tag/game_version');
 
@@ -49,6 +54,13 @@ export function useModrinthGameVersionTags() {
   };
 }
 
+/**
+ * Query recent Minecraft release lines, newest first.
+ *
+ * Year-based patches stay grouped under their release line; legacy 1.x releases stay separate.
+ *
+ * @param count - Maximum number of releases to return.
+ */
 export function useMinecraftMajorReleases(count = 6) {
   const query = useModrinthQuery<GameVersionTag[]>(modrinthKeys.gameVersions(), '/v2/tag/game_version');
   const releases = useMemo(() => getRecentMajorReleases(query.data, count), [query.data, count]);
@@ -61,6 +73,12 @@ export function useMinecraftMajorReleases(count = 6) {
   };
 }
 
+/**
+ * Measure how many projects of a type support the latest stable release series.
+ *
+ * @param projectType - Project type to measure.
+ * @param enabled - Whether the count queries may run.
+ */
 export function useModrinthGlobalVersionSupport(
   projectType: Exclude<ProjectTypeFilter, 'all'> = 'mod',
   enabled = true
@@ -107,6 +125,12 @@ export function useModrinthGlobalVersionSupport(
   };
 }
 
+/**
+ * Measure support for the most recent release series among projects active in the last year.
+ *
+ * @param projectType - Project type to measure.
+ * @param count - Number of recent series to include.
+ */
 export function useModrinthRecentVersionSupport(projectType: Exclude<ProjectTypeFilter, 'all'> = 'mod', count = 4) {
   const tagsQuery = useModrinthQuery<GameVersionTag[]>(modrinthKeys.gameVersions(), '/v2/tag/game_version');
   const recentSeries = useMemo(() => getRecentReleaseSeries(tagsQuery.data, count), [tagsQuery.data, count]);
@@ -129,13 +153,11 @@ export function useModrinthRecentVersionSupport(projectType: Exclude<ProjectType
         release.seriesVersions
       ),
       queryFn: () =>
-        modrinthFetcher<SearchResults>(
-          buildModrinthFacetCountUrl([
-            [`project_type:${projectType}`],
-            [`modified_timestamp >= ${oneYearAgo ?? 0}`],
-            release.seriesVersions.map((v) => `versions:${v}`),
-          ])
-        ),
+        fetchModrinthFacetCount([
+          [`project_type:${projectType}`],
+          [`modified_timestamp >= ${oneYearAgo ?? 0}`],
+          release.seriesVersions.map((v) => `versions:${v}`),
+        ]),
       staleTime: CACHE_TTL.ONE_HOUR,
       enabled: queriesEnabled,
     })),
@@ -182,6 +204,9 @@ export function useModrinthRecentVersionSupport(projectType: Exclude<ProjectType
   };
 }
 
+/**
+ * Count projects that support the latest stable release series across all project types.
+ */
 export function useModrinthLatestReleaseSupport() {
   const {
     latestRelease,

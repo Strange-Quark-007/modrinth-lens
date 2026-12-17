@@ -1,6 +1,7 @@
 import { getEarliestVersion } from '@/lib/utils';
 import type { Project, Version } from '@/types/modrinth';
 
+/** Derived timestamps and durations for the project publication timeline. */
 export interface ProjectTimeline {
   earliestVersion: Version | null;
   earliestVersionLabel: string | undefined;
@@ -19,6 +20,12 @@ export interface ProjectTimeline {
   versionCount: number;
 }
 
+/**
+ * Calculate timeline stages and durations from visible project timestamps.
+ *
+ * @param project - Project metadata with published, queued, and approved dates.
+ * @param versions - Published versions of the project.
+ */
 export function calculateProjectTimeline(project: Project, versions: Version[]): ProjectTimeline {
   const earliestVersion = getEarliestVersion(versions);
   const earliestVersionLabel = earliestVersion

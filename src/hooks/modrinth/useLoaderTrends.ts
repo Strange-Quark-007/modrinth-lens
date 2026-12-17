@@ -5,7 +5,13 @@ import { getLoaderNamesForType } from '@/lib/loader-tags';
 import type { LoaderTag, ProjectResult, SearchResults } from '@/types/modrinth';
 import type { BaseProjectType } from '@/types/types';
 
-import { buildModrinthFacetCountUrl, CACHE_TTL, modrinthFetcher, useHourlyTimestampBucket } from './client';
+import {
+  buildModrinthSearchUrl,
+  CACHE_TTL,
+  fetchModrinthFacetCount,
+  modrinthFetcher,
+  useHourlyTimestampBucket,
+} from './client';
 import { modrinthKeys } from './query-keys';
 import { useModrinthCategoryCounts, useModrinthLoaderTags } from './useProjectCounts';
 import { type CreationRange, useCreationPeriods, useModrinthCreationTrend } from './useProjectTrends';
@@ -22,11 +28,13 @@ function getPrimaryLoaderNames(tags: LoaderTag[] | null | undefined, projectType
   return getLoaderNamesForType(tags ?? undefined, projectType).filter((name) => !NON_LOADER_TAGS.has(name));
 }
 
+/** One loader column in the loader cohort chart. */
 export interface LoaderCohortLoader {
   loader: string;
   totalCount: number | null;
 }
 
+/** One period in the loader cohort chart. */
 export interface LoaderCohortPoint {
   key: string;
   label: string;
@@ -36,6 +44,7 @@ export interface LoaderCohortPoint {
   shares: Record<string, number | null>;
 }
 
+/** One loader combination observed in recent projects. */
 export interface LoaderCombinationItem {
   key: string;
   loaders: string[];
@@ -44,6 +53,7 @@ export interface LoaderCombinationItem {
   projects: ProjectResult[];
 }
 
+/** Aggregate loader-combination summary for recent projects. */
 export interface LoaderCombinationSummary {
   projectCount: number;
   totalCount: number;
@@ -54,6 +64,9 @@ export interface LoaderCombinationSummary {
  * Share of newly created projects that support each loader, per creation period.
  *
  * Loader shares overlap: one project can count for several loaders.
+ *
+ * @param projectType - Project type to measure.
+ * @param range - Relative or full-history range.
  */
 export function useModrinthLoaderCohort(projectType: BaseProjectType, range: CreationRange) {
   const loaderTags = useModrinthLoaderTags();
@@ -84,14 +97,12 @@ export function useModrinthLoaderCohort(projectType: BaseProjectType, range: Cre
       loaders.map((loader) => ({
         queryKey: modrinthKeys.count.loaderCreation(projectType, period.key, loader.loader),
         queryFn: () =>
-          modrinthFetcher<SearchResults>(
-            buildModrinthFacetCountUrl([
-              typeFacet,
-              [`created_timestamp >= ${period.startSec}`],
-              [`created_timestamp < ${period.endSec}`],
-              [`categories:${loader.loader}`],
-            ])
-          ),
+          fetchModrinthFacetCount([
+            typeFacet,
+            [`created_timestamp >= ${period.startSec}`],
+            [`created_timestamp < ${period.endSec}`],
+            [`categories:${loader.loader}`],
+          ]),
         staleTime: period.isCurrent ? CACHE_TTL.FIFTEEN_MINUTES : CACHE_TTL.FOREVER,
         enabled,
       }))
@@ -129,11 +140,54 @@ export function useModrinthLoaderCohort(projectType: BaseProjectType, range: Cre
   };
 }
 
+async function fetchLoaderCombinationHits(projectType: BaseProjectType, since: number): Promise<SearchResults> {
+  const fetchPage = (offset: number) =>
+    modrinthFetcher<SearchResults>(
+      buildModrinthSearchUrl({
+        query: '',
+        projectType,
+        index: 'newest',
+        offset,
+        limit: COMBINATION_PAGE_SIZE,
+        facets: [[`created_timestamp >= ${since}`]],
+      })
+    );
+
+  const first = await fetchPage(0);
+  if (!first) {
+    throw new Error('Empty search response');
+  }
+
+  const total = first.total_hits;
+  const target = Math.min(total, COMBINATION_MAX_PROJECTS);
+  const hits: ProjectResult[] = [...first.hits];
+
+  if (first.hits.length === COMBINATION_PAGE_SIZE && hits.length < target) {
+    const offsets: number[] = [];
+    for (let offset = first.hits.length; offset < target; offset += COMBINATION_PAGE_SIZE) {
+      offsets.push(offset);
+    }
+
+    const pages = await Promise.all(offsets.map((offset) => fetchPage(offset)));
+    for (const page of pages) {
+      if (!page) {
+        throw new Error('Empty search response');
+      }
+      hits.push(...page.hits);
+    }
+  }
+
+  return { ...first, hits: hits.slice(0, target), total_hits: total };
+}
+
 /**
  * Loader combinations among projects created in the selected window.
  *
  * Search hits expose loaders through `categories`, so the type's loader tag
  * list is used to separate loaders from ordinary categories.
+ *
+ * @param projectType - Project type to analyze.
+ * @param windowDays - Lookback window in days.
  */
 export function useModrinthLoaderCombinations(projectType: BaseProjectType, windowDays = COMBINATION_WINDOW_DAYS) {
   const loaderTags = useModrinthLoaderTags();
@@ -143,43 +197,7 @@ export function useModrinthLoaderCombinations(projectType: BaseProjectType, wind
     queryKey: modrinthKeys.loaderCombinations(projectType, since ?? 0),
     enabled: Boolean(since),
     staleTime: CACHE_TTL.FIFTEEN_MINUTES,
-    queryFn: async () => {
-      const buildUrl = (offset: number) => {
-        const params = new URLSearchParams({
-          index: 'newest',
-          limit: String(COMBINATION_PAGE_SIZE),
-          offset: String(offset),
-          facets: JSON.stringify([[`project_type:${projectType}`], [`created_timestamp >= ${since ?? 0}`]]),
-        });
-        return `/v2/search?${params.toString()}`;
-      };
-
-      const first = await modrinthFetcher<SearchResults>(buildUrl(0));
-      if (!first) {
-        throw new Error('Empty search response');
-      }
-
-      const total = first.total_hits;
-      const target = Math.min(total, COMBINATION_MAX_PROJECTS);
-      const hits: ProjectResult[] = [...first.hits];
-
-      if (first.hits.length === COMBINATION_PAGE_SIZE && hits.length < target) {
-        const offsets: number[] = [];
-        for (let offset = first.hits.length; offset < target; offset += COMBINATION_PAGE_SIZE) {
-          offsets.push(offset);
-        }
-
-        const pages = await Promise.all(offsets.map((offset) => modrinthFetcher<SearchResults>(buildUrl(offset))));
-        for (const page of pages) {
-          if (!page) {
-            throw new Error('Empty search response');
-          }
-          hits.push(...page.hits);
-        }
-      }
-
-      return { hits: hits.slice(0, target), total };
-    },
+    queryFn: () => fetchLoaderCombinationHits(projectType, since ?? 0),
   });
 
   const summary = useMemo<LoaderCombinationSummary | null>(() => {
@@ -215,7 +233,7 @@ export function useModrinthLoaderCombinations(projectType: BaseProjectType, wind
       }))
       .sort((a, b) => b.count - a.count);
 
-    return { projectCount, totalCount: query.data.total, items };
+    return { projectCount, totalCount: query.data.total_hits, items };
   }, [query.data, loaderTags.data, projectType]);
 
   return {

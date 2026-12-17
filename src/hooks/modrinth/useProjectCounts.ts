@@ -1,16 +1,15 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import type { LoaderTag, SearchResults } from '@/types/modrinth';
+import type { LoaderTag } from '@/types/modrinth';
 import type { BaseProjectType, LoaderCountItem, ProjectTypeCountItem } from '@/types/types';
 
 import {
   BASE_PROJECT_TYPE_FACET,
   BASE_PROJECT_TYPES,
-  buildModrinthFacetCountUrl,
   CACHE_TTL,
+  fetchModrinthFacetCount,
   getHourlyUnixBucket,
-  modrinthFetcher,
   useModrinthCountQuery,
   useModrinthQuery,
 } from './client';
@@ -23,6 +22,11 @@ interface LifecycleBuckets {
   oneYearAgo: number;
 }
 
+/**
+ * Query catalog lifecycle counts for the last week, month, and year.
+ *
+ * Bucket timestamps are floored to the current hour so query keys stay stable.
+ */
 export function useModrinthLifecycleCounts() {
   const { data: buckets } = useQuery<LifecycleBuckets>({
     queryKey: modrinthKeys.lifecycleBuckets(),
@@ -110,6 +114,9 @@ export function useModrinthLifecycleCounts() {
   };
 }
 
+/**
+ * Query project counts and catalog shares for each downloadable project type.
+ */
 export function useModrinthProjectTypeCounts() {
   const totalQuery = useModrinthCountQuery(modrinthKeys.count.total(), [BASE_PROJECT_TYPE_FACET], {
     staleTime: CACHE_TTL.FIFTEEN_MINUTES,
@@ -118,7 +125,7 @@ export function useModrinthProjectTypeCounts() {
   const queries = useQueries({
     queries: BASE_PROJECT_TYPES.map((type) => ({
       queryKey: modrinthKeys.count.projectType(type),
-      queryFn: () => modrinthFetcher<SearchResults>(buildModrinthFacetCountUrl([[`project_type:${type}`]])),
+      queryFn: () => fetchModrinthFacetCount([[`project_type:${type}`]]),
       staleTime: CACHE_TTL.ONE_HOUR,
     })),
   });
@@ -159,6 +166,13 @@ export function useModrinthProjectTypeCounts() {
   };
 }
 
+/**
+ * Query per-category counts within a project type.
+ *
+ * @param projectType - Project type to break down.
+ * @param categories - Category or loader names to count.
+ * @param enabled - Whether the queries may run.
+ */
 export function useModrinthCategoryCounts(projectType: BaseProjectType, categories: readonly string[], enabled = true) {
   const totalTypeQuery = useModrinthCountQuery(
     modrinthKeys.count.projectType(projectType),
@@ -171,10 +185,7 @@ export function useModrinthCategoryCounts(projectType: BaseProjectType, categori
   const queries = useQueries({
     queries: categories.map((loader) => ({
       queryKey: modrinthKeys.count.loader(projectType, loader),
-      queryFn: () =>
-        modrinthFetcher<SearchResults>(
-          buildModrinthFacetCountUrl([[`project_type:${projectType}`], [`categories:${loader}`]])
-        ),
+      queryFn: () => fetchModrinthFacetCount([[`project_type:${projectType}`], [`categories:${loader}`]]),
       staleTime: CACHE_TTL.ONE_HOUR,
       enabled,
     })),
@@ -207,6 +218,7 @@ export function useModrinthCategoryCounts(projectType: BaseProjectType, categori
   };
 }
 
+/** Query Modrinth loader tags with their supported project types. */
 export function useModrinthLoaderTags() {
   return useModrinthQuery<LoaderTag[]>(modrinthKeys.loaderTags(), '/v2/tag/loader', {
     staleTime: CACHE_TTL.ONE_HOUR,

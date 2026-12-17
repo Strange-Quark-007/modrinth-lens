@@ -674,6 +674,12 @@ const PLATFORM_LABEL_MAP: Record<string, string> = {
   datapack: 'Data Pack',
 };
 
+/**
+ * Resolve a human-readable label for a loader or project-type tag.
+ *
+ * @param tag - Raw Modrinth tag.
+ * @returns Known display label, or a title-cased fallback.
+ */
 export function getPlatformLabel(tag: string): string {
   const mapped = PLATFORM_LABEL_MAP[tag.toLowerCase()];
   if (mapped) {
@@ -682,10 +688,20 @@ export function getPlatformLabel(tag: string): string {
   return tag.replace(/(^|[-_ ])([a-z])/g, (_, sep: string, ch: string) => `${sep ? ' ' : ''}${ch.toUpperCase()}`);
 }
 
+/**
+ * Check whether a platform tag has a curated label.
+ *
+ * @param tag - Raw Modrinth tag.
+ */
 export function isKnownPlatformTag(tag: string): boolean {
   return tag.toLowerCase() in PLATFORM_LABEL_MAP;
 }
 
+/**
+ * Look up the CSS color token for a platform tag.
+ *
+ * @param tag - Raw Modrinth tag.
+ */
 export function getPlatformColor(tag: string): string | undefined {
   return PLATFORM_COLOR_MAP[tag.toLowerCase()];
 }
@@ -695,6 +711,11 @@ interface PlatformIconProps {
   className?: string;
 }
 
+/**
+ * Render the icon for a platform tag, or null when no icon is defined.
+ *
+ * @param props - Platform tag and optional SVG class name.
+ */
 export function PlatformIcon({ tag, className }: PlatformIconProps) {
   const Icon = PLATFORM_ICON_MAP[tag.toLowerCase() as keyof typeof PLATFORM_ICON_MAP];
   if (!Icon) {

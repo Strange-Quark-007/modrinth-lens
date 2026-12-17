@@ -7,11 +7,12 @@ import { ProjectCard, ProjectCardSkeleton } from '@/components/project/card/proj
 import { Text } from '@/components/typography/text';
 import { useModrinthLoaderTags } from '@/hooks/modrinth/useProjectCounts';
 import { useModrinthEarliestVersions } from '@/hooks/modrinth/useProjects';
-import { isProjectInactive, useModrinthUserPortfolio } from '@/hooks/modrinth/useUserPortfolio';
+import { useModrinthUserPortfolio } from '@/hooks/modrinth/useUserPortfolio';
 import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
 import { ApiError } from '@/lib/api-client';
 import { getProjectTypeTags } from '@/lib/project-types';
+import { isProjectInactive } from '@/lib/user-portfolio';
 import { getPositiveDiffMs } from '@/lib/utils';
 import type { Project } from '@/types/modrinth';
 

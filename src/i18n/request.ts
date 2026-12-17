@@ -2,6 +2,13 @@ import { getRequestConfig } from 'next-intl/server';
 
 import { DEFAULT_LOCALE } from '@/constants/constants';
 
+/**
+ * Expand a flat dotted translation key into a nested messages object.
+ *
+ * @param target - Messages object to mutate.
+ * @param path - Dotted key path.
+ * @param value - Translation value to assign.
+ */
 function setNestedValue(target: Record<string, unknown>, path: string, value: unknown) {
   const keys = path.split('.');
   let current = target;

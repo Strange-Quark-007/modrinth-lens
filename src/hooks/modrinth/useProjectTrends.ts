@@ -1,22 +1,25 @@
-import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import type { SearchResults } from '@/types/modrinth';
 import type { ProjectTypeFilter } from '@/types/types';
 
 import {
-  BASE_PROJECT_TYPE_FACET,
-  buildModrinthFacetCountUrl,
   CACHE_TTL,
+  fetchModrinthFacetCount,
   getHourlyUnixBucket,
-  modrinthFetcher,
+  getProjectTypeFacet,
   useModrinthCountQuery,
+  useModrinthInfiniteSearch,
 } from './client';
 import { modrinthKeys } from './query-keys';
 
+/** Activity recency buckets used by the insights activity section. */
 export type ActivityBucketKey = 'last30d' | 'oneTo3m' | 'threeTo6m' | 'sixTo12m' | 'oneTo2y' | 'over2y';
+
+/** Creation-trend time ranges. */
 export type CreationRange = '6m' | '1y' | '2y' | '3y' | '5y' | 'all';
 
+/** One point in a creation-trend chart. */
 export interface CreationTrendPoint {
   key: string;
   label: string;
@@ -24,6 +27,7 @@ export interface CreationTrendPoint {
   isCurrent: boolean;
 }
 
+/** Count and share for one facet bucket. */
 export interface FacetBreakdownItem<K extends string> {
   key: K;
   count: number | null;
@@ -45,12 +49,8 @@ interface ActivityBucketDef {
 
 const DAY_SECONDS = 24 * 3600;
 const ACTIVITY_BUCKET_KEYS: ActivityBucketKey[] = ['last30d', 'oneTo3m', 'threeTo6m', 'sixTo12m', 'oneTo2y', 'over2y'];
-const PROJECT_PAGE_SIZE = 100;
 
-function getTypeFacet(projectType: ProjectTypeFilter): string[] {
-  return projectType === 'all' ? BASE_PROJECT_TYPE_FACET : [`project_type:${projectType}`];
-}
-
+/** Query hourly-floored Unix timestamps for the activity bucket boundaries. */
 export function useActivityBuckets() {
   return useQuery<ActivityBuckets>({
     queryKey: modrinthKeys.activityBuckets(),
@@ -85,10 +85,15 @@ function getActivityBucketFacets(key: ActivityBucketKey, buckets: ActivityBucket
   }
 }
 
+/**
+ * Count projects by last-modified recency bucket for a project type.
+ *
+ * @param projectType - Project type filter, or `'all'`.
+ */
 export function useModrinthActivityBreakdown(projectType: ProjectTypeFilter) {
   const { data: buckets } = useActivityBuckets();
 
-  const typeFacet = getTypeFacet(projectType);
+  const typeFacet = getProjectTypeFacet(projectType);
   const enabled = Boolean(buckets);
 
   const totalQuery = useModrinthCountQuery(modrinthKeys.count.projectType(projectType), [typeFacet], {
@@ -102,7 +107,7 @@ export function useModrinthActivityBreakdown(projectType: ProjectTypeFilter) {
   const queries = useQueries({
     queries: bucketDefs.map((def) => ({
       queryKey: modrinthKeys.count.activity(projectType, def.key, buckets?.t30d ?? 0),
-      queryFn: () => modrinthFetcher<SearchResults>(buildModrinthFacetCountUrl([typeFacet, ...def.facets])),
+      queryFn: () => fetchModrinthFacetCount([typeFacet, ...def.facets]),
       staleTime: CACHE_TTL.FIFTEEN_MINUTES,
       enabled,
     })),
@@ -129,38 +134,25 @@ export function useModrinthActivityBreakdown(projectType: ProjectTypeFilter) {
   };
 }
 
+/**
+ * Paginate projects in one activity recency bucket, sorted by downloads.
+ *
+ * @param projectType - Project type filter, or `'all'`.
+ * @param bucket - Activity bucket to list, or null to disable the query.
+ */
 export function useModrinthActivityBucketProjects(projectType: ProjectTypeFilter, bucket: ActivityBucketKey | null) {
   const { data: buckets } = useActivityBuckets();
-  const typeFacet = getTypeFacet(projectType);
+  const typeFacet = getProjectTypeFacet(projectType);
+  const facets = bucket && buckets ? [typeFacet, ...getActivityBucketFacets(bucket, buckets)] : [];
 
-  return useInfiniteQuery({
+  return useModrinthInfiniteSearch({
     queryKey: modrinthKeys.activityBucketProjects(projectType, bucket ?? 'none'),
+    facets,
     enabled: bucket !== null && Boolean(buckets),
-    queryFn: async ({ pageParam }) => {
-      if (!bucket || !buckets) {
-        throw new Error('No activity bucket selected');
-      }
-      const params = new URLSearchParams({
-        index: 'downloads',
-        limit: String(PROJECT_PAGE_SIZE),
-        offset: String(pageParam),
-        facets: JSON.stringify([typeFacet, ...getActivityBucketFacets(bucket, buckets)]),
-      });
-      const result = await modrinthFetcher<SearchResults>(`/v2/search?${params.toString()}`);
-      if (!result) {
-        throw new Error('Empty search response');
-      }
-      return result;
-    },
-    initialPageParam: 0,
-    getNextPageParam: (lastPage, allPages) => {
-      const loaded = allPages.reduce((sum, page) => sum + page.hits.length, 0);
-      return lastPage.hits.length > 0 && loaded < lastPage.total_hits ? loaded : undefined;
-    },
-    staleTime: CACHE_TTL.FIFTEEN_MINUTES,
   });
 }
 
+/** One period in a creation-trend breakdown. */
 export interface CreationPeriod {
   key: string;
   label: string;
@@ -176,6 +168,16 @@ interface CurrentUtc {
 
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 
+function toPeriod(key: string, label: string, start: Date, end: Date, isCurrent: boolean): CreationPeriod {
+  return {
+    key,
+    label,
+    startSec: Math.floor(start.getTime() / 1000),
+    endSec: Math.floor(end.getTime() / 1000),
+    isCurrent,
+  };
+}
+
 function buildCreationPeriods(year: number, month: number, range: CreationRange): CreationPeriod[] {
   if (range === '6m' || range === '1y') {
     const count = range === '6m' ? 6 : 12;
@@ -185,13 +187,15 @@ function buildCreationPeriods(year: number, month: number, range: CreationRange)
       const end = new Date(Date.UTC(year, month - offset + 1, 1));
       const sy = start.getUTCFullYear();
       const sm = start.getUTCMonth();
-      periods.push({
-        key: `${sy}-${String(sm + 1).padStart(2, '0')}`,
-        label: `${SHORT_MONTHS[sm]} ${String(sy).slice(-2)}`,
-        startSec: Math.floor(start.getTime() / 1000),
-        endSec: Math.floor(end.getTime() / 1000),
-        isCurrent: offset === 0,
-      });
+      periods.push(
+        toPeriod(
+          `${sy}-${String(sm + 1).padStart(2, '0')}`,
+          `${SHORT_MONTHS[sm]} ${String(sy).slice(-2)}`,
+          start,
+          end,
+          offset === 0
+        )
+      );
     }
     return periods;
   }
@@ -205,51 +209,28 @@ function buildCreationPeriods(year: number, month: number, range: CreationRange)
       const qIndex = ((totalQuarters % 4) + 4) % 4;
       const start = new Date(Date.UTC(qYear, qIndex * 3, 1));
       const end = new Date(Date.UTC(qYear, (qIndex + 1) * 3, 1));
-      periods.push({
-        key: `${qYear}-Q${qIndex + 1}`,
-        label: `Q${qIndex + 1} ${String(qYear).slice(-2)}`,
-        startSec: Math.floor(start.getTime() / 1000),
-        endSec: Math.floor(end.getTime() / 1000),
-        isCurrent: offset === 0,
-      });
+      periods.push(
+        toPeriod(`${qYear}-Q${qIndex + 1}`, `Q${qIndex + 1} ${String(qYear).slice(-2)}`, start, end, offset === 0)
+      );
     }
     return periods;
   }
 
-  if (range === '3y' || range === '5y') {
-    const count = range === '3y' ? 3 : 5;
-    const periods: CreationPeriod[] = [];
-    for (let offset = count - 1; offset >= 0; offset -= 1) {
-      const y = year - offset;
-      const start = new Date(Date.UTC(y, 0, 1));
-      const end = new Date(Date.UTC(y + 1, 0, 1));
-      periods.push({
-        key: String(y),
-        label: String(y),
-        startSec: Math.floor(start.getTime() / 1000),
-        endSec: Math.floor(end.getTime() / 1000),
-        isCurrent: y === year,
-      });
-    }
-    return periods;
-  }
-
-  const startYear = 2020;
+  const startYear = range === '3y' ? year - 2 : range === '5y' ? year - 4 : 2020;
   const periods: CreationPeriod[] = [];
   for (let y = startYear; y <= year; y += 1) {
     const start = new Date(Date.UTC(y, 0, 1));
     const end = new Date(Date.UTC(y + 1, 0, 1));
-    periods.push({
-      key: String(y),
-      label: String(y),
-      startSec: Math.floor(start.getTime() / 1000),
-      endSec: Math.floor(end.getTime() / 1000),
-      isCurrent: y === year,
-    });
+    periods.push(toPeriod(String(y), String(y), start, end, y === year));
   }
   return periods;
 }
 
+/**
+ * Build creation-trend periods for a selected time range.
+ *
+ * @param range - Relative or full-history range.
+ */
 export function useCreationPeriods(range: CreationRange) {
   const { data: currentUtc } = useQuery<CurrentUtc>({
     queryKey: modrinthKeys.currentUtc(),
@@ -266,23 +247,27 @@ export function useCreationPeriods(range: CreationRange) {
   );
 }
 
+/**
+ * Count projects created per period for a project type and range.
+ *
+ * @param projectType - Project type filter, or `'all'`.
+ * @param range - Relative or full-history range.
+ */
 export function useModrinthCreationTrend(projectType: ProjectTypeFilter, range: CreationRange) {
   const periods = useCreationPeriods(range);
 
-  const typeFacet = getTypeFacet(projectType);
+  const typeFacet = getProjectTypeFacet(projectType);
   const enabled = periods.length > 0;
 
   const queries = useQueries({
     queries: periods.map((period) => ({
       queryKey: modrinthKeys.count.creation(projectType, period.key),
       queryFn: () =>
-        modrinthFetcher<SearchResults>(
-          buildModrinthFacetCountUrl([
-            typeFacet,
-            [`created_timestamp >= ${period.startSec}`],
-            [`created_timestamp < ${period.endSec}`],
-          ])
-        ),
+        fetchModrinthFacetCount([
+          typeFacet,
+          [`created_timestamp >= ${period.startSec}`],
+          [`created_timestamp < ${period.endSec}`],
+        ]),
       staleTime: period.isCurrent ? CACHE_TTL.FIFTEEN_MINUTES : CACHE_TTL.FOREVER,
       enabled,
     })),

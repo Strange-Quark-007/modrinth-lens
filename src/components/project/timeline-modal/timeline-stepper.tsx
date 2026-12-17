@@ -6,6 +6,7 @@ import { Fragment, type ReactNode } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { formatDateTime } from '@/lib/format';
 
+/** One stage rendered in the publication timeline stepper. */
 export interface TimelineStep {
   key: string;
   icon: LucideIcon;
@@ -117,6 +118,11 @@ interface TimelineStepperProps {
   steps: TimelineStep[];
 }
 
+/**
+ * Vertical timeline of publication stages with duration connectors.
+ *
+ * @param props - Ordered timeline stages.
+ */
 export function TimelineStepper({ steps }: TimelineStepperProps) {
   return (
     <div className="rounded-lg border border-border bg-secondary p-4">

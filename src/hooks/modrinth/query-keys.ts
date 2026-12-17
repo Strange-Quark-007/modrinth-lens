@@ -20,6 +20,7 @@ function countKey(...parts: KeyPart[]): readonly unknown[] {
   return key(COUNT, ...parts);
 }
 
+/** Central registry of TanStack Query keys for Modrinth data and client-time buckets. */
 export const modrinthKeys = {
   statistics: () => key('statistics'),
   gameVersions: () => key('game-versions'),
@@ -37,6 +38,9 @@ export const modrinthKeys = {
 
   user: (idOrUsername: string) => key('user', idOrUsername),
   userProjects: (idOrUsername: string) => key('user-projects', idOrUsername),
+
+  clientNow: () => ['client-now'] as const,
+  clientNowHourly: () => ['client-now-hourly'] as const,
 
   hourlyBucket: (offsetSeconds: number) => key('hourly-bucket', offsetSeconds),
   lifecycleBuckets: () => key('lifecycle-buckets'),

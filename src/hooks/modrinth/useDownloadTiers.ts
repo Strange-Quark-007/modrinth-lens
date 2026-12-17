@@ -1,20 +1,22 @@
-import { useInfiniteQuery, useQueries } from '@tanstack/react-query';
+import { useQueries } from '@tanstack/react-query';
 
-import type { SearchResults } from '@/types/modrinth';
 import type { ProjectTypeFilter } from '@/types/types';
 
 import {
-  BASE_PROJECT_TYPE_FACET,
-  buildModrinthFacetCountUrl,
   CACHE_TTL,
-  modrinthFetcher,
+  fetchModrinthFacetCount,
+  getProjectTypeFacet,
   useModrinthCountQuery,
+  useModrinthInfiniteSearch,
 } from './client';
 import { modrinthKeys } from './query-keys';
 
+/** Ordered download-count tiers used by the insights distribution. */
 export const DOWNLOAD_TIERS = ['upto100', 'upto1k', 'upto10k', 'upto100k', 'upto1m', 'upto10m', 'over10m'] as const;
+/** Valid download tier key. */
 export type DownloadTierKey = (typeof DOWNLOAD_TIERS)[number];
 
+/** Modrinth facet groups matching each download tier. */
 export const DOWNLOAD_TIER_FACETS: Record<DownloadTierKey, string[][]> = {
   upto100: [['downloads < 100']],
   upto1k: [['downloads >= 100'], ['downloads < 1000']],
@@ -25,20 +27,20 @@ export const DOWNLOAD_TIER_FACETS: Record<DownloadTierKey, string[][]> = {
   over10m: [['downloads >= 10000000']],
 };
 
-const TIER_PAGE_SIZE = 100;
-
+/** Project count and catalog share for one download tier. */
 export interface DownloadTierItem {
   key: DownloadTierKey;
   count: number | null;
   sharePercent: number | null;
 }
 
-export function getDownloadTypeFacet(projectType: ProjectTypeFilter): string[] {
-  return projectType === 'all' ? BASE_PROJECT_TYPE_FACET : [`project_type:${projectType}`];
-}
-
+/**
+ * Count projects and catalog shares across download tiers.
+ *
+ * @param projectType - Project type filter, or `'all'`.
+ */
 export function useModrinthDownloadTiers(projectType: ProjectTypeFilter) {
-  const typeFacet = getDownloadTypeFacet(projectType);
+  const typeFacet = getProjectTypeFacet(projectType);
   const totalKey = projectType === 'all' ? modrinthKeys.count.total() : modrinthKeys.count.projectType(projectType);
 
   const totalQuery = useModrinthCountQuery(totalKey, [typeFacet], {
@@ -48,8 +50,7 @@ export function useModrinthDownloadTiers(projectType: ProjectTypeFilter) {
   const queries = useQueries({
     queries: DOWNLOAD_TIERS.map((tier) => ({
       queryKey: modrinthKeys.count.downloadTier(projectType, tier),
-      queryFn: () =>
-        modrinthFetcher<SearchResults>(buildModrinthFacetCountUrl([typeFacet, ...DOWNLOAD_TIER_FACETS[tier]])),
+      queryFn: () => fetchModrinthFacetCount([typeFacet, ...DOWNLOAD_TIER_FACETS[tier]]),
       staleTime: CACHE_TTL.FIFTEEN_MINUTES,
     })),
   });
@@ -75,33 +76,19 @@ export function useModrinthDownloadTiers(projectType: ProjectTypeFilter) {
   };
 }
 
+/**
+ * Paginate projects inside one download tier, sorted by downloads.
+ *
+ * @param projectType - Project type filter, or `'all'`.
+ * @param tier - Download tier to list, or null to disable the query.
+ */
 export function useModrinthDownloadTierProjects(projectType: ProjectTypeFilter, tier: DownloadTierKey | null) {
-  const typeFacet = getDownloadTypeFacet(projectType);
+  const typeFacet = getProjectTypeFacet(projectType);
+  const facets = tier ? [typeFacet, ...DOWNLOAD_TIER_FACETS[tier]] : [];
 
-  return useInfiniteQuery({
+  return useModrinthInfiniteSearch({
     queryKey: modrinthKeys.downloadTierProjects(projectType, tier ?? 'none'),
+    facets,
     enabled: tier !== null,
-    queryFn: async ({ pageParam }) => {
-      if (!tier) {
-        throw new Error('No download tier selected');
-      }
-      const params = new URLSearchParams({
-        index: 'downloads',
-        limit: String(TIER_PAGE_SIZE),
-        offset: String(pageParam),
-        facets: JSON.stringify([typeFacet, ...DOWNLOAD_TIER_FACETS[tier]]),
-      });
-      const result = await modrinthFetcher<SearchResults>(`/v2/search?${params.toString()}`);
-      if (!result) {
-        throw new Error('Empty search response');
-      }
-      return result;
-    },
-    initialPageParam: 0,
-    getNextPageParam: (lastPage, allPages) => {
-      const loaded = allPages.reduce((sum, page) => sum + page.hits.length, 0);
-      return lastPage.hits.length > 0 && loaded < lastPage.total_hits ? loaded : undefined;
-    },
-    staleTime: CACHE_TTL.FIFTEEN_MINUTES,
   });
 }

@@ -8,6 +8,7 @@ import { type ChartConfig, ChartContainer, ChartTooltip } from '@/components/ui/
 import { useT } from '@/i18n/utils';
 import { formatDurationMs, formatFullNumber } from '@/lib/format';
 
+/** Chart datum for one project type's approval delay. */
 export interface ApprovalDelayDatum {
   type: string;
   label: string;

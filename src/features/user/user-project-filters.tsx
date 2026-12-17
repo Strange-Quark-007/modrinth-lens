@@ -9,7 +9,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useT } from '@/i18n/utils';
 import type { UserPortfolioStats } from '@/types/types';
 
+/** Sort order options for a user's project list. */
 export type UserProjectSort = 'downloads' | 'followers' | 'updated' | 'newest' | 'pubDelayDesc' | 'pubDelayAsc';
+
+/** Lifecycle filter options for a user's project list. */
 export type LifecycleFilter = 'all' | 'active' | 'inactive' | 'archived';
 
 type SortLabelEntry = [UserProjectSort, string];

@@ -10,6 +10,7 @@ import { formatFullNumber } from '@/lib/format';
 import { CHART_AXIS_TICK, CHART_LABEL_LIST_CLASS, CHART_TOOLTIP_CURSOR } from './chart-panel';
 import { ChartTooltipCard, ChartTooltipRow } from './chart-tooltip';
 
+/** Minimal datum rendered by {@link HorizontalBarChart}. */
 export interface HorizontalBarDatum {
   label: string;
   count: number;

@@ -5,8 +5,13 @@ import type { ReactNode } from 'react';
 
 import { Skeleton } from '@/components/ui/skeleton';
 
+/** Shared axis tick styling for charts. */
 export const CHART_AXIS_TICK = { fontSize: 12 } as const;
+
+/** Shared label-list class names for charts. */
 export const CHART_LABEL_LIST_CLASS = 'fill-foreground/75 font-mono text-xs';
+
+/** Shared tooltip cursor styling for charts. */
 export const CHART_TOOLTIP_CURSOR = { fill: 'var(--muted)', opacity: 0.35 } as const;
 
 interface ChartPanelProps {

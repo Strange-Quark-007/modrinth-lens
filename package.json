@@ -2,11 +2,14 @@
   "name": "modrinth-lens",
   "version": "0.1.0",
   "private": true,
+  "description": "Modrinth Lens: an independent dashboard for the public Modrinth catalog.",
+  "license": "MIT",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
     "types:generate-modrinth": "openapi-ts"
   },
   "dependencies": {

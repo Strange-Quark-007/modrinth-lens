@@ -1,21 +1,10 @@
 'use client';
 
-import { ShuffleIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import { ProjectCard, ProjectCardSkeleton } from '@/components/project/card/project-card';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
-import {
-  Pagination,
-  PaginationButton,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from '@/components/ui/pagination';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useModrinthEarliestVersions, useModrinthProjects, useModrinthSearch } from '@/hooks/modrinth/useProjects';
 import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
@@ -29,10 +18,16 @@ import {
   getContextualUpdatedOptions,
   getUpdatedWithinFacet,
 } from './contextual-filters';
-import { getNumericFilterFacets, type NumericFilter } from './custom-filters';
+import {
+  getNumericFilterFacets,
+  type NumericFilter,
+  numericFiltersEqual,
+  rangeToNumericFilter,
+} from './custom-filters';
 import { getDiscoveryPresetFacets } from './discovery-presets';
-import { getDiscoveryPresetConfig, type PresetNumericRange } from './discovery-presets.config';
-import type { ExplorerFiltersState } from './search-filters';
+import { getDiscoveryPresetConfig } from './discovery-presets.config';
+import type { ExplorerFiltersState } from './explorer-filters';
+import { ProjectPagination } from './project-pagination';
 
 interface ProjectListProps {
   filters: ExplorerFiltersState;
@@ -46,16 +41,6 @@ interface ProjectListProps {
 
 const CONTEXTUAL_FILTER_HIT_THRESHOLD = 1_500;
 
-function presetRangeToNumericFilter(range?: PresetNumericRange): NumericFilter | null {
-  if (!range || (range.min === undefined && range.max === undefined)) {
-    return null;
-  }
-  return {
-    min: range.min !== undefined ? String(range.min) : '',
-    max: range.max !== undefined ? String(range.max) : '',
-  };
-}
-
 function downloadTierToNumericFilter(tier: ContextualDownloadTier): NumericFilter {
   return {
     min: String(tier.min),
@@ -63,33 +48,11 @@ function downloadTierToNumericFilter(tier: ContextualDownloadTier): NumericFilte
   };
 }
 
-function numericFiltersEqual(a: NumericFilter | null, b: NumericFilter | null): boolean {
-  return (a?.min ?? '') === (b?.min ?? '') && (a?.max ?? '') === (b?.max ?? '');
-}
-
-type PageItem = number | 'ellipsis';
-
-function getPageItems(current: number, total: number): PageItem[] {
-  if (total <= 7) {
-    return Array.from({ length: total }, (_, index) => index + 1);
-  }
-
-  const leftSibling = Math.max(current - 1, 1);
-  const rightSibling = Math.min(current + 1, total);
-  const showLeftEllipsis = leftSibling > 2;
-  const showRightEllipsis = rightSibling < total - 1;
-
-  if (!showLeftEllipsis) {
-    return [1, 2, 3, 4, 5, 'ellipsis', total];
-  }
-
-  if (!showRightEllipsis) {
-    return [1, 'ellipsis', total - 4, total - 3, total - 2, total - 1, total];
-  }
-
-  return [1, 'ellipsis', leftSibling, current, rightSibling, 'ellipsis', total];
-}
-
+/**
+ * Explorer results list with contextual sub-filters and pagination.
+ *
+ * @param props - Active filters, pagination state, and version-tag status.
+ */
 export function ProjectList({
   filters,
   page,
@@ -188,7 +151,7 @@ export function ProjectList({
   }, [batchProjects]);
 
   const presetDownloadRange = activePreset?.downloads;
-  const presetDownloads = presetRangeToNumericFilter(presetDownloadRange);
+  const presetDownloads = rangeToNumericFilter(presetDownloadRange);
   const downloadTiers = getContextualDownloadTiers(presetDownloadRange);
   const updatedDayOptions = filters.index === 'updated' ? [] : getContextualUpdatedOptions(activePreset?.id);
   const visibleUpdatedDays =
@@ -234,87 +197,6 @@ export function ProjectList({
     if (scrollTop) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }
-
-  function handleRandomPage(scrollTop: boolean) {
-    if (totalPages <= 1 || isLoading) {
-      return;
-    }
-    let nextPage = Math.floor(Math.random() * (totalPages - 1)) + 1;
-    if (nextPage >= activePage) {
-      nextPage += 1;
-    }
-    handlePageAction(nextPage, scrollTop);
-  }
-
-  function renderPaginationBar(scrollTop = false) {
-    return (
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-4 py-2.5 shadow-xs">
-        <Text variant="small" muted className="font-mono text-xs tabular-nums">
-          {isLoading ? t('explorer.loading') : t('label.projectCount', { count: totalHits.toLocaleString('en-US') })}
-        </Text>
-
-        <Pagination className="w-auto">
-          <PaginationContent>
-            <PaginationItem>
-              <PaginationPrevious
-                disabled={activePage <= 1 || isLoading}
-                onClick={() => handlePageAction(activePage - 1, scrollTop)}
-              >
-                {t('label.previous')}
-              </PaginationPrevious>
-            </PaginationItem>
-
-            {getPageItems(activePage, totalPages).map((item, index) =>
-              item === 'ellipsis' ? (
-                <PaginationItem key={`ellipsis-${index}`}>
-                  <PaginationEllipsis />
-                </PaginationItem>
-              ) : (
-                <PaginationItem key={item}>
-                  <PaginationButton
-                    isActive={item === activePage}
-                    disabled={isLoading}
-                    onClick={() => handlePageAction(item, scrollTop)}
-                    className="size-8 px-0"
-                  >
-                    {item}
-                  </PaginationButton>
-                </PaginationItem>
-              )
-            )}
-
-            <PaginationItem>
-              <PaginationNext
-                disabled={activePage >= totalPages || isLoading}
-                onClick={() => handlePageAction(activePage + 1, scrollTop)}
-              >
-                {t('label.next')}
-              </PaginationNext>
-            </PaginationItem>
-
-            <PaginationItem>
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <PaginationButton
-                      size="sm"
-                      disabled={totalPages <= 1 || isLoading}
-                      aria-label={t('explorer.pagination.shuffle')}
-                      onClick={() => handleRandomPage(scrollTop)}
-                      className="px-2.5"
-                    >
-                      <ShuffleIcon className="size-4" />
-                    </PaginationButton>
-                  }
-                />
-                <TooltipContent>{t('explorer.pagination.shuffle')}</TooltipContent>
-              </Tooltip>
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
-      </div>
-    );
   }
 
   return (
@@ -382,7 +264,13 @@ export function ProjectList({
         </div>
       )}
 
-      {renderPaginationBar(false)}
+      <ProjectPagination
+        activePage={activePage}
+        totalPages={totalPages}
+        totalHits={totalHits}
+        isLoading={isLoading}
+        onPageAction={handlePageAction}
+      />
 
       <div className="space-y-2.5">
         {isLoading ? (
@@ -409,7 +297,16 @@ export function ProjectList({
         )}
       </div>
 
-      {!isLoading && hits.length > 0 && renderPaginationBar(true)}
+      {!isLoading && hits.length > 0 && (
+        <ProjectPagination
+          activePage={activePage}
+          totalPages={totalPages}
+          totalHits={totalHits}
+          isLoading={isLoading}
+          scrollTop
+          onPageAction={handlePageAction}
+        />
+      )}
     </div>
   );
 }

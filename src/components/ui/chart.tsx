@@ -11,6 +11,7 @@ const THEMES = { light: '', dark: '.dark' } as const;
 const INITIAL_DIMENSION = { width: 320, height: 200 } as const;
 type TooltipNameType = number | string;
 
+/** Chart series labels and colors keyed by series ID. */
 export type ChartConfig = Record<
   string,
   {

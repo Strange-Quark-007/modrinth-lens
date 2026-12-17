@@ -1,6 +1,7 @@
 import { getProjectTypeTags } from '@/lib/project-types';
 import type { GameVersionTag, LoaderTag, Project } from '@/types/modrinth';
 
+/** Summary of a stable Minecraft release and its version series. */
 export interface LatestReleaseInfo {
   version: string;
   series: string;
@@ -8,12 +9,14 @@ export interface LatestReleaseInfo {
   seriesVersions: string[];
 }
 
+/** Version-support counts for one project type. */
 export interface AuthorVersionSupportType {
   type: string;
   supportedCount: number;
   totalCount: number;
 }
 
+/** Aggregated version-support counts across an author's projects. */
 export interface AuthorVersionSupport {
   supportedCount: number;
   totalCount: number;
@@ -21,36 +24,79 @@ export interface AuthorVersionSupport {
   typeBreakdown: AuthorVersionSupportType[];
 }
 
+/** Minimal Minecraft release descriptor used by release-lag tracking. */
 export interface MinecraftRelease {
+  /** Release line identifier (e.g. "26.1", "1.21.11"). */
   version: string;
   date: string;
+  /** All stable tag versions included in this release line. */
+  seriesVersions: string[];
 }
 
-const RELEASE_VERSION_RE = /^(\d+\.\d+)(?:\.\d+)*$/;
+function parseNumericVersion(version: string): number[] | null {
+  if (!/^\d+\.\d+(?:\.\d+)?$/.test(version)) {
+    return null;
+  }
+  return version.split('.').map(Number);
+}
 
 /**
- * Extract the major.minor series from a stable Minecraft version string
- * (e.g. "26.4" from "26.4.1" or "1.21" from "1.21.4").
+ * Extract the release line for a stable Minecraft version.
+ *
+ * Legacy `1.x` versions are distinct releases (`1.21.1` and `1.21.11` stay separate).
+ * Year-based versions group patches under major.minor (`26.1`, `26.1.1`, `26.1.2` -> `26.1`).
+ *
+ * @param version - Minecraft version string.
+ * @returns The release line identifier, or null for snapshots and pre-releases.
  */
 export function getVersionSeries(version: string): string | null {
-  const match = RELEASE_VERSION_RE.exec(version.trim());
-  return match ? match[1] : null;
+  const parts = parseNumericVersion(version.trim());
+  if (!parts) {
+    return null;
+  }
+  return parts[0] === 1 ? parts.join('.') : `${parts[0]}.${parts[1]}`;
 }
 
-/** Stable numeric release versions only; excludes snapshots, pre-releases, and release candidates. */
+/**
+ * Stable numeric release versions only; excludes snapshots, pre-releases, and release candidates.
+ *
+ * @param version - Minecraft version string.
+ * @returns True when the version parses as a stable release.
+ */
 export function isStableReleaseVersion(version: string): boolean {
   return getVersionSeries(version) !== null;
 }
 
 /**
- * Return true if the given version string is the series itself or a patch in the same series.
+ * Return true if the given version string belongs to the same release line.
+ *
+ * @param version - Minecraft version string.
+ * @param series - Release line returned by {@link getVersionSeries}.
  */
 export function isVersionInSeries(version: string, series: string): boolean {
   return getVersionSeries(version) === series;
 }
 
 /**
+ * Check whether a project-listed game version belongs to a tracked release line.
+ *
+ * @param version - Version listed on a project or build.
+ * @param release - Tracked release line.
+ */
+export function isVersionInRelease(
+  version: string,
+  release: Pick<MinecraftRelease, 'version' | 'seriesVersions'>
+): boolean {
+  if (release.seriesVersions.includes(version)) {
+    return true;
+  }
+  return getVersionSeries(version) === release.version;
+}
+
+/**
  * Keep only stable releases; ignore snapshots, pre-releases, release candidates, alphas, and betas.
+ *
+ * @param tag - Modrinth game-version tag.
  */
 export function isStableReleaseTag(tag: GameVersionTag): boolean {
   return tag.version_type === 'release' && getVersionSeries(tag.version) !== null;
@@ -58,6 +104,9 @@ export function isStableReleaseTag(tag: GameVersionTag): boolean {
 
 /**
  * Return all stable release version strings from Modrinth's tag list that belong to `series`.
+ *
+ * @param tags - Game-version tags from Modrinth.
+ * @param series - Major.minor series to match.
  */
 export function getSeriesVersions(tags: GameVersionTag[], series: string): string[] {
   const versions = new Set<string>();
@@ -72,6 +121,9 @@ export function getSeriesVersions(tags: GameVersionTag[], series: string): strin
 /**
  * Pick the newest stable Minecraft release by release date (not array position).
  * Returns null when the list is empty or contains no valid stable releases.
+ *
+ * @param tags - Game-version tags from Modrinth.
+ * @returns Latest stable release info, or null when none is available.
  */
 export function getLatestStableRelease(tags: GameVersionTag[] | null | undefined): LatestReleaseInfo | null {
   if (!tags || tags.length === 0) {
@@ -132,8 +184,11 @@ interface SeriesAggregate {
 }
 
 /**
- * Return the most recent `count` stable release series, ordered newest-first.
- * Each entry's `date` is the initial release date of that series (earliest stable tag in it).
+ * Return the most recent `count` stable release lines, ordered newest-first.
+ * Each entry's `date` is the initial release date of that line (earliest stable tag in it).
+ *
+ * @param tags - Game-version tags from Modrinth.
+ * @param count - Maximum number of release lines to return.
  */
 export function getRecentReleaseSeries(tags: GameVersionTag[] | null | undefined, count = 4): LatestReleaseInfo[] {
   if (!tags || tags.length === 0 || count <= 0) {
@@ -179,6 +234,7 @@ export function getRecentReleaseSeries(tags: GameVersionTag[] | null | undefined
   }
 
   return Array.from(bySeries.values())
+    .sort((a, b) => b.earliestMs - a.earliestMs)
     .slice(0, count)
     .map(({ version, series, earliestDate, seriesVersions }) => ({
       version,
@@ -189,37 +245,29 @@ export function getRecentReleaseSeries(tags: GameVersionTag[] | null | undefined
 }
 
 /**
- * Return the most recent major stable releases, newest first.
+ * Return the most recent stable release lines, newest first.
  *
- * `major` is Modrinth's featured-version flag. Filtering on it keeps the list
- * aligned with real drops across both the 26.x scheme and individual 1.21.x
- * updates, without hardcoding version numbers or dates.
+ * Patches stay inside their release line (`26.1.1` and `26.1.2` belong to `26.1`),
+ * while legacy `1.x` releases stay distinct. Modrinth's `major` flag is not used
+ * for grouping because it is set on stable patch tags too.
+ *
+ * @param tags - Game-version tags from Modrinth.
+ * @param count - Maximum number of release lines to return.
  */
 export function getRecentMajorReleases(tags: GameVersionTag[] | null | undefined, count = 6): MinecraftRelease[] {
-  if (!tags || tags.length === 0 || count <= 0) {
-    return [];
-  }
-
-  const releases: Array<MinecraftRelease & { dateMs: number }> = [];
-  for (const tag of tags) {
-    if (tag.version_type !== 'release' || !tag.major) {
-      continue;
-    }
-    const dateMs = Date.parse(tag.date);
-    if (Number.isNaN(dateMs)) {
-      continue;
-    }
-    releases.push({ version: tag.version, date: tag.date, dateMs });
-  }
-
-  releases.sort((a, b) => b.dateMs - a.dateMs);
-
-  return releases.slice(0, count).map(({ version, date }) => ({ version, date }));
+  return getRecentReleaseSeries(tags, count).map(({ series, date, seriesVersions }) => ({
+    version: series,
+    date,
+    seriesVersions,
+  }));
 }
 
 /**
  * A project supports the latest version if it lists the exact latest version
  * or any patch in the same major.minor series.
+ *
+ * @param gameVersions - Versions listed on the project.
+ * @param series - Major.minor series to check.
  */
 export function doesProjectSupportSeries(gameVersions: string[] | undefined, series: string): boolean {
   if (!gameVersions || gameVersions.length === 0) {
@@ -231,6 +279,10 @@ export function doesProjectSupportSeries(gameVersions: string[] | undefined, ser
 /**
  * Count how many of an author's projects with listed game versions support the given series.
  * Projects without any listed game versions are skipped.
+ *
+ * @param projects - Projects owned by the author.
+ * @param series - Major.minor series to check.
+ * @param loaderTags - Loader tags used to infer plugin/datapack project types.
  */
 export function computeAuthorVersionSupport(
   projects: Project[],
@@ -284,16 +336,24 @@ export function computeAuthorVersionSupport(
   };
 }
 
-function parseNumericVersion(version: string): number[] | null {
-  if (!/^\d+\.\d+(?:\.\d+)?$/.test(version)) {
-    return null;
+function compareNumericParts(partsA: number[], partsB: number[]): number {
+  const len = Math.max(partsA.length, partsB.length);
+  for (let i = 0; i < len; i++) {
+    const diff = (partsA[i] ?? 0) - (partsB[i] ?? 0);
+    if (diff !== 0) {
+      return diff;
+    }
   }
-  return version.split('.').map(Number);
+  return 0;
 }
 
 /**
  * Compare two Minecraft version strings numerically (e.g. "1.21.11" before "26.1").
  * Non-numeric versions (snapshots, pre-releases) sort after stable releases.
+ *
+ * @param a - First version string.
+ * @param b - Second version string.
+ * @returns Negative when `a` sorts before `b`, positive when after, zero when equal.
  */
 export function compareGameVersions(a: string, b: string): number {
   const partsA = parseNumericVersion(a);
@@ -309,24 +369,16 @@ export function compareGameVersions(a: string, b: string): number {
     return -1;
   }
 
-  const len = Math.max(partsA.length, partsB.length);
-  for (let i = 0; i < len; i++) {
-    const diff = (partsA[i] ?? 0) - (partsB[i] ?? 0);
-    if (diff !== 0) {
-      return diff;
-    }
-  }
-  return 0;
+  return compareNumericParts(partsA, partsB);
 }
 
 /**
  * Pick the highest numeric Minecraft release version from a project's `game_versions` list.
+ *
+ * @param versions - Candidate game version strings.
+ * @returns Highest numeric version, or null when none are numeric.
  */
 export function getLatestGameVersion(versions: string[]): string | null {
-  if (versions.length === 0) {
-    return null;
-  }
-
   let best: string | null = null;
   let bestParts: number[] | null = null;
 
@@ -335,22 +387,9 @@ export function getLatestGameVersion(versions: string[]): string | null {
     if (!parts) {
       continue;
     }
-    if (!bestParts) {
+    if (!bestParts || compareNumericParts(parts, bestParts) > 0) {
       best = version;
       bestParts = parts;
-      continue;
-    }
-    const len = Math.max(parts.length, bestParts.length);
-    for (let i = 0; i < len; i++) {
-      const a = parts[i] ?? 0;
-      const b = bestParts[i] ?? 0;
-      if (a !== b) {
-        if (a > b) {
-          best = version;
-          bestParts = parts;
-        }
-        break;
-      }
     }
   }
 
@@ -359,6 +398,9 @@ export function getLatestGameVersion(versions: string[]): string | null {
 
 /**
  * Format a compact MC version summary for a release (e.g. "1.21.1" or "1.21.1 +2").
+ *
+ * @param versions - Supported game versions.
+ * @returns Compact summary, or null when no numeric version exists.
  */
 export function formatGameVersionSummary(versions: string[]): string | null {
   if (versions.length === 0) {

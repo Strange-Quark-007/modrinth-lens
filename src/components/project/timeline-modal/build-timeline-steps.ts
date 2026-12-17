@@ -29,6 +29,11 @@ function getUploadCountNote(
   return null;
 }
 
+/**
+ * Convert calculated timeline data into localized stepper rows.
+ *
+ * @param params - Project metadata, timeline calculation, and translation helpers.
+ */
 export function buildTimelineSteps({ project, timeline, t, richT }: BuildTimelineStepsParams): TimelineStep[] {
   const uploadNote = getUploadCountNote(
     timeline.uploadsBeforeApproval,

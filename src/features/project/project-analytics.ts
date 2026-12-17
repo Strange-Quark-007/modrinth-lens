@@ -7,6 +7,7 @@ import {
 } from '@/lib/version-support';
 import type { Version } from '@/types/modrinth';
 
+/** Download summary for the project's most-downloaded version. */
 export interface ProjectVersionDownloadItem {
   id: string;
   versionNumber: string;
@@ -16,6 +17,7 @@ export interface ProjectVersionDownloadItem {
   versionType: Version['version_type'];
 }
 
+/** Table row of downloads grouped by version number and loader. */
 export interface GroupedVersionDownloadsRow {
   versionNumber: string;
   mcSummary: string;
@@ -25,6 +27,7 @@ export interface GroupedVersionDownloadsRow {
   [loader: string]: string | number;
 }
 
+/** Chronological point in the build-downloads trend chart. */
 export interface BuildTrendPoint {
   versionNumber: string;
   totalDownloads: number;
@@ -35,6 +38,7 @@ export interface BuildTrendPoint {
   loaders: string[];
 }
 
+/** Downloads attributed to one Minecraft version series. */
 export interface McVersionDownloadsRow {
   mcVersion: string;
   downloads: number;
@@ -42,6 +46,7 @@ export interface McVersionDownloadsRow {
   buildNames: string[];
 }
 
+/** Aggregate version and download analytics for a project page. */
 export interface ProjectVersionAnalytics {
   totalVersions: number;
   releaseCount: number;
@@ -78,6 +83,11 @@ function summarizeMcVersions(gameVersions: Set<string>): { mcSummary: string; mc
   };
 }
 
+/**
+ * Aggregate project versions into download totals, version groups, and Minecraft-series rows.
+ *
+ * @param versions - All published versions of the project.
+ */
 export function computeProjectVersionAnalytics(versions: Version[]): ProjectVersionAnalytics {
   let releaseCount = 0;
   let betaCount = 0;
