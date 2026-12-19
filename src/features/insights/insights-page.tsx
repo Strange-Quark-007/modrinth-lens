@@ -6,6 +6,7 @@ import { useT } from '@/i18n/utils';
 
 import { ActivitySection } from './activity-section';
 import { ApprovalDelayByTypeSection } from './approval-delay/approval-delay-by-type-section';
+import { ApprovalTrendsSection } from './approval-trends/approval-trends-section';
 import { CreationTrendSection } from './creation-trend-section';
 import { DownloadTiersSection } from './download-tiers/download-tiers-section';
 import { LoaderCombinationsSection } from './loader-combinations-section';
@@ -29,6 +30,7 @@ export function InsightsPage() {
     { id: 'activity', label: t('insights.activity.heading') },
     { id: 'approval-delay', label: t('insights.approvalDelay.heading') },
     { id: 'publication-times', label: t('insights.publication.heading') },
+    { id: 'approval-trends', label: t('insights.approvalTrends.heading') },
   ];
 
   return (
@@ -67,6 +69,7 @@ export function InsightsPage() {
       <ActivitySection />
       <ApprovalDelayByTypeSection />
       <PublicationTimesSection />
+      <ApprovalTrendsSection />
     </div>
   );
 }

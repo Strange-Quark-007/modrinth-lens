@@ -1,0 +1,348 @@
+'use client';
+
+import { cn } from 'cn';
+import { useMemo, useState } from 'react';
+import { Area, AreaChart, CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from 'recharts';
+
+import { CHART_AXIS_TICK, CHART_TOOLTIP_CURSOR, ChartPanel } from '@/components/charts/chart-panel';
+import { ChartTooltipCard, ChartTooltipRow } from '@/components/charts/chart-tooltip';
+import { PinnedChartTooltip, usePinnedChartPoint } from '@/components/charts/pinned-chart-tooltip';
+import { CategoryPills } from '@/components/filters/category-pills';
+import { Heading } from '@/components/typography/heading';
+import { NumberTooltip } from '@/components/typography/number-tooltip';
+import { Text } from '@/components/typography/text';
+import { Button } from '@/components/ui/button';
+import { type ChartConfig, ChartContainer, ChartTooltip } from '@/components/ui/chart';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import type { DailyApprovalTrendPoint } from '@/db/types';
+import { BASE_PROJECT_TYPES, PROJECT_TYPE_FILTERS } from '@/hooks/modrinth/client';
+import { useInsightsApprovalTrends } from '@/hooks/modrinth/usePublicationTimes';
+import { useT } from '@/i18n/utils';
+import { formatCompactNumber, formatDurationMs, formatFullNumber } from '@/lib/format';
+import type { ProjectTypeFilter } from '@/types/types';
+
+import { PROJECT_TYPE_COLORS } from '../project-type-colors';
+
+type TrendMetric = 'approvedCount' | 'medianMs';
+
+const DAY_RANGE_OPTIONS = [7, 14, 30, 60, 90] as const;
+
+const APPROVAL_TRENDS_CONFIG = {
+  approvedCount: {
+    label: 'Total',
+    color: 'var(--foreground)',
+  },
+  medianMs: {
+    label: 'Median delay',
+    color: 'var(--chart-1)',
+  },
+  mod: { label: 'Mods', color: PROJECT_TYPE_COLORS.mod },
+  modpack: { label: 'Modpacks', color: PROJECT_TYPE_COLORS.modpack },
+  resourcepack: { label: 'Resource Packs', color: PROJECT_TYPE_COLORS.resourcepack },
+  shader: { label: 'Shaders', color: PROJECT_TYPE_COLORS.shader },
+  plugin: { label: 'Plugins', color: PROJECT_TYPE_COLORS.plugin },
+  datapack: { label: 'Data Packs', color: PROJECT_TYPE_COLORS.datapack },
+} satisfies ChartConfig;
+
+interface ChartPoint extends DailyApprovalTrendPoint {
+  label: string;
+  mod: number;
+  modpack: number;
+  resourcepack: number;
+  shader: number;
+  plugin: number;
+  datapack: number;
+}
+
+function formatShortDayLabel(isoDay: string): string {
+  const date = new Date(`${isoDay}T00:00:00Z`);
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+}
+
+export function ApprovalTrendsSection() {
+  const { t, richT } = useT();
+  const [selectedType, setSelectedType] = useState<ProjectTypeFilter>('all');
+  const [days, setDays] = useState<number>(30);
+  const [metric, setMetric] = useState<TrendMetric>('approvedCount');
+
+  const trends = useInsightsApprovalTrends(selectedType, days);
+  const rangeOptions = DAY_RANGE_OPTIONS.map((value) => ({
+    value: String(value),
+    label: t(`insights.approvalTrends.range.${value}d`),
+  }));
+
+  const chartPoints = useMemo<ChartPoint[]>(
+    () =>
+      trends.points.map((point) => ({
+        ...point,
+        label: formatShortDayLabel(point.day),
+        mod: point.byType?.mod ?? 0,
+        modpack: point.byType?.modpack ?? 0,
+        resourcepack: point.byType?.resourcepack ?? 0,
+        shader: point.byType?.shader ?? 0,
+        plugin: point.byType?.plugin ?? 0,
+        datapack: point.byType?.datapack ?? 0,
+      })),
+    [trends.points]
+  );
+
+  const { chartWrapperRef, pinned, handleChartClick, clearPinned } = usePinnedChartPoint(chartPoints);
+
+  const typeLabel = selectedType === 'all' ? t('label.projects') : t(`categories.${selectedType}`).toLowerCase();
+  const isMedian = metric === 'medianMs';
+  const showMultiTypeLines = selectedType === 'all' && metric === 'approvedCount';
+
+  function renderPointTooltipCard(point: ChartPoint) {
+    const activeTypes = showMultiTypeLines
+      ? BASE_PROJECT_TYPES.filter((type) => point[type] > 0).sort((a, b) => point[b] - point[a])
+      : [];
+
+    return (
+      <ChartTooltipCard title={point.label}>
+        <ChartTooltipRow
+          label={t('insights.approvalTrends.tooltip.median')}
+          value={point.medianMs !== null ? formatDurationMs(point.medianMs, true) : '—'}
+          numeric
+        />
+        <div className="my-1 border-t border-border" />
+        <ChartTooltipRow
+          label={showMultiTypeLines ? t('categories.all') : t('insights.approvalTrends.tooltip.count')}
+          value={formatFullNumber(point.approvedCount)}
+          numeric
+        />
+        {activeTypes.length > 0 && <div className="my-1 border-t border-border" />}
+        {activeTypes.map((type) => (
+          <ChartTooltipRow key={type} label={t(`categories.${type}`)} value={formatFullNumber(point[type])} numeric />
+        ))}
+      </ChartTooltipCard>
+    );
+  }
+
+  return (
+    <section id="approval-trends" className="scroll-mt-20 space-y-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="space-y-1">
+          <Heading level={2} className="border-b-0 pb-0 text-2xl font-semibold">
+            {t('insights.approvalTrends.heading')}
+          </Heading>
+          <Text variant="small" muted className="block text-sm">
+            {t('insights.approvalTrends.description')}
+          </Text>
+        </div>
+        {!trends.isLoading && (
+          <Text variant="small" muted className="font-mono text-sm">
+            {richT('insights.approvalTrends.total', {
+              count: formatCompactNumber(trends.totalApproved),
+              type: typeLabel,
+              n: (chunk) => <NumberTooltip value={trends.totalApproved}>{chunk}</NumberTooltip>,
+            })}
+          </Text>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <CategoryPills options={PROJECT_TYPE_FILTERS} selected={selectedType} onSelect={setSelectedType} />
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-lg border border-border bg-card p-0.5">
+            <Button
+              type="button"
+              size="xs"
+              variant={metric === 'approvedCount' ? 'secondary' : 'ghost'}
+              onClick={() => setMetric('approvedCount')}
+            >
+              {t('insights.approvalTrends.metric.count')}
+            </Button>
+            <Button
+              type="button"
+              size="xs"
+              variant={metric === 'medianMs' ? 'secondary' : 'ghost'}
+              onClick={() => setMetric('medianMs')}
+            >
+              {t('insights.approvalTrends.metric.median')}
+            </Button>
+          </div>
+
+          <Select
+            modal={false}
+            value={String(days)}
+            items={rangeOptions}
+            onValueChange={(value) => {
+              if (value) {
+                setDays(Number(value));
+              }
+            }}
+          >
+            <SelectTrigger aria-label={t('aria.timeRange')} label={t('label.range')} className="w-full sm:w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="start" alignItemWithTrigger={false}>
+              {rangeOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {trends.error ? (
+        <Text variant="small" className="text-destructive">
+          {t('insights.approvalTrends.error', { message: trends.error.message })}
+        </Text>
+      ) : (
+        <ChartPanel
+          isLoading={trends.isLoading}
+          skeletonClassName="h-[260px] w-full rounded-md"
+          footer={
+            <div className="space-y-2">
+              <div
+                aria-hidden={!showMultiTypeLines}
+                className={cn(
+                  'flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground',
+                  !showMultiTypeLines && 'pointer-events-none invisible'
+                )}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-block w-3.5 border-t-2 border-dashed border-foreground" aria-hidden="true" />
+                  <span>{t('categories.all')}</span>
+                </span>
+                {BASE_PROJECT_TYPES.map((type) => (
+                  <span key={type} className="inline-flex items-center gap-1.5">
+                    <span
+                      className="size-2 rounded-full"
+                      style={{ backgroundColor: PROJECT_TYPE_COLORS[type] }}
+                      aria-hidden="true"
+                    />
+                    <span>{t(`categories.${type}`)}</span>
+                  </span>
+                ))}
+              </div>
+              <Text variant="small" muted className="block text-xs">
+                {t('insights.approvalTrends.note')}
+              </Text>
+            </div>
+          }
+        >
+          <div ref={chartWrapperRef} className="relative">
+            {pinned && (
+              <PinnedChartTooltip left={pinned.left} top={pinned.top} onUnpin={clearPinned}>
+                {renderPointTooltipCard(pinned.point)}
+              </PinnedChartTooltip>
+            )}
+            <ChartContainer config={APPROVAL_TRENDS_CONFIG} className="h-[260px] w-full">
+              {showMultiTypeLines ? (
+                <LineChart
+                  data={chartPoints}
+                  margin={{ top: 12, right: 16, left: 4, bottom: 4 }}
+                  onClick={handleChartClick}
+                >
+                  <CartesianGrid vertical={false} />
+                  <XAxis dataKey="label" tickLine={false} axisLine={false} tick={CHART_AXIS_TICK} minTickGap={24} />
+                  <YAxis
+                    tickLine={false}
+                    axisLine={false}
+                    width={44}
+                    tick={CHART_AXIS_TICK}
+                    tickFormatter={(value) => formatCompactNumber(Number(value))}
+                  />
+                  {pinned && (
+                    <ReferenceLine
+                      x={pinned.label}
+                      stroke="var(--foreground)"
+                      strokeDasharray="4 4"
+                      strokeOpacity={0.7}
+                    />
+                  )}
+                  <ChartTooltip
+                    cursor={CHART_TOOLTIP_CURSOR}
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) {
+                        return null;
+                      }
+                      const point = payload[0]?.payload as ChartPoint | undefined;
+                      return point ? renderPointTooltipCard(point) : null;
+                    }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="approvedCount"
+                    stroke="var(--foreground)"
+                    strokeWidth={2}
+                    strokeDasharray="4 4"
+                    dot={false}
+                    activeDot={{ r: 4 }}
+                  />
+                  {BASE_PROJECT_TYPES.map((type) => (
+                    <Line
+                      key={type}
+                      type="monotone"
+                      dataKey={type}
+                      stroke={PROJECT_TYPE_COLORS[type]}
+                      strokeWidth={1.75}
+                      dot={false}
+                      activeDot={{ r: 4 }}
+                    />
+                  ))}
+                </LineChart>
+              ) : (
+                <AreaChart
+                  data={chartPoints}
+                  margin={{ top: 12, right: 16, left: 4, bottom: 4 }}
+                  onClick={handleChartClick}
+                >
+                  <defs>
+                    <linearGradient id="approvalTrendsFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={`var(--color-${metric})`} stopOpacity={0.3} />
+                      <stop offset="95%" stopColor={`var(--color-${metric})`} stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid vertical={false} />
+                  <XAxis dataKey="label" tickLine={false} axisLine={false} tick={CHART_AXIS_TICK} minTickGap={24} />
+                  <YAxis
+                    tickLine={false}
+                    axisLine={false}
+                    width={isMedian ? 56 : 44}
+                    tick={CHART_AXIS_TICK}
+                    tickFormatter={(value) =>
+                      isMedian ? formatDurationMs(Number(value), true) : formatCompactNumber(Number(value))
+                    }
+                  />
+                  {pinned && (
+                    <ReferenceLine
+                      x={pinned.label}
+                      stroke="var(--foreground)"
+                      strokeDasharray="4 4"
+                      strokeOpacity={0.7}
+                    />
+                  )}
+                  <ChartTooltip
+                    cursor={CHART_TOOLTIP_CURSOR}
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) {
+                        return null;
+                      }
+                      const point = payload[0]?.payload as ChartPoint | undefined;
+                      return point ? renderPointTooltipCard(point) : null;
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey={metric}
+                    stroke={`var(--color-${metric})`}
+                    strokeWidth={2}
+                    fill="url(#approvalTrendsFill)"
+                    connectNulls={isMedian}
+                    dot={false}
+                    activeDot={{ r: 5 }}
+                  />
+                </AreaChart>
+              )}
+            </ChartContainer>
+          </div>
+        </ChartPanel>
+      )}
+    </section>
+  );
+}

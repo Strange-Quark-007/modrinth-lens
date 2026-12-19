@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 
 import type {
   ApprovalDelayApiResponse,
+  ApprovalTrendsApiResponse,
   BucketProjectRow,
   BucketProjectsApiResponse,
   PublicationSummaryProject,
@@ -342,6 +343,33 @@ export function useInsightsApprovalDelayByType(limit = 50) {
 
   return {
     items,
+    isLoading: query.isLoading,
+    error: query.error,
+    dataUpdatedAt: query.data?.dataUpdatedAt ?? query.dataUpdatedAt,
+  };
+}
+
+/**
+ * Fetch daily approved project counts and median delays from the Neon cache.
+ *
+ * @param projectType - Project type filter, or `'all'`.
+ * @param days - Number of trailing UTC days to aggregate.
+ */
+export function useInsightsApprovalTrends(projectType: ProjectTypeFilter = 'all', days = 30) {
+  const params = new URLSearchParams({
+    type: projectType,
+    days: String(days),
+  });
+
+  const query = useQuery<ApprovalTrendsApiResponse>({
+    queryKey: modrinthKeys.approvalTrends(projectType, days),
+    queryFn: () => fetchInsightsJson<ApprovalTrendsApiResponse>(`/api/insights/approval-trends?${params}`),
+    staleTime: CACHE_TTL.FIFTEEN_MINUTES,
+  });
+
+  return {
+    points: query.data?.points ?? [],
+    totalApproved: query.data?.totalApproved ?? 0,
     isLoading: query.isLoading,
     error: query.error,
     dataUpdatedAt: query.data?.dataUpdatedAt ?? query.dataUpdatedAt,

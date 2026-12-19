@@ -80,3 +80,16 @@ export interface ApprovalDelayApiResponse {
   items: ApprovalDelayTypeRow[];
   dataUpdatedAt: number;
 }
+
+export interface DailyApprovalTrendPoint {
+  day: string;
+  approvedCount: number;
+  medianMs: number | null;
+  byType?: Record<string, number>;
+}
+
+export interface ApprovalTrendsApiResponse {
+  points: DailyApprovalTrendPoint[];
+  totalApproved: number;
+  dataUpdatedAt: number;
+}

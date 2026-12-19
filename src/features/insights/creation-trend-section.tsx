@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, CartesianGrid, ReferenceLine, XAxis, YAxis } from 'recharts';
 
 import { CHART_AXIS_TICK, CHART_TOOLTIP_CURSOR, ChartPanel } from '@/components/charts/chart-panel';
 import { ChartTooltipCard, ChartTooltipRow } from '@/components/charts/chart-tooltip';
+import { PinnedChartTooltip, usePinnedChartPoint } from '@/components/charts/pinned-chart-tooltip';
 import { CategoryPills } from '@/components/filters/category-pills';
 import { Heading } from '@/components/typography/heading';
 import { NumberTooltip } from '@/components/typography/number-tooltip';
@@ -36,6 +37,7 @@ export function CreationTrendSection() {
   const [range, setRange] = useState<CreationRange>('1y');
 
   const trend = useModrinthCreationTrend(selectedType, range);
+  const { chartWrapperRef, pinned, handleChartClick, clearPinned } = usePinnedChartPoint(trend.points);
   const rangeOptions = RANGE_OPTIONS.map((value) => ({
     value,
     label: t(`insights.creation.range.${value}`),
@@ -100,58 +102,85 @@ export function CreationTrendSection() {
             </Text>
           }
         >
-          <ChartContainer config={CREATION_CHART_CONFIG} className="h-[240px] w-full">
-            <AreaChart data={trend.points} margin={{ top: 12, right: 16, left: 4, bottom: 4 }}>
-              <defs>
-                <linearGradient id="creationFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--color-count)" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="var(--color-count)" stopOpacity={0.02} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid vertical={false} />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} tick={CHART_AXIS_TICK} />
-              <YAxis
-                tickLine={false}
-                axisLine={false}
-                width={48}
-                tick={CHART_AXIS_TICK}
-                tickFormatter={(value) => formatCompactNumber(Number(value))}
-              />
-              <ChartTooltip
-                cursor={CHART_TOOLTIP_CURSOR}
-                content={({ active, payload }) => {
-                  if (!active || !payload?.length) {
-                    return null;
-                  }
-                  const payloadItem = payload[0];
-                  const point = payloadItem?.payload as CreationTrendPoint | undefined;
-                  if (!payloadItem || !point) {
-                    return null;
-                  }
-                  const title = `${point.label}${point.isCurrent ? ` (${t('insights.creation.inProgress')})` : ''}`;
+          <div ref={chartWrapperRef} className="relative">
+            {pinned && (
+              <PinnedChartTooltip left={pinned.left} top={pinned.top} onUnpin={clearPinned}>
+                <ChartTooltipCard
+                  title={`${pinned.point.label}${pinned.point.isCurrent ? ` (${t('insights.creation.inProgress')})` : ''}`}
+                >
+                  <ChartTooltipRow
+                    label={t('insights.creation.tooltip.count')}
+                    value={formatFullNumber(pinned.point.count)}
+                    numeric
+                  />
+                </ChartTooltipCard>
+              </PinnedChartTooltip>
+            )}
+            <ChartContainer config={CREATION_CHART_CONFIG} className="h-[240px] w-full">
+              <AreaChart
+                data={trend.points}
+                margin={{ top: 12, right: 16, left: 4, bottom: 4 }}
+                onClick={handleChartClick}
+              >
+                <defs>
+                  <linearGradient id="creationFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="var(--color-count)" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="var(--color-count)" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid vertical={false} />
+                <XAxis dataKey="label" tickLine={false} axisLine={false} tick={CHART_AXIS_TICK} />
+                <YAxis
+                  tickLine={false}
+                  axisLine={false}
+                  width={48}
+                  tick={CHART_AXIS_TICK}
+                  tickFormatter={(value) => formatCompactNumber(Number(value))}
+                />
+                {pinned && (
+                  <ReferenceLine
+                    x={pinned.label}
+                    stroke="var(--foreground)"
+                    strokeDasharray="4 4"
+                    strokeOpacity={0.7}
+                  />
+                )}
+                <ChartTooltip
+                  cursor={CHART_TOOLTIP_CURSOR}
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) {
+                      return null;
+                    }
+                    const payloadItem = payload[0];
+                    const point = payloadItem?.payload as CreationTrendPoint | undefined;
+                    if (!payloadItem || !point) {
+                      return null;
+                    }
+                    const title = `${point.label}${point.isCurrent ? ` (${t('insights.creation.inProgress')})` : ''}`;
 
-                  return (
-                    <ChartTooltipCard title={title}>
-                      <ChartTooltipRow
-                        label={t('insights.creation.tooltip.count')}
-                        value={formatFullNumber(Number(payloadItem.value))}
-                        numeric
-                      />
-                    </ChartTooltipCard>
-                  );
-                }}
-              />
-              <Area
-                type="monotone"
-                dataKey="count"
-                stroke="var(--color-count)"
-                strokeWidth={2}
-                fill="url(#creationFill)"
-                dot={{ r: 3, fill: 'var(--color-count)', strokeWidth: 0 }}
-                activeDot={{ r: 5 }}
-              />
-            </AreaChart>
-          </ChartContainer>
+                    return (
+                      <ChartTooltipCard title={title}>
+                        <ChartTooltipRow
+                          label={t('insights.creation.tooltip.count')}
+                          value={formatFullNumber(Number(payloadItem.value))}
+                          numeric
+                        />
+                      </ChartTooltipCard>
+                    );
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="count"
+                  stroke="var(--color-count)"
+                  strokeWidth={2}
+                  fill="url(#creationFill)"
+                  dot={{ r: 3, fill: 'var(--color-count)', strokeWidth: 0 }}
+                  activeDot={{ r: 5 }}
+                />
+              </AreaChart>
+            </ChartContainer>
+          </div>
         </ChartPanel>
       )}
     </section>
