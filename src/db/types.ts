@@ -17,6 +17,8 @@ export interface SyncApprovalsOptions {
   globalPages?: number;
   /** Number of newest search pages (100/page) to scan per project type. */
   perTypePages?: number;
+  /** Starting search page index (0-based, 100/page) to skip already-seeded pages. */
+  startPage?: number;
   /** Delay in ms between Modrinth API requests. */
   delayMs?: number;
   /** Run `CREATE TABLE/INDEX IF NOT EXISTS` before syncing. */
