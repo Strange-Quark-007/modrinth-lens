@@ -37,7 +37,7 @@ export interface ModrinthSearchParams {
   index: SearchSortIndex;
   offset: number;
   limit: number;
-  loader?: string | null;
+  loaders?: string[];
   categories?: string[];
   excludeCategories?: string[];
   gameVersions?: string[];

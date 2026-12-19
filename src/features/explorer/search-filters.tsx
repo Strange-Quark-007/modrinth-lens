@@ -136,7 +136,10 @@ export function SearchFilters({
     { value: 'asc', label: t('explorer.order.ascending') },
   ];
 
-  const loaderItems: FilterSelectOption<string>[] = [{ value: 'all', label: t('label.allLoaders') }, ...loaderOptions];
+  const isPluginType = value.projectType === 'plugin';
+  const loaderLabel = isPluginType ? t('label.platform') : t('label.loader');
+  const loaderAriaLabel = isPluginType ? t('aria.platform') : t('aria.loader');
+  const loaderPlaceholder = isPluginType ? t('label.allPlatforms') : t('label.allLoaders');
   const normalizedCategorySearch = categorySearch.trim().toLowerCase();
   const visibleCategoryOptions = normalizedCategorySearch
     ? categoryOptions.filter((option) => option.label.toLowerCase().includes(normalizedCategorySearch))
@@ -485,65 +488,64 @@ export function SearchFilters({
             label={t('label.type')}
             className="min-w-40 flex-1"
             onChange={(next) =>
-              onChange({ ...value, projectType: next, loader: null, categories: [], excludeCategories: [] })
+              onChange({ ...value, projectType: next, loaders: [], categories: [], excludeCategories: [] })
             }
           />
 
-          {loaderOptions.length > 0 && (
-            <FilterSelect
-              value={value.loader ?? 'all'}
-              options={loaderItems}
-              ariaLabel={t('aria.loader')}
-              label={t('label.loader')}
-              className="min-w-40 flex-1"
-              onChange={(next) => onChange({ ...value, loader: next === 'all' ? null : next })}
-            />
-          )}
+          <FilterMultiSelect
+            value={value.loaders}
+            options={loaderOptions}
+            disabled={loaderOptions.length === 0}
+            ariaLabel={loaderAriaLabel}
+            label={loaderLabel}
+            placeholder={loaderPlaceholder}
+            className="min-w-40 flex-1"
+            onChange={(next) => onChange({ ...value, loaders: next })}
+          />
 
-          {categoryOptions.length > 0 && (
-            <FilterTriStateSelect
-              include={value.categories}
-              exclude={value.excludeCategories}
-              options={categoryOptions}
-              visibleOptions={visibleCategoryOptions}
-              ariaLabel={t('aria.category')}
-              label={t('label.category')}
-              placeholder={t('label.allCategories')}
-              className="min-w-48 flex-1"
-              contentClassName="max-h-80"
-              onOpenChange={(open) => {
-                if (!open) {
-                  setCategorySearch('');
-                }
-              }}
-              onChange={(nextInclude, nextExclude) =>
-                onChange({ ...value, categories: nextInclude, excludeCategories: nextExclude })
+          <FilterTriStateSelect
+            include={value.categories}
+            exclude={value.excludeCategories}
+            options={categoryOptions}
+            visibleOptions={visibleCategoryOptions}
+            disabled={categoryOptions.length === 0}
+            ariaLabel={t('aria.category')}
+            label={t('label.category')}
+            placeholder={t('label.allCategories')}
+            className="min-w-48 flex-1"
+            contentClassName="max-h-80"
+            onOpenChange={(open) => {
+              if (!open) {
+                setCategorySearch('');
               }
-              header={
-                <div className="sticky top-0 z-10 mb-1 flex items-center gap-1 border-b border-border bg-popover p-1.5">
-                  <Input
-                    value={categorySearch}
-                    onChange={(e) => setCategorySearch(e.target.value)}
-                    onKeyDown={(e) => e.stopPropagation()}
-                    placeholder={t('explorer.filters.categoryPlaceholder')}
-                    aria-label={t('aria.searchCategories')}
-                    className="h-8 text-sm md:text-sm"
-                  />
-                  {(value.categories.length > 0 || value.excludeCategories.length > 0) && (
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="ghost"
-                      onClick={() => onChange({ ...value, categories: [], excludeCategories: [] })}
-                      className="h-8 shrink-0 px-2 text-xs"
-                    >
-                      {t('explorer.advanced.clear')}
-                    </Button>
-                  )}
-                </div>
-              }
-            />
-          )}
+            }}
+            onChange={(nextInclude, nextExclude) =>
+              onChange({ ...value, categories: nextInclude, excludeCategories: nextExclude })
+            }
+            header={
+              <div className="sticky top-0 z-10 mb-1 flex items-center gap-1 border-b border-border bg-popover p-1.5">
+                <Input
+                  value={categorySearch}
+                  onChange={(e) => setCategorySearch(e.target.value)}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  placeholder={t('explorer.filters.categoryPlaceholder')}
+                  aria-label={t('aria.searchCategories')}
+                  className="h-8 text-sm md:text-sm"
+                />
+                {(value.categories.length > 0 || value.excludeCategories.length > 0) && (
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="ghost"
+                    onClick={() => onChange({ ...value, categories: [], excludeCategories: [] })}
+                    className="h-8 shrink-0 px-2 text-xs"
+                  >
+                    {t('explorer.advanced.clear')}
+                  </Button>
+                )}
+              </div>
+            }
+          />
         </div>
       </FilterGroup>
 

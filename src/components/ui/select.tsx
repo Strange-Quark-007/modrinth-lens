@@ -86,11 +86,9 @@ function SelectContent({
           {...props}
         >
           {header}
-          <SelectScrollUpButton />
-          <SelectPrimitive.List className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+          <SelectPrimitive.List className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-1">
             {children}
           </SelectPrimitive.List>
-          <SelectScrollDownButton />
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>

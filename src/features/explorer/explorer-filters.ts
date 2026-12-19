@@ -10,7 +10,7 @@ export interface ExplorerFiltersState {
   projectType: ProjectTypeFilter;
   environment: ProjectEnvironmentFilter;
   openSource: OpenSourceFilter;
-  loader: string | null;
+  loaders: string[];
   categories: string[];
   excludeCategories: string[];
   gameVersions: string[];
@@ -33,7 +33,7 @@ export const DEFAULT_EXPLORER_FILTERS: ExplorerFiltersState = {
   projectType: 'all',
   environment: 'all',
   openSource: 'all',
-  loader: null,
+  loaders: [],
   categories: [],
   excludeCategories: [],
   gameVersions: [],
@@ -78,7 +78,7 @@ export function parseExplorerFilters(searchParams: Pick<URLSearchParams, 'get'>)
   const rawType = searchParams.get('type') as ProjectTypeFilter | null;
   const rawEnvironment = searchParams.get('env') as ProjectEnvironmentFilter | null;
   const rawOpenSource = searchParams.get('oss') as OpenSourceFilter | null;
-  const rawLoader = searchParams.get('loader');
+  const rawLoaders = searchParams.get('loaders') ?? searchParams.get('loader');
   const rawCategories = searchParams.get('categories') ?? searchParams.get('category');
   const rawExcludeCategories = searchParams.get('excludeCategories');
   const rawVersions = searchParams.get('versions') ?? searchParams.get('version');
@@ -109,7 +109,7 @@ export function parseExplorerFilters(searchParams: Pick<URLSearchParams, 'get'>)
           : DEFAULT_EXPLORER_FILTERS.environment,
       openSource:
         rawOpenSource && VALID_OPEN_SOURCE.has(rawOpenSource) ? rawOpenSource : DEFAULT_EXPLORER_FILTERS.openSource,
-      loader: rawLoader || null,
+      loaders: rawLoaders ? rawLoaders.split(',').filter(Boolean) : [],
       categories: rawCategories ? rawCategories.split(',').filter(Boolean) : [],
       excludeCategories: rawExcludeCategories ? rawExcludeCategories.split(',').filter(Boolean) : [],
       gameVersions: rawVersions ? rawVersions.split(',').filter(Boolean) : [],
@@ -150,8 +150,8 @@ export function buildExplorerUrl(filters: ExplorerFiltersState, page: number): s
   if (filters.openSource !== DEFAULT_EXPLORER_FILTERS.openSource) {
     params.set('oss', filters.openSource);
   }
-  if (filters.loader) {
-    params.set('loader', filters.loader);
+  if (filters.loaders.length > 0) {
+    params.set('loaders', filters.loaders.join(','));
   }
   if (filters.categories.length > 0) {
     params.set('categories', filters.categories.join(','));

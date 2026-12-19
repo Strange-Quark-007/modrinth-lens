@@ -13,8 +13,30 @@ import { getLoaderNamesForType } from '@/lib/loader-tags';
 import type { LoaderProjectType } from '@/types/types';
 
 import { buildExplorerUrl, type ExplorerFiltersState, parseExplorerFilters } from './explorer-filters';
+import type { FilterSelectOption } from './filter-select';
 import { ProjectList } from './project-list';
 import { SearchFilters } from './search-filters';
+
+const MOD_LOADER_PRIORITY = ['fabric', 'forge', 'neoforge'] as const;
+const PLUGIN_SERVER_PLATFORMS = ['paper', 'spigot', 'bukkit', 'folia', 'purpur', 'sponge'] as const;
+const PLUGIN_PROXY_PLATFORMS = ['velocity', 'waterfall', 'bungeecord'] as const;
+
+function sortByPriority(names: Iterable<string>, priority: readonly string[]): string[] {
+  return Array.from(names).sort((a, b) => {
+    const indexA = priority.indexOf(a);
+    const indexB = priority.indexOf(b);
+    if (indexA !== -1 && indexB !== -1) {
+      return indexA - indexB;
+    }
+    if (indexA !== -1) {
+      return -1;
+    }
+    if (indexB !== -1) {
+      return 1;
+    }
+    return getPlatformLabel(a).localeCompare(getPlatformLabel(b));
+  });
+}
 
 /**
  * Explorer route content: URL-synced filters, search, and paginated project list.
@@ -42,23 +64,58 @@ export function ExplorerPage() {
     return options;
   }, [gameVersionTags.releases, filters.gameVersions]);
 
-  const loaderOptions = useMemo(() => {
+  const loaderOptions = useMemo<FilterSelectOption<string>[]>(() => {
     if (!['mod', 'modpack', 'plugin', 'shader'].includes(filters.projectType)) {
       return [];
     }
 
-    return getLoaderNamesForType(loaderTags.data ?? undefined, filters.projectType as LoaderProjectType)
-      .sort((a, b) => getPlatformLabel(a).localeCompare(getPlatformLabel(b)))
-      .map((name) => ({ value: name, label: getPlatformLabel(name) }));
-  }, [loaderTags.data, filters.projectType]);
+    const projectType = filters.projectType as LoaderProjectType;
+    const names = getLoaderNamesForType(loaderTags.data ?? undefined, projectType);
+
+    if (projectType !== 'plugin') {
+      return sortByPriority(names, MOD_LOADER_PRIORITY).map((name) => ({
+        value: name,
+        label: getPlatformLabel(name),
+      }));
+    }
+
+    const serverSet = new Set<string>(PLUGIN_SERVER_PLATFORMS);
+    const proxySet = new Set<string>(PLUGIN_PROXY_PLATFORMS);
+    const serverNames = sortByPriority(
+      names.filter((name) => serverSet.has(name)),
+      PLUGIN_SERVER_PLATFORMS
+    );
+    const proxyNames = sortByPriority(
+      names.filter((name) => proxySet.has(name)),
+      PLUGIN_PROXY_PLATFORMS
+    );
+    const otherNames = sortByPriority(
+      names.filter((name) => !serverSet.has(name) && !proxySet.has(name)),
+      []
+    );
+
+    const serverGroup = t('explorer.platformGroup.server');
+    const proxyGroup = t('explorer.platformGroup.proxy');
+    const otherGroup = t('explorer.platformGroup.other');
+
+    return [
+      ...serverNames.map((name) => ({ value: name, label: getPlatformLabel(name), group: serverGroup })),
+      ...proxyNames.map((name) => ({ value: name, label: getPlatformLabel(name), group: proxyGroup })),
+      ...otherNames.map((name) => ({ value: name, label: getPlatformLabel(name), group: otherGroup })),
+    ];
+  }, [loaderTags.data, filters.projectType, t]);
 
   const categoryOptions = useMemo(() => {
     if (filters.projectType === 'all' || !categoryTags.data) {
       return [];
     }
 
+    // Modrinth shares `mod` categories with `plugin` and `datapack` in /v2/tag/category.
+    const tagProjectType =
+      filters.projectType === 'plugin' || filters.projectType === 'datapack' ? 'mod' : filters.projectType;
+
     return categoryTags.data
-      .filter((tag) => tag.project_type === filters.projectType)
+      .filter((tag) => tag.project_type === tagProjectType)
       .map((tag) => ({
         value: tag.name,
         label: tag.name
@@ -70,8 +127,9 @@ export function ExplorerPage() {
   }, [categoryTags.data, filters.projectType]);
 
   const activeFilters = useMemo<ExplorerFiltersState>(() => {
-    const validLoader =
-      !filters.loader || loaderTags.isLoading || loaderOptions.some((option) => option.value === filters.loader);
+    const filteredLoaders = loaderTags.isLoading
+      ? filters.loaders
+      : filters.loaders.filter((item) => loaderOptions.some((option) => option.value === item));
     const filteredCategories = categoryTags.isLoading
       ? filters.categories
       : filters.categories.filter((cat) => categoryOptions.some((option) => option.value === cat));
@@ -80,7 +138,7 @@ export function ExplorerPage() {
       : filters.excludeCategories.filter((cat) => categoryOptions.some((option) => option.value === cat));
 
     if (
-      validLoader &&
+      filteredLoaders.length === filters.loaders.length &&
       filteredCategories.length === filters.categories.length &&
       filteredExcludeCategories.length === filters.excludeCategories.length
     ) {
@@ -88,7 +146,7 @@ export function ExplorerPage() {
     }
     return {
       ...filters,
-      loader: validLoader ? filters.loader : null,
+      loaders: filteredLoaders,
       categories: filteredCategories,
       excludeCategories: filteredExcludeCategories,
     };
