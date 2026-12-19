@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { LOADER_PROJECT_TYPES } from '@/hooks/modrinth/client';
 import { useModrinthLoaderCombinations } from '@/hooks/modrinth/useLoaderTrends';
 import { useT } from '@/i18n/utils';
+import type { CsvExportConfig } from '@/lib/csv';
 import { formatCompactNumber, formatPercent } from '@/lib/format';
 import type { BaseProjectType } from '@/types/types';
 
@@ -69,6 +70,15 @@ export function LoaderCombinationsSection() {
   }));
   const selectedDatum = selectedKey ? combinationData.find((row) => row.key === selectedKey) : undefined;
 
+  const exportCsv: CsvExportConfig = {
+    filename: `loader-combinations-${selectedType}-${windowDays}d.csv`,
+    headers: ['combination', 'projects', 'share_percent'],
+    rows: combinationData.map((row) => {
+      const item = summary?.items.find((entry) => entry.key === row.key);
+      return [row.label, row.count, item ? Number(item.sharePercent.toFixed(2)) : ''];
+    }),
+  };
+
   return (
     <section id="loader-combinations" className="scroll-mt-20 space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -124,6 +134,7 @@ export function LoaderCombinationsSection() {
         <div className={selectedItem ? 'grid gap-4 lg:grid-cols-[1.15fr_1fr]' : undefined}>
           <ChartPanel
             isLoading={combinations.isLoading}
+            exportCsv={exportCsv}
             footer={
               <div className="space-y-1">
                 <Text variant="small" muted className="block text-xs">

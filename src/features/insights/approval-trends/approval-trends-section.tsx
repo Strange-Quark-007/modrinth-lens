@@ -18,6 +18,7 @@ import type { DailyApprovalTrendPoint } from '@/db/types';
 import { BASE_PROJECT_TYPES, PROJECT_TYPE_FILTERS } from '@/hooks/modrinth/client';
 import { useInsightsApprovalTrends } from '@/hooks/modrinth/usePublicationTimes';
 import { useT } from '@/i18n/utils';
+import type { CsvExportConfig } from '@/lib/csv';
 import { formatCompactNumber, formatDurationMs, formatFullNumber } from '@/lib/format';
 import type { ProjectTypeFilter } from '@/types/types';
 
@@ -91,6 +92,34 @@ export function ApprovalTrendsSection() {
   const typeLabel = selectedType === 'all' ? t('label.projects') : t(`categories.${selectedType}`).toLowerCase();
   const isMedian = metric === 'medianMs';
   const showMultiTypeLines = selectedType === 'all' && metric === 'approvedCount';
+
+  const exportCsv = useMemo<CsvExportConfig>(() => {
+    const filename = `daily-approvals-${selectedType}-${days}d.csv`;
+    if (selectedType === 'all') {
+      return {
+        filename,
+        headers: ['date', 'approved_total', 'median_delay_ms', 'median_delay', ...BASE_PROJECT_TYPES],
+        rows: chartPoints.map((point) => [
+          point.day,
+          point.approvedCount,
+          point.medianMs !== null ? Math.round(point.medianMs) : '',
+          point.medianMs !== null ? formatDurationMs(point.medianMs, true) : '',
+          ...BASE_PROJECT_TYPES.map((type) => point[type]),
+        ]),
+      };
+    }
+
+    return {
+      filename,
+      headers: ['date', 'approved_count', 'median_delay_ms', 'median_delay'],
+      rows: chartPoints.map((point) => [
+        point.day,
+        point.approvedCount,
+        point.medianMs !== null ? Math.round(point.medianMs) : '',
+        point.medianMs !== null ? formatDurationMs(point.medianMs, true) : '',
+      ]),
+    };
+  }, [chartPoints, days, selectedType]);
 
   function renderPointTooltipCard(point: ChartPoint) {
     const activeTypes = showMultiTypeLines
@@ -195,6 +224,7 @@ export function ApprovalTrendsSection() {
         <ChartPanel
           isLoading={trends.isLoading}
           skeletonClassName="h-[260px] w-full rounded-md"
+          exportCsv={exportCsv}
           footer={
             <div className="space-y-2">
               <div

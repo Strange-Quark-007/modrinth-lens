@@ -18,6 +18,7 @@ import { type ChartConfig, ChartContainer, ChartTooltip, type ChartTooltipConten
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useT } from '@/i18n/utils';
+import type { CsvExportConfig } from '@/lib/csv';
 import { formatFullNumber } from '@/lib/format';
 import type { PublicationDelayBuckets } from '@/types/types';
 
@@ -147,6 +148,7 @@ interface PublicationDistributionChartProps {
   requestedSampleSize: number;
   selectedBucket: keyof PublicationDelayBuckets | null;
   onSelectBucket: (bucket: keyof PublicationDelayBuckets) => void;
+  exportCsv?: CsvExportConfig;
   isLoading: boolean;
 }
 
@@ -157,6 +159,7 @@ export function PublicationDistributionChart({
   requestedSampleSize,
   selectedBucket,
   onSelectBucket,
+  exportCsv,
   isLoading,
 }: PublicationDistributionChartProps) {
   const { t } = useT();
@@ -213,6 +216,7 @@ export function PublicationDistributionChart({
       isLoading={isLoading}
       skeletonClassName={cn(CHART_HEIGHT_CLASS, 'rounded-md')}
       header={header}
+      exportCsv={exportCsv}
       footer={footer}
     >
       {activeSampleSize === 0 ? (

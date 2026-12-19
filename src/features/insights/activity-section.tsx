@@ -16,6 +16,7 @@ import {
   useModrinthActivityBucketProjects,
 } from '@/hooks/modrinth/useProjectTrends';
 import { useT } from '@/i18n/utils';
+import type { CsvExportConfig } from '@/lib/csv';
 import { formatCompactNumber, formatPercent } from '@/lib/format';
 import type { ProjectTypeFilter } from '@/types/types';
 
@@ -55,6 +56,16 @@ export function ActivitySection() {
 
   const typeLabel = selectedType === 'all' ? t('label.projects') : t(`categories.${selectedType}`).toLowerCase();
 
+  const exportCsv: CsvExportConfig = {
+    filename: `project-activity-${selectedType}.csv`,
+    headers: ['activity_window', 'projects', 'share_percent'],
+    rows: activity.items.map((item) => [
+      t(`insights.activity.bucket.${item.key}`),
+      item.count ?? 0,
+      item.sharePercent !== null ? Number(item.sharePercent.toFixed(2)) : '',
+    ]),
+  };
+
   function handleTypeSelect(value: ProjectTypeFilter) {
     setSelectedType(value);
     setSelectedBucket(null);
@@ -86,6 +97,7 @@ export function ActivitySection() {
       ) : (
         <div className={selectedBucketDatum ? 'grid gap-4 lg:grid-cols-[1.15fr_1fr]' : undefined}>
           <ChartPanel
+            exportCsv={exportCsv}
             footer={
               <Text variant="small" muted className="block text-xs">
                 {t('insights.activity.note')}

@@ -13,6 +13,7 @@ import {
   useModrinthDownloadTiers,
 } from '@/hooks/modrinth/useDownloadTiers';
 import { useT } from '@/i18n/utils';
+import type { CsvExportConfig } from '@/lib/csv';
 import { formatCompactNumber, formatPercent } from '@/lib/format';
 import type { ProjectTypeFilter } from '@/types/types';
 
@@ -44,6 +45,12 @@ export function DownloadTiersSection() {
   const projectsQuery = useModrinthDownloadTierProjects(selectedType, selectedTierDatum?.key ?? null);
   const projects = projectsQuery.data?.pages.flatMap((page) => page.hits) ?? [];
   const projectsTotalCount = projectsQuery.data?.pages[0]?.total_hits ?? selectedTierDatum?.count ?? 0;
+
+  const exportCsv: CsvExportConfig = {
+    filename: `download-tiers-${selectedType}.csv`,
+    headers: ['tier', 'projects', 'share_percent'],
+    rows: chartData.map((item) => [item.label, item.count, Number(item.sharePercent.toFixed(2))]),
+  };
 
   function handleTypeSelect(value: ProjectTypeFilter) {
     setSelectedType(value);
@@ -79,6 +86,7 @@ export function DownloadTiersSection() {
           <ChartPanel
             isLoading={tracker.isLoading}
             skeletonClassName="h-[304px] w-full rounded-md"
+            exportCsv={exportCsv}
             footer={
               <Text variant="small" muted className="block text-xs">
                 {t('insights.downloadTiers.note')}

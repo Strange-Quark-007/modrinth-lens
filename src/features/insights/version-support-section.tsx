@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { ExportCsvButton } from '@/components/charts/export-csv-button';
 import { CategoryPills } from '@/components/filters/category-pills';
 import { InsightCard } from '@/components/insights/insight-card';
 import { Heading } from '@/components/typography/heading';
@@ -13,6 +14,7 @@ import { BASE_PROJECT_TYPES } from '@/hooks/modrinth/client';
 import { useModrinthRecentVersionSupport } from '@/hooks/modrinth/useVersionSupport';
 import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
+import type { CsvExportConfig } from '@/lib/csv';
 import { formatPercent, formatRelativeTime } from '@/lib/format';
 import type { BaseProjectType } from '@/types/types';
 
@@ -121,11 +123,28 @@ export function VersionSupportSection() {
       </dl>
 
       <div className="space-y-3 rounded-lg border border-border bg-card p-5 shadow-xs">
-        <div className="space-y-1">
-          <div className="text-lg font-medium text-foreground">{t('insights.versionSupport.chartHeading')}</div>
-          <Text variant="small" muted className="block text-sm">
-            {t('insights.versionSupport.chartNote', { type: t(`categories.${selectedType}`).toLowerCase() })}
-          </Text>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
+            <div className="text-lg font-medium text-foreground">{t('insights.versionSupport.chartHeading')}</div>
+            <Text variant="small" muted className="block text-sm">
+              {t('insights.versionSupport.chartNote', { type: t(`categories.${selectedType}`).toLowerCase() })}
+            </Text>
+          </div>
+          <ExportCsvButton
+            disabled={versionSupport.isLoading && chartData.length === 0}
+            config={
+              {
+                filename: `version-support-${selectedType}-${releaseCount}.csv`,
+                headers: ['series', 'supported_projects', 'total_projects', 'support_percent'],
+                rows: chartData.map((item) => [
+                  item.series,
+                  item.supportedCount ?? '',
+                  item.totalCount ?? '',
+                  Number(item.percent.toFixed(2)),
+                ]),
+              } satisfies CsvExportConfig
+            }
+          />
         </div>
         <VersionSupportChart
           data={chartData}

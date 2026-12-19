@@ -6,9 +6,10 @@ import { CategoryPills } from '@/components/filters/category-pills';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { PROJECT_TYPE_FILTERS } from '@/hooks/modrinth/client';
+import { BASE_PROJECT_TYPES, PROJECT_TYPE_FILTERS } from '@/hooks/modrinth/client';
 import { useInsightsPublicationBucket, useInsightsPublicationTimes } from '@/hooks/modrinth/usePublicationTimes';
 import { useT } from '@/i18n/utils';
+import type { CsvExportConfig } from '@/lib/csv';
 import type { ProjectTypeFilter, PublicationDelayBuckets } from '@/types/types';
 
 import { BucketProjectsCard } from './bucket-projects-card';
@@ -48,6 +49,25 @@ export function PublicationTimesSection() {
   const handleSelectBucket = useCallback((key: keyof PublicationDelayBuckets) => {
     setSelectedBucket((prev) => (prev === key ? null : key));
   }, []);
+
+  const exportCsv = useMemo<CsvExportConfig>(() => {
+    const filename = `approval-time-distribution-${selectedType}-${sampleSize}.csv`;
+    const headers =
+      selectedType === 'all'
+        ? ['bucket', 'projects', 'share_percent', ...BASE_PROJECT_TYPES]
+        : ['bucket', 'projects', 'share_percent'];
+
+    const rows = BUCKET_META.map(({ key, labelKey }) => {
+      const count = activeBuckets[key];
+      const share = activeSampleSize > 0 ? Math.round((count / activeSampleSize) * 100) : 0;
+      const base = [t(labelKey), count, share];
+      return selectedType === 'all'
+        ? [...base, ...BASE_PROJECT_TYPES.map((type) => bucketTypeCounts[key][type] ?? 0)]
+        : base;
+    });
+
+    return { filename, headers, rows };
+  }, [activeBuckets, activeSampleSize, bucketTypeCounts, sampleSize, selectedType, t]);
 
   return (
     <section id="publication-times" className="scroll-mt-20 space-y-4">
@@ -126,6 +146,7 @@ export function PublicationTimesSection() {
               requestedSampleSize={sampleSize}
               selectedBucket={selectedBucket}
               onSelectBucket={handleSelectBucket}
+              exportCsv={exportCsv}
               isLoading={tracker.isLoading}
             />
 
