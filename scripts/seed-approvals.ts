@@ -1,13 +1,19 @@
 import { syncRecentApprovals } from '@/db/approvals-sync';
 
+// Adjust `startPage` / `perTypePages` when running deeper manual backfills.
+const SEED_CONFIG = {
+  startPage: 0,
+  perTypePages: 5,
+  globalPages: 5,
+  delayMs: 250,
+} as const;
+
 async function main() {
-  console.log('Ensuring schema and seeding newest Modrinth approval timelines...');
+  console.log('Seeding Modrinth approvals...', SEED_CONFIG);
 
   const result = await syncRecentApprovals({
     ensureSchema: true,
-    globalPages: 5,
-    perTypePages: 5,
-    delayMs: 250,
+    ...SEED_CONFIG,
   });
 
   console.log('Seed complete:', result);

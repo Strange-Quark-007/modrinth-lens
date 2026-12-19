@@ -89,7 +89,7 @@ async function syncHitMap(
  * Skips projects already finalized in the database and refreshes stale pending rows.
  */
 export async function syncRecentApprovals(options: SyncApprovalsOptions = {}): Promise<SyncApprovalsResult> {
-  const { globalPages = 1, perTypePages = 0, delayMs = 0, ensureSchema = false } = options;
+  const { globalPages = 1, perTypePages = 0, startPage = 0, delayMs = 0, ensureSchema = false } = options;
 
   if (ensureSchema) {
     await approvalsSchema();
@@ -98,14 +98,14 @@ export async function syncRecentApprovals(options: SyncApprovalsOptions = {}): P
   const hitById = new Map<string, ProjectResult>();
 
   if (globalPages > 0) {
-    for (const hit of await fetchSearchHits(globalPages, BASE_PROJECT_TYPE_FACET, delayMs)) {
+    for (const hit of await fetchSearchHits(globalPages, BASE_PROJECT_TYPE_FACET, delayMs, startPage)) {
       hitById.set(hit.project_id, hit);
     }
   }
 
   if (perTypePages > 0) {
     for (const type of BASE_PROJECT_TYPES as readonly BaseProjectType[]) {
-      for (const hit of await fetchSearchHits(perTypePages, [`project_type:${type}`], delayMs)) {
+      for (const hit of await fetchSearchHits(perTypePages, [`project_type:${type}`], delayMs, startPage)) {
         if (!hitById.has(hit.project_id)) {
           hitById.set(hit.project_id, hit);
         }
