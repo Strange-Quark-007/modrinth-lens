@@ -264,26 +264,33 @@ export function ApprovalTrendsSection() {
           footer={
             <div className="space-y-2">
               <div
-                aria-hidden={!showMultiTypeLines}
+                aria-hidden={!showMultiTypeLines && !coveragePoint && !aiPolicyPoint}
                 className={cn(
-                  'flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground',
-                  !showMultiTypeLines && 'pointer-events-none invisible'
+                  'flex min-h-5 flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground',
+                  !showMultiTypeLines && !coveragePoint && !aiPolicyPoint && 'pointer-events-none invisible'
                 )}
               >
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="inline-block w-3.5 border-t-2 border-dashed border-foreground" aria-hidden="true" />
-                  <span>{t('categories.all')}</span>
-                </span>
-                {BASE_PROJECT_TYPES.map((type) => (
-                  <span key={type} className="inline-flex items-center gap-1.5">
-                    <span
-                      className="size-2 rounded-full"
-                      style={{ backgroundColor: PROJECT_TYPE_COLORS[type] }}
-                      aria-hidden="true"
-                    />
-                    <span>{t(`categories.${type}`)}</span>
-                  </span>
-                ))}
+                {showMultiTypeLines && (
+                  <>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        className="inline-block w-3.5 border-t-2 border-dashed border-foreground"
+                        aria-hidden="true"
+                      />
+                      <span>{t('categories.all')}</span>
+                    </span>
+                    {BASE_PROJECT_TYPES.map((type) => (
+                      <span key={type} className="inline-flex items-center gap-1.5">
+                        <span
+                          className="size-2 rounded-full"
+                          style={{ backgroundColor: PROJECT_TYPE_COLORS[type] }}
+                          aria-hidden="true"
+                        />
+                        <span>{t(`categories.${type}`)}</span>
+                      </span>
+                    ))}
+                  </>
+                )}
                 {coveragePoint && coverageDateLabel && (
                   <span className="inline-flex items-center gap-1.5">
                     <span
