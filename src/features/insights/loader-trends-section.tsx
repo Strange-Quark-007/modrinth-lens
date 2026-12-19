@@ -167,13 +167,14 @@ export function LoaderTrendsSection() {
                         title={title}
                         subtitle={`${t('insights.loaderTrends.tooltip.total')}: ${formatFullNumber(row.total)}`}
                       >
-                        {cohort.loaders.map((loader) => (
+                        {cohort.loaders.map((loader, idx) => (
                           <ChartTooltipRow
                             key={loader.loader}
                             label={getPlatformLabel(loader.loader)}
                             value={`${formatPercent(row.shares[loader.loader] ?? null)} · ${formatCompactNumber(
                               row.counts[loader.loader] ?? null
                             )}`}
+                            color={getPlatformColor(loader.loader) ?? CHART_COLORS[idx % CHART_COLORS.length]}
                             numeric
                           />
                         ))}

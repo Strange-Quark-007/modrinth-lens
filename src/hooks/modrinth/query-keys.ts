@@ -35,6 +35,7 @@ export const modrinthKeys = {
   publicationBucket: (type: string, limit: number, bucket: string) => key('publication-bucket', type, limit, bucket),
   approvalDelay: (limit: number) => key('approval-delay', limit),
   approvalTrends: (type: string, days: number) => key('approval-trends', type, days),
+  creationVsApproval: (type: string, days: number) => key('creation-vs-approval', type, days),
 
   project: (idOrSlug: string) => key('project', idOrSlug),
   organization: (idOrSlug: string) => key('organization', idOrSlug),
