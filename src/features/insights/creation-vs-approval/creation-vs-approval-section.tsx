@@ -209,6 +209,16 @@ export function CreationVsApprovalSection() {
                     <span>{t('insights.creationVsApproval.coverageLine', { date: coverageDateLabel })}</span>
                   </span>
                 )}
+                {aiPolicyPoint && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className="inline-block w-3.5 border-t-2 border-dashed"
+                      style={{ borderColor: MILESTONE_LINE_COLOR }}
+                      aria-hidden="true"
+                    />
+                    <span>{t('insights.milestones.aiPolicy')}</span>
+                  </span>
+                )}
               </div>
               {coveragePoint && coverageDateLabel && (
                 <Text variant="small" muted className="block text-xs">

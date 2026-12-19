@@ -107,9 +107,23 @@ export function CreationTrendSection() {
           skeletonClassName="h-[240px] w-full rounded-md"
           exportCsv={exportCsv}
           footer={
-            <Text variant="small" muted className="block text-xs">
-              {t('insights.creation.note')}
-            </Text>
+            <div className="space-y-2">
+              {aiPolicyPoint && (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className="inline-block w-3.5 border-t-2 border-dashed"
+                      style={{ borderColor: MILESTONE_LINE_COLOR }}
+                      aria-hidden="true"
+                    />
+                    <span>{t('insights.milestones.aiPolicy')}</span>
+                  </span>
+                </div>
+              )}
+              <Text variant="small" muted className="block text-xs">
+                {t('insights.creation.note')}
+              </Text>
+            </div>
           }
         >
           <div ref={chartWrapperRef} className="relative">
