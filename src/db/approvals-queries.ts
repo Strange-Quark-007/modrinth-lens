@@ -316,21 +316,33 @@ async function getCacheCoverageStart(
   };
 }
 
-/** Aggregate daily (<=90d) or monthly (>90d) approved project counts and median delay. */
+/** Aggregate daily (<=90d) or monthly (>90d / all) approved project counts and median delay. */
 export async function getDailyApprovalTrends(
   projectType: ProjectTypeFilter,
-  days: number
+  days: number | null
 ): Promise<ApprovalTrendsApiResponse> {
   const sql = getDatabase();
   const isAll = projectType === 'all';
-  const clampedDays = Math.max(7, Math.min(730, Math.floor(days)));
-  const granularity: 'day' | 'month' = clampedDays <= 90 ? 'day' : 'month';
+  const clampedDays = days === null ? null : Math.max(7, Math.min(730, Math.floor(days)));
+  const granularity: 'day' | 'month' = clampedDays !== null && clampedDays <= 90 ? 'day' : 'month';
 
   const [rawRows, coverage] = await Promise.all([
     sql`
     WITH bounds AS (
       SELECT
-        DATE_TRUNC(${granularity}, (NOW() AT TIME ZONE 'UTC') - (${clampedDays - 1} * INTERVAL '1 day')) AS start_bucket,
+        COALESCE(
+          CASE
+            WHEN ${clampedDays === null}::boolean THEN (
+              SELECT DATE_TRUNC('month', MIN(approved) AT TIME ZONE 'UTC')
+              FROM project_approvals
+              WHERE is_final = true
+                AND approved IS NOT NULL
+                AND (${isAll}::boolean OR ${projectType}::text = ANY(project_types))
+            )
+            ELSE DATE_TRUNC(${granularity}, (NOW() AT TIME ZONE 'UTC') - (${(clampedDays ?? 30) - 1} * INTERVAL '1 day'))
+          END,
+          DATE_TRUNC(${granularity}, NOW() AT TIME ZONE 'UTC')
+        ) AS start_bucket,
         DATE_TRUNC(${granularity}, NOW() AT TIME ZONE 'UTC') AS end_bucket
     ),
     series AS (
@@ -415,21 +427,31 @@ export async function getDailyApprovalTrends(
   };
 }
 
-/** Compare daily (<=90d) or monthly (>90d) project creations vs approvals. */
+/** Compare daily (<=90d) or monthly (>90d / all) project creations vs approvals. */
 export async function getCreationVsApproval(
   projectType: ProjectTypeFilter,
-  days: number
+  days: number | null
 ): Promise<CreationVsApprovalApiResponse> {
   const sql = getDatabase();
   const isAll = projectType === 'all';
-  const clampedDays = Math.max(7, Math.min(730, Math.floor(days)));
-  const granularity: 'day' | 'month' = clampedDays <= 90 ? 'day' : 'month';
+  const clampedDays = days === null ? null : Math.max(7, Math.min(730, Math.floor(days)));
+  const granularity: 'day' | 'month' = clampedDays !== null && clampedDays <= 90 ? 'day' : 'month';
   const types = [...BASE_PROJECT_TYPES] as string[];
 
   const rows = (await sql`
     WITH bounds AS (
       SELECT
-        DATE_TRUNC(${granularity}, (NOW() AT TIME ZONE 'UTC') - (${clampedDays - 1} * INTERVAL '1 day')) AS start_bucket,
+        COALESCE(
+          CASE
+            WHEN ${clampedDays === null}::boolean THEN (
+              SELECT DATE_TRUNC('month', LEAST(MIN(published), MIN(approved)) AT TIME ZONE 'UTC')
+              FROM project_approvals
+              WHERE (${isAll}::boolean OR ${projectType}::text = ANY(project_types))
+            )
+            ELSE DATE_TRUNC(${granularity}, (NOW() AT TIME ZONE 'UTC') - (${(clampedDays ?? 30) - 1} * INTERVAL '1 day'))
+          END,
+          DATE_TRUNC(${granularity}, NOW() AT TIME ZONE 'UTC')
+        ) AS start_bucket,
         DATE_TRUNC(${granularity}, NOW() AT TIME ZONE 'UTC') AS end_bucket
     ),
     series AS (

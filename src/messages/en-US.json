@@ -184,6 +184,7 @@
   "insights.approvalTrends.range.730d": "Last 2 Years",
   "insights.approvalTrends.range.7d": "Last 7 Days",
   "insights.approvalTrends.range.90d": "Last 90 Days",
+  "insights.approvalTrends.range.all": "All Time",
   "insights.approvalTrends.tooltip.count": "Approved",
   "insights.approvalTrends.tooltip.median": "Median delay",
   "insights.approvalTrends.total": "<n>{count}</n> {type} approved in period",

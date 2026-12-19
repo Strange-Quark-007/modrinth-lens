@@ -356,7 +356,7 @@ export function useInsightsApprovalDelayByType(limit = 50) {
  * @param projectType - Project type filter, or `'all'`.
  * @param days - Number of trailing UTC days to aggregate.
  */
-export function useInsightsApprovalTrends(projectType: ProjectTypeFilter = 'all', days = 30) {
+export function useInsightsApprovalTrends(projectType: ProjectTypeFilter = 'all', days: number | 'all' = 30) {
   const params = new URLSearchParams({
     type: projectType,
     days: String(days),
@@ -386,7 +386,7 @@ export function useInsightsApprovalTrends(projectType: ProjectTypeFilter = 'all'
  * @param projectType - Project type filter, or `'all'`.
  * @param days - Number of trailing UTC days (7–180).
  */
-export function useInsightsCreationVsApproval(projectType: ProjectTypeFilter = 'all', days = 90) {
+export function useInsightsCreationVsApproval(projectType: ProjectTypeFilter = 'all', days: number | 'all' = 30) {
   const params = new URLSearchParams({
     type: projectType,
     days: String(days),

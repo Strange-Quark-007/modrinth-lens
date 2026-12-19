@@ -6,7 +6,8 @@ import { INSIGHTS_CACHE_HEADERS, parseProjectTypeFilter, parseSampleLimit } from
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const projectType = parseProjectTypeFilter(searchParams.get('type'));
-  const days = parseSampleLimit(searchParams.get('days'), 90, 730);
+  const rawDays = searchParams.get('days');
+  const days = rawDays === 'all' ? null : parseSampleLimit(rawDays, 30, 730);
 
   try {
     const data = await getCreationVsApproval(projectType, days);
