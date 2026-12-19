@@ -4,7 +4,9 @@ import type { ProjectTypeFilter, PublicationDelayBuckets } from '@/types/types';
 import { getDatabase } from './neon';
 import type {
   ApprovalDelayApiResponse,
+  ApprovalTrendsApiResponse,
   BucketProjectRow,
+  DailyApprovalTrendPoint,
   PublicationSummaryProject,
   PublicationTimesApiResponse,
 } from './types';
@@ -275,4 +277,86 @@ export async function getApprovalDelayByType(limit: number): Promise<ApprovalDel
   const dataUpdatedAt = rows.reduce((max, row) => Math.max(max, row.updated_at_ms ?? 0), 0) || Date.now();
 
   return { items, dataUpdatedAt };
+}
+
+/** Aggregate daily approved project counts and median delay over the past `days` days. */
+export async function getDailyApprovalTrends(
+  projectType: ProjectTypeFilter,
+  days: number
+): Promise<ApprovalTrendsApiResponse> {
+  const sql = getDatabase();
+  const isAll = projectType === 'all';
+  const clampedDays = Math.max(1, Math.min(365, Math.floor(days)));
+
+  const rows = (await sql`
+    WITH bounds AS (
+      SELECT
+        (DATE_TRUNC('day', NOW() AT TIME ZONE 'UTC') - (${clampedDays - 1} * INTERVAL '1 day')) AS start_day,
+        DATE_TRUNC('day', NOW() AT TIME ZONE 'UTC') AS end_day
+    ),
+    series AS (
+      SELECT generate_series(start_day, end_day, INTERVAL '1 day') AS day
+      FROM bounds
+    ),
+    daily AS (
+      SELECT
+        DATE_TRUNC('day', approved AT TIME ZONE 'UTC') AS day,
+        COUNT(*)::int AS approved_count,
+        percentile_cont(0.5) WITHIN GROUP (ORDER BY approval_delay_ms)
+          FILTER (WHERE approval_delay_ms IS NOT NULL) AS median_ms,
+        (EXTRACT(EPOCH FROM MAX(updated_at)) * 1000)::double precision AS updated_at_ms
+      FROM project_approvals, bounds
+      WHERE is_final = true
+        AND approved IS NOT NULL
+        AND approved >= (bounds.start_day AT TIME ZONE 'UTC')
+        AND (${isAll}::boolean OR ${projectType}::text = ANY(project_types))
+      GROUP BY 1
+    ),
+    daily_types AS (
+      SELECT
+        DATE_TRUNC('day', pa.approved AT TIME ZONE 'UTC') AS day,
+        ptype,
+        COUNT(*)::int AS cnt
+      FROM project_approvals pa, bounds,
+      LATERAL unnest(pa.project_types) AS ptype
+      WHERE ${isAll}::boolean
+        AND pa.is_final = true
+        AND pa.approved IS NOT NULL
+        AND pa.approved >= (bounds.start_day AT TIME ZONE 'UTC')
+      GROUP BY 1, 2
+    ),
+    daily_types_agg AS (
+      SELECT day, jsonb_object_agg(ptype, cnt) AS by_type
+      FROM daily_types
+      GROUP BY day
+    )
+    SELECT
+      TO_CHAR(s.day, 'YYYY-MM-DD') AS day,
+      COALESCE(d.approved_count, 0)::int AS approved_count,
+      d.median_ms,
+      d.updated_at_ms,
+      dt.by_type
+    FROM series s
+    LEFT JOIN daily d ON d.day = s.day
+    LEFT JOIN daily_types_agg dt ON dt.day = s.day
+    ORDER BY s.day ASC
+  `) as Array<{
+    day: string;
+    approved_count: number;
+    median_ms: number | null;
+    updated_at_ms: number | null;
+    by_type: Record<string, number> | null;
+  }>;
+
+  const points: DailyApprovalTrendPoint[] = rows.map((row) => ({
+    day: row.day,
+    approvedCount: row.approved_count,
+    medianMs: row.median_ms,
+    ...(isAll ? { byType: row.by_type ?? {} } : {}),
+  }));
+
+  const totalApproved = points.reduce((sum, point) => sum + point.approvedCount, 0);
+  const dataUpdatedAt = rows.reduce((max, row) => Math.max(max, row.updated_at_ms ?? 0), 0) || Date.now();
+
+  return { points, totalApproved, dataUpdatedAt };
 }
