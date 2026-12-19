@@ -455,7 +455,8 @@ export async function getCreationVsApproval(
         DATE_TRUNC(${granularity}, approved AT TIME ZONE 'UTC') AS bucket,
         COUNT(*)::int AS approved_count
       FROM project_approvals, bounds
-      WHERE approved IS NOT NULL
+      WHERE is_final = true
+        AND approved IS NOT NULL
         AND approved >= (bounds.start_bucket AT TIME ZONE 'UTC')
         AND (${isAll}::boolean OR ${projectType}::text = ANY(project_types))
       GROUP BY 1
