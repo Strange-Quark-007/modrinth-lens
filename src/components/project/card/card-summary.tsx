@@ -75,7 +75,10 @@ export function CardSummary({
 
       <div className="min-w-0 space-y-1.5">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <Link href={projectHref} className="truncate text-base font-semibold text-foreground hover:underline">
+          <Link
+            href={projectHref}
+            className="truncate text-base font-semibold text-foreground hover:underline max-w-sm"
+          >
             {title}
           </Link>
           {showAuthor && author && (

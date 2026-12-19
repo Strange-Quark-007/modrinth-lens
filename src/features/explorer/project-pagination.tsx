@@ -101,7 +101,7 @@ export function ProjectPagination({
                   isActive={item === activePage}
                   disabled={isLoading}
                   onClick={() => onPageAction(item, scrollTop)}
-                  className="size-8 px-0"
+                  className="w-auto px-1"
                 >
                   {item}
                 </PaginationButton>
