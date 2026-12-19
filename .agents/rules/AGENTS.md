@@ -19,4 +19,4 @@ Client-side Next.js 16 App Router app over the public Modrinth API (no backend/A
 - **Catalog & facets:** reuse `BASE_PROJECT_TYPES`/`BASE_PROJECT_TYPE_FACET` (`client.ts`) to exclude `minecraft_java_server`. Facets are AND across groups, OR within; `versions!=X` means "supports another version", not exclusion.
 - **Versions & metrics:** use `src/lib/version-support.ts` (`1.x` distinct, `26.x.y` -> `26.x`). Approval durations reflect public draft/upload/approval timestamps, not queue time.
 - **Explorer & i18n:** sync `ExplorerFiltersState` <-> `buildExplorerUrl` (`explorer-filters.ts`) and `discovery-presets.config.ts` <-> `src/messages/en-US.json` (flat dotted keys via `useT`/`getT`).
-- **Comments/Git:** why-comments only; never commit/amend/rebase/push unless asked.
+- **Comments/Git:** why-comments only; never commit/amend/rebase/push unless asked; keep suggested commit messages concise (subject + short bullets, no file paths or prose).

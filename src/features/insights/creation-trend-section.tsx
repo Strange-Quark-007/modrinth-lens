@@ -5,6 +5,7 @@ import { Area, AreaChart, CartesianGrid, ReferenceLine, XAxis, YAxis } from 'rec
 
 import { CHART_AXIS_TICK, CHART_TOOLTIP_CURSOR, ChartPanel } from '@/components/charts/chart-panel';
 import { ChartTooltipCard, ChartTooltipRow } from '@/components/charts/chart-tooltip';
+import { MILESTONE_LINE_COLOR, MilestoneLabel } from '@/components/charts/milestone-label';
 import { PinnedChartTooltip, usePinnedChartPoint } from '@/components/charts/pinned-chart-tooltip';
 import { CategoryPills } from '@/components/filters/category-pills';
 import { Heading } from '@/components/typography/heading';
@@ -45,6 +46,7 @@ export function CreationTrendSection() {
   }));
 
   const typeLabel = selectedType === 'all' ? t('label.projects') : t(`categories.${selectedType}`).toLowerCase();
+  const aiPolicyPoint = trend.points.find((point) => point.key === '2026-08' || point.key === '2026-Q3') ?? null;
 
   const exportCsv: CsvExportConfig = {
     filename: `project-creation-${selectedType}-${range}.csv`,
@@ -128,7 +130,7 @@ export function CreationTrendSection() {
             <ChartContainer config={CREATION_CHART_CONFIG} className="h-[240px] w-full">
               <AreaChart
                 data={trend.points}
-                margin={{ top: 12, right: 16, left: 4, bottom: 4 }}
+                margin={{ top: 22, right: 16, left: 4, bottom: 4 }}
                 onClick={handleChartClick}
               >
                 <defs>
@@ -146,6 +148,20 @@ export function CreationTrendSection() {
                   tick={CHART_AXIS_TICK}
                   tickFormatter={(value) => formatCompactNumber(Number(value))}
                 />
+                {aiPolicyPoint && (
+                  <ReferenceLine
+                    x={aiPolicyPoint.label}
+                    stroke={MILESTONE_LINE_COLOR}
+                    strokeDasharray="3 3"
+                    strokeOpacity={0.85}
+                    label={
+                      <MilestoneLabel
+                        title={t('insights.milestones.aiPolicy')}
+                        subtitle={t('insights.milestones.aiPolicyDate')}
+                      />
+                    }
+                  />
+                )}
                 {pinned && (
                   <ReferenceLine
                     x={pinned.label}
