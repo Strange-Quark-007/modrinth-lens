@@ -53,7 +53,8 @@ function createEmptyBucketTypeCounts(): Record<keyof PublicationDelayBuckets, Re
 /** Compute aggregated publication-time metrics for a sample in Postgres. */
 export async function getPublicationTimesMetrics(
   projectType: ProjectTypeFilter,
-  limit: number
+  limit: number,
+  windowDays: number | null = null
 ): Promise<PublicationTimesApiResponse> {
   const sql = getDatabase();
   const isAll = projectType === 'all';
@@ -71,6 +72,7 @@ export async function getPublicationTimesMetrics(
       WHERE is_final = true
         AND approval_delay_ms IS NOT NULL
         AND (${isAll}::boolean OR ${projectType}::text = ANY(project_types))
+        AND (${windowDays === null}::boolean OR approved >= NOW() - (${windowDays ?? 0} * INTERVAL '1 day'))
       ORDER BY approved DESC
       LIMIT ${limit}
     ),
@@ -182,6 +184,7 @@ export async function getBucketProjects(
   projectType: ProjectTypeFilter,
   limit: number,
   bucket: keyof PublicationDelayBuckets,
+  windowDays: number | null = null,
   bucketLimit = 100
 ): Promise<BucketProjectRow[]> {
   const sql = getDatabase();
@@ -202,6 +205,7 @@ export async function getBucketProjects(
       WHERE is_final = true
         AND approval_delay_ms IS NOT NULL
         AND (${isAll}::boolean OR ${projectType}::text = ANY(project_types))
+        AND (${windowDays === null}::boolean OR approved >= NOW() - (${windowDays ?? 0} * INTERVAL '1 day'))
       ORDER BY approved DESC
       LIMIT ${limit}
     )
@@ -224,7 +228,10 @@ export async function getBucketProjects(
 }
 
 /** Compute median and p90 approval delay across all downloadable project types. */
-export async function getApprovalDelayByType(limit: number): Promise<ApprovalDelayApiResponse> {
+export async function getApprovalDelayByType(
+  limit: number,
+  windowDays: number | null = null
+): Promise<ApprovalDelayApiResponse> {
   const sql = getDatabase();
   const types = [...BASE_PROJECT_TYPES] as string[];
 
@@ -244,6 +251,7 @@ export async function getApprovalDelayByType(limit: number): Promise<ApprovalDel
         WHERE is_final = true
           AND approval_delay_ms IS NOT NULL
           AND t.ptype = ANY(project_types)
+          AND (${windowDays === null}::boolean OR approved >= NOW() - (${windowDays ?? 0} * INTERVAL '1 day'))
         ORDER BY approved DESC
         LIMIT ${limit}
       ) s

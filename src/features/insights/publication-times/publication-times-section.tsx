@@ -13,7 +13,7 @@ import type { CsvExportConfig } from '@/lib/csv';
 import type { ProjectTypeFilter, PublicationDelayBuckets } from '@/types/types';
 
 import { BucketProjectsCard } from './bucket-projects-card';
-import { BUCKET_META, PUBLICATION_SAMPLE_SIZES } from './constants';
+import { APPROVAL_WINDOW_OPTIONS, type ApprovalWindow, BUCKET_META, PUBLICATION_SAMPLE_SIZES } from './constants';
 import { type BucketTypeCounts, PublicationDistributionChart } from './publication-distribution-chart';
 import { PublicationSummaryCards } from './publication-summary-cards';
 
@@ -21,13 +21,18 @@ export function PublicationTimesSection() {
   const { t } = useT();
   const [selectedType, setSelectedType] = useState<ProjectTypeFilter>('all');
   const [sampleSize, setSampleSize] = useState<number>(50);
+  const [windowDays, setWindowDays] = useState<ApprovalWindow>('all');
   const [selectedBucket, setSelectedBucket] = useState<keyof PublicationDelayBuckets | null>(null);
 
-  const tracker = useInsightsPublicationTimes(sampleSize, selectedType);
-  const bucketQuery = useInsightsPublicationBucket(sampleSize, selectedType, selectedBucket);
+  const tracker = useInsightsPublicationTimes(sampleSize, selectedType, windowDays);
+  const bucketQuery = useInsightsPublicationBucket(sampleSize, selectedType, selectedBucket, windowDays);
   const sampleOptions = PUBLICATION_SAMPLE_SIZES.map((value) => ({
     value: String(value),
     label: t('label.newestCount', { count: value }),
+  }));
+  const windowOptions = APPROVAL_WINDOW_OPTIONS.map((value) => ({
+    value: String(value),
+    label: value === 'all' ? t('insights.approvalTrends.range.all') : t(`insights.approvalTrends.range.${value}d`),
   }));
 
   const typeLabel = selectedType === 'all' ? t('label.projects') : t(`categories.${selectedType}`).toLowerCase();
@@ -51,7 +56,8 @@ export function PublicationTimesSection() {
   }, []);
 
   const exportCsv = useMemo<CsvExportConfig>(() => {
-    const filename = `approval-time-distribution-${selectedType}-${sampleSize}.csv`;
+    const windowSlug = windowDays === 'all' ? 'all' : `${windowDays}d`;
+    const filename = `approval-time-distribution-${selectedType}-${sampleSize}-${windowSlug}.csv`;
     const headers =
       selectedType === 'all'
         ? ['bucket', 'projects', 'share_percent', ...BASE_PROJECT_TYPES]
@@ -67,7 +73,7 @@ export function PublicationTimesSection() {
     });
 
     return { filename, headers, rows };
-  }, [activeBuckets, activeSampleSize, bucketTypeCounts, sampleSize, selectedType, t]);
+  }, [activeBuckets, activeSampleSize, bucketTypeCounts, sampleSize, selectedType, t, windowDays]);
 
   return (
     <section id="publication-times" className="scroll-mt-20 space-y-4">
@@ -90,28 +96,53 @@ export function PublicationTimesSection() {
           }}
         />
 
-        <Select
-          modal={false}
-          value={String(sampleSize)}
-          items={sampleOptions}
-          onValueChange={(value) => {
-            if (value) {
-              setSampleSize(Number(value));
-              setSelectedBucket(null);
-            }
-          }}
-        >
-          <SelectTrigger aria-label={t('aria.sampleSize')} label={t('label.sample')} className="w-full sm:w-64">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent align="start" alignItemWithTrigger={false}>
-            {sampleOptions.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            modal={false}
+            value={String(windowDays)}
+            items={windowOptions}
+            onValueChange={(value) => {
+              if (value) {
+                setWindowDays(value === 'all' ? 'all' : (Number(value) as ApprovalWindow));
+                setSelectedBucket(null);
+              }
+            }}
+          >
+            <SelectTrigger aria-label={t('aria.approvalWindow')} label={t('label.window')} className="w-full sm:w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="start" alignItemWithTrigger={false}>
+              {windowOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select
+            modal={false}
+            value={String(sampleSize)}
+            items={sampleOptions}
+            onValueChange={(value) => {
+              if (value) {
+                setSampleSize(Number(value));
+                setSelectedBucket(null);
+              }
+            }}
+          >
+            <SelectTrigger aria-label={t('aria.sampleSize')} label={t('label.sample')} className="w-full sm:w-52">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="start" alignItemWithTrigger={false}>
+              {sampleOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {tracker.error ? (

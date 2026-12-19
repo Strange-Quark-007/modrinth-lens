@@ -1,7 +1,11 @@
 import { CHART_PALETTE } from '@/constants/constants';
 
 /** Shared sample sizes offered by approval-time and approval-delay charts. */
-const INSIGHTS_SAMPLE_SIZES = [50, 200, 500, 1000, 2000] as const;
+const INSIGHTS_SAMPLE_SIZES = [50, 200, 500, 1000, 2000, 5000, 10000] as const;
+
+/** Approval-date windows offered by publication-time and approval-delay charts. */
+export const APPROVAL_WINDOW_OPTIONS = ['all', 30, 60, 90, 180, 365] as const;
+export type ApprovalWindow = (typeof APPROVAL_WINDOW_OPTIONS)[number];
 
 /** Sample sizes offered by publication-time charts. */
 export const PUBLICATION_SAMPLE_SIZES = INSIGHTS_SAMPLE_SIZES;

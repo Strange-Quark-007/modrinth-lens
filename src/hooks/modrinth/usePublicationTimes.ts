@@ -249,14 +249,19 @@ function toTrackerItem(row: PublicationSummaryProject | BucketProjectRow): Publi
  * @param limit - Number of recent projects to sample.
  * @param projectType - Project type filter, or `'all'`.
  */
-export function useInsightsPublicationTimes(limit = 50, projectType: ProjectTypeFilter = 'all') {
+export function useInsightsPublicationTimes(
+  limit = 50,
+  projectType: ProjectTypeFilter = 'all',
+  days: number | 'all' = 'all'
+) {
   const params = new URLSearchParams({
     type: projectType,
     limit: String(limit),
+    days: String(days),
   });
 
   const query = useQuery<PublicationTimesApiResponse>({
-    queryKey: modrinthKeys.publicationTimes(projectType, limit),
+    queryKey: modrinthKeys.publicationTimes(projectType, limit, days),
     queryFn: () => fetchInsightsJson<PublicationTimesApiResponse>(`/api/insights/publication-times?${params}`),
     staleTime: CACHE_TTL.FIFTEEN_MINUTES,
   });
@@ -286,16 +291,18 @@ export function useInsightsPublicationTimes(limit = 50, projectType: ProjectType
 export function useInsightsPublicationBucket(
   limit: number,
   projectType: ProjectTypeFilter,
-  bucket: keyof PublicationDelayBuckets | null
+  bucket: keyof PublicationDelayBuckets | null,
+  days: number | 'all' = 'all'
 ) {
   const params = new URLSearchParams({
     type: projectType,
     limit: String(limit),
+    days: String(days),
     bucket: bucket ?? '',
   });
 
   const query = useQuery<BucketProjectsApiResponse>({
-    queryKey: modrinthKeys.publicationBucket(projectType, limit, bucket ?? ''),
+    queryKey: modrinthKeys.publicationBucket(projectType, limit, days, bucket ?? ''),
     queryFn: () => fetchInsightsJson<BucketProjectsApiResponse>(`/api/insights/publication-times/bucket?${params}`),
     enabled: bucket !== null,
     staleTime: CACHE_TTL.FIFTEEN_MINUTES,
@@ -322,10 +329,15 @@ export function useInsightsPublicationBucket(
  *
  * @param limit - Number of recent projects sampled per project type.
  */
-export function useInsightsApprovalDelayByType(limit = 50) {
+export function useInsightsApprovalDelayByType(limit = 50, days: number | 'all' = 'all') {
+  const params = new URLSearchParams({
+    limit: String(limit),
+    days: String(days),
+  });
+
   const query = useQuery<ApprovalDelayApiResponse>({
-    queryKey: modrinthKeys.approvalDelay(limit),
-    queryFn: () => fetchInsightsJson<ApprovalDelayApiResponse>(`/api/insights/approval-delay?limit=${limit}`),
+    queryKey: modrinthKeys.approvalDelay(limit, days),
+    queryFn: () => fetchInsightsJson<ApprovalDelayApiResponse>(`/api/insights/approval-delay?${params}`),
     staleTime: CACHE_TTL.FIFTEEN_MINUTES,
   });
 

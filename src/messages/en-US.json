@@ -3,6 +3,7 @@
   "app.meta.title": "Modrinth Lens",
   "app.name": "Modrinth Lens",
 
+  "aria.approvalWindow": "Approval window",
   "aria.environment": "Environment filter",
   "aria.category": "Category filter",
   "aria.gameVersion": "Game version filter",
@@ -339,6 +340,7 @@
   "label.timeline": "Timeline",
   "label.toggleTheme": "Toggle color theme",
   "label.type": "Type",
+  "label.window": "Window",
   "label.unavailable": "Unavailable",
   "label.updated": "Updated",
   "label.uploadToApproval": "Upload → Approval",

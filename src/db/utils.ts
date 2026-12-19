@@ -12,12 +12,23 @@ export function parseProjectTypeFilter(raw: string | null): ProjectTypeFilter {
   return 'all';
 }
 
-export function parseSampleLimit(raw: string | null, fallback = 50, max = 5000): number {
+export function parseSampleLimit(raw: string | null, fallback = 50, max = 10000): number {
   const parsed = Number(raw);
   if (!Number.isFinite(parsed) || parsed <= 0) {
     return fallback;
   }
   return Math.min(max, Math.floor(parsed));
+}
+
+export function parseWindowDays(raw: string | null): number | null {
+  if (!raw || raw === 'all') {
+    return null;
+  }
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return null;
+  }
+  return Math.min(365, Math.floor(parsed));
 }
 
 export function sleep(ms: number) {
