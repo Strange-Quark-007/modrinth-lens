@@ -26,8 +26,9 @@ import type { ProjectTypeFilter } from '@/types/types';
 import { PROJECT_TYPE_COLORS } from '../project-type-colors';
 
 type TrendMetric = 'approvedCount' | 'medianMs';
+type TrendRange = (typeof DAY_RANGE_OPTIONS)[number];
 
-const DAY_RANGE_OPTIONS = [14, 30, 60, 90, 180, 365, 730] as const;
+const DAY_RANGE_OPTIONS = [14, 30, 60, 90, 180, 365, 730, 'all'] as const;
 
 const APPROVAL_TRENDS_CONFIG = {
   approvedCount: {
@@ -70,13 +71,13 @@ function formatFullDayLabel(isoDay: string): string {
 export function ApprovalTrendsSection() {
   const { t, richT } = useT();
   const [selectedType, setSelectedType] = useState<ProjectTypeFilter>('all');
-  const [days, setDays] = useState<number>(30);
+  const [days, setDays] = useState<TrendRange>(30);
   const [metric, setMetric] = useState<TrendMetric>('approvedCount');
 
   const trends = useInsightsApprovalTrends(selectedType, days);
   const rangeOptions = DAY_RANGE_OPTIONS.map((value) => ({
     value: String(value),
-    label: t(`insights.approvalTrends.range.${value}d`),
+    label: value === 'all' ? t('insights.approvalTrends.range.all') : t(`insights.approvalTrends.range.${value}d`),
   }));
 
   const chartPoints = useMemo<ChartPoint[]>(
@@ -117,7 +118,8 @@ export function ApprovalTrendsSection() {
   }, [chartPoints, trends.granularity]);
 
   const exportCsv = useMemo<CsvExportConfig>(() => {
-    const filename = `daily-approvals-${selectedType}-${days}d.csv`;
+    const rangeSlug = days === 'all' ? 'all' : `${days}d`;
+    const filename = `daily-approvals-${selectedType}-${rangeSlug}.csv`;
     if (selectedType === 'all') {
       return {
         filename,
@@ -232,7 +234,7 @@ export function ApprovalTrendsSection() {
             items={rangeOptions}
             onValueChange={(value) => {
               if (value) {
-                setDays(Number(value));
+                setDays(value === 'all' ? 'all' : (Number(value) as TrendRange));
               }
             }}
           >

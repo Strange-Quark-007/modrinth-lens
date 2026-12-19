@@ -21,7 +21,9 @@ import type { CsvExportConfig } from '@/lib/csv';
 import { formatCompactNumber, formatFullNumber } from '@/lib/format';
 import type { ProjectTypeFilter } from '@/types/types';
 
-const DAY_RANGE_OPTIONS = [14, 30, 60, 90, 180, 365, 730] as const;
+type TrendRange = (typeof DAY_RANGE_OPTIONS)[number];
+
+const DAY_RANGE_OPTIONS = [14, 30, 60, 90, 180, 365, 730, 'all'] as const;
 
 const CHART_CONFIG = {
   createdCount: {
@@ -52,12 +54,12 @@ function formatFullDate(isoDate: string): string {
 export function CreationVsApprovalSection() {
   const { t, richT } = useT();
   const [selectedType, setSelectedType] = useState<ProjectTypeFilter>('all');
-  const [days, setDays] = useState<number>(30);
+  const [days, setDays] = useState<TrendRange>(30);
 
   const query = useInsightsCreationVsApproval(selectedType, days);
   const rangeOptions = DAY_RANGE_OPTIONS.map((value) => ({
     value: String(value),
-    label: t(`insights.approvalTrends.range.${value}d`),
+    label: value === 'all' ? t('insights.approvalTrends.range.all') : t(`insights.approvalTrends.range.${value}d`),
   }));
 
   const chartPoints = useMemo<ChartPoint[]>(
@@ -90,7 +92,7 @@ export function CreationVsApprovalSection() {
   const typeLabel = selectedType === 'all' ? t('label.projects') : t(`categories.${selectedType}`).toLowerCase();
 
   const exportCsv: CsvExportConfig = {
-    filename: `created-vs-approved-${selectedType}-${days}d.csv`,
+    filename: `created-vs-approved-${selectedType}-${days === 'all' ? 'all' : `${days}d`}.csv`,
     headers: ['date', 'granularity', 'created_count', 'approved_count', 'cache_coverage_start'],
     rows: chartPoints.map((point) => [
       point.date,
@@ -153,7 +155,7 @@ export function CreationVsApprovalSection() {
           items={rangeOptions}
           onValueChange={(value) => {
             if (value) {
-              setDays(Number(value));
+              setDays(value === 'all' ? 'all' : (Number(value) as TrendRange));
             }
           }}
         >
