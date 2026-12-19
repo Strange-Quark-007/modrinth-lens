@@ -1,11 +1,12 @@
 import { syncRecentApprovals } from '@/db/approvals-sync';
 
-// Adjust `startPage` / `perTypePages` when running deeper manual backfills.
+const startPage = Number(process.env.SEED_START_PAGE ?? 0);
+
 const SEED_CONFIG = {
-  startPage: 0,
-  perTypePages: 5,
-  globalPages: 5,
-  delayMs: 250,
+  startPage,
+  perTypePages: Number(process.env.SEED_PER_TYPE_PAGES ?? 5),
+  globalPages: Number(process.env.SEED_GLOBAL_PAGES ?? (startPage === 0 ? 5 : 0)),
+  delayMs: Number(process.env.SEED_DELAY_MS ?? 250),
 } as const;
 
 async function main() {
