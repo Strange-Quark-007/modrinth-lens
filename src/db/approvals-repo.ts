@@ -24,6 +24,7 @@ export async function getStalePendingProjectIds(limit = 100): Promise<string[]> 
     SELECT project_id
     FROM project_approvals
     WHERE is_final = false
+      AND published > NOW() - INTERVAL '90 days'
       AND updated_at < NOW() - (${STALE_PENDING_HOURS} * INTERVAL '1 hour')
     ORDER BY updated_at ASC
     LIMIT ${limit}
