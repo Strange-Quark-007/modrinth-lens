@@ -12,17 +12,26 @@ import type { CsvExportConfig } from '@/lib/csv';
 import { formatDurationMs } from '@/lib/format';
 
 import { PROJECT_TYPE_COLORS } from '../project-type-colors';
-import { APPROVAL_DELAY_SAMPLE_SIZES } from '../publication-times/constants';
+import {
+  APPROVAL_DELAY_SAMPLE_SIZES,
+  APPROVAL_WINDOW_OPTIONS,
+  type ApprovalWindow,
+} from '../publication-times/constants';
 
 import { ApprovalDelayChart, type ApprovalDelayDatum } from './approval-delay-chart';
 
 export function ApprovalDelayByTypeSection() {
   const { t } = useT();
   const [sampleSize, setSampleSize] = useState<number>(50);
-  const tracker = useInsightsApprovalDelayByType(sampleSize);
+  const [windowDays, setWindowDays] = useState<ApprovalWindow>('all');
+  const tracker = useInsightsApprovalDelayByType(sampleSize, windowDays);
   const sampleOptions = APPROVAL_DELAY_SAMPLE_SIZES.map((value) => ({
     value: String(value),
     label: t('label.newestCount', { count: value }),
+  }));
+  const windowOptions = APPROVAL_WINDOW_OPTIONS.map((value) => ({
+    value: String(value),
+    label: value === 'all' ? t('insights.approvalTrends.range.all') : t(`insights.approvalTrends.range.${value}d`),
   }));
 
   const chartData: ApprovalDelayDatum[] = tracker.items
@@ -40,7 +49,7 @@ export function ApprovalDelayByTypeSection() {
     }));
 
   const exportCsv: CsvExportConfig = {
-    filename: `approval-delay-by-type-${sampleSize}.csv`,
+    filename: `approval-delay-by-type-${sampleSize}-${windowDays === 'all' ? 'all' : `${windowDays}d`}.csv`,
     headers: ['project_type', 'median_delay_ms', 'median_delay', 'p90_delay_ms', 'p90_delay', 'measured', 'requested'],
     rows: chartData.map((item) => [
       item.type,
@@ -66,27 +75,51 @@ export function ApprovalDelayByTypeSection() {
             {t('insights.approvalDelay.disclaimer')}
           </Text>
         </div>
-        <Select
-          modal={false}
-          value={String(sampleSize)}
-          items={sampleOptions}
-          onValueChange={(value) => {
-            if (value) {
-              setSampleSize(Number(value));
-            }
-          }}
-        >
-          <SelectTrigger aria-label={t('aria.sampleSize')} label={t('label.sample')} className="w-full sm:w-64">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent align="start" alignItemWithTrigger={false}>
-            {sampleOptions.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            modal={false}
+            value={String(windowDays)}
+            items={windowOptions}
+            onValueChange={(value) => {
+              if (value) {
+                setWindowDays(value === 'all' ? 'all' : (Number(value) as ApprovalWindow));
+              }
+            }}
+          >
+            <SelectTrigger aria-label={t('aria.approvalWindow')} label={t('label.window')} className="w-full sm:w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="start" alignItemWithTrigger={false}>
+              {windowOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select
+            modal={false}
+            value={String(sampleSize)}
+            items={sampleOptions}
+            onValueChange={(value) => {
+              if (value) {
+                setSampleSize(Number(value));
+              }
+            }}
+          >
+            <SelectTrigger aria-label={t('aria.sampleSize')} label={t('label.sample')} className="w-full sm:w-52">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="start" alignItemWithTrigger={false}>
+              {sampleOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {tracker.error ? (
