@@ -30,7 +30,7 @@ export interface ExplorerFiltersState {
 /** Default explorer filters used when a URL parameter is absent or invalid. */
 export const DEFAULT_EXPLORER_FILTERS: ExplorerFiltersState = {
   query: '',
-  projectType: 'all',
+  projectType: 'mod',
   environment: 'all',
   openSource: 'all',
   loaders: [],
