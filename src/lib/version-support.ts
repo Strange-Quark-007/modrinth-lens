@@ -119,54 +119,14 @@ export function getSeriesVersions(tags: GameVersionTag[], series: string): strin
 }
 
 /**
- * Pick the newest stable Minecraft release by release date (not array position).
+ * Pick the newest stable Minecraft release line by its initial release date.
  * Returns null when the list is empty or contains no valid stable releases.
  *
  * @param tags - Game-version tags from Modrinth.
  * @returns Latest stable release info, or null when none is available.
  */
 export function getLatestStableRelease(tags: GameVersionTag[] | null | undefined): LatestReleaseInfo | null {
-  if (!tags || tags.length === 0) {
-    return null;
-  }
-
-  let newestTag: GameVersionTag | null = null;
-  let newestMs = -Infinity;
-
-  for (const tag of tags) {
-    if (!isStableReleaseTag(tag)) {
-      continue;
-    }
-    const dateMs = Date.parse(tag.date);
-    if (Number.isNaN(dateMs)) {
-      continue;
-    }
-    if (dateMs > newestMs) {
-      newestMs = dateMs;
-      newestTag = tag;
-    }
-  }
-
-  if (!newestTag) {
-    return null;
-  }
-
-  const series = getVersionSeries(newestTag.version);
-  if (!series) {
-    return null;
-  }
-
-  const seriesVersions = getSeriesVersions(tags, series);
-  if (!seriesVersions.includes(newestTag.version)) {
-    seriesVersions.push(newestTag.version);
-  }
-
-  return {
-    version: newestTag.version,
-    series,
-    date: newestTag.date,
-    seriesVersions,
-  };
+  return getRecentReleaseSeries(tags, 1)[0] ?? null;
 }
 
 interface ValidVersionTag {
