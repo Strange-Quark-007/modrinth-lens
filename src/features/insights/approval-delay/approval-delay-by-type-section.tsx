@@ -8,6 +8,7 @@ import { Text } from '@/components/typography/text';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useInsightsApprovalDelayByType } from '@/hooks/modrinth/usePublicationTimes';
 import { useT } from '@/i18n/utils';
+import type { CsvExportConfig } from '@/lib/csv';
 import { formatDurationMs } from '@/lib/format';
 
 import { PROJECT_TYPE_COLORS } from '../project-type-colors';
@@ -37,6 +38,20 @@ export function ApprovalDelayByTypeSection() {
       summary: formatDurationMs(item.medianMs, true),
       fill: PROJECT_TYPE_COLORS[item.type],
     }));
+
+  const exportCsv: CsvExportConfig = {
+    filename: `approval-delay-by-type-${sampleSize}.csv`,
+    headers: ['project_type', 'median_delay_ms', 'median_delay', 'p90_delay_ms', 'p90_delay', 'measured', 'requested'],
+    rows: chartData.map((item) => [
+      item.type,
+      Math.round(item.medianMs),
+      item.summary,
+      item.p90Ms !== null ? Math.round(item.p90Ms) : '',
+      item.p90Ms !== null ? formatDurationMs(item.p90Ms, true) : '',
+      item.sampleSize,
+      item.requestedSampleSize,
+    ]),
+  };
 
   return (
     <section id="approval-delay" className="scroll-mt-20 space-y-4">
@@ -79,7 +94,7 @@ export function ApprovalDelayByTypeSection() {
           {t('insights.approvalDelay.error', { message: tracker.error.message })}
         </Text>
       ) : (
-        <ChartPanel isLoading={tracker.isLoading} skeletonClassName="h-[264px] w-full rounded-md">
+        <ChartPanel isLoading={tracker.isLoading} skeletonClassName="h-[264px] w-full rounded-md" exportCsv={exportCsv}>
           {chartData.length === 0 ? (
             <Text variant="small" muted className="text-sm">
               {t('insights.approvalDelay.empty')}

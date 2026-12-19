@@ -19,6 +19,7 @@ import {
   useModrinthCreationTrend,
 } from '@/hooks/modrinth/useProjectTrends';
 import { useT } from '@/i18n/utils';
+import type { CsvExportConfig } from '@/lib/csv';
 import { formatCompactNumber, formatFullNumber } from '@/lib/format';
 import type { ProjectTypeFilter } from '@/types/types';
 
@@ -44,6 +45,12 @@ export function CreationTrendSection() {
   }));
 
   const typeLabel = selectedType === 'all' ? t('label.projects') : t(`categories.${selectedType}`).toLowerCase();
+
+  const exportCsv: CsvExportConfig = {
+    filename: `project-creation-${selectedType}-${range}.csv`,
+    headers: ['period', 'created_count', 'in_progress'],
+    rows: trend.points.map((point) => [point.label, point.count, Boolean(point.isCurrent)]),
+  };
 
   return (
     <section id="creation-trend" className="scroll-mt-20 space-y-4">
@@ -96,6 +103,7 @@ export function CreationTrendSection() {
         <ChartPanel
           isLoading={trend.isLoading}
           skeletonClassName="h-[240px] w-full rounded-md"
+          exportCsv={exportCsv}
           footer={
             <Text variant="small" muted className="block text-xs">
               {t('insights.creation.note')}

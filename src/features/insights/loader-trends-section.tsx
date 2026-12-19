@@ -17,6 +17,7 @@ import { LOADER_PROJECT_TYPES } from '@/hooks/modrinth/client';
 import { useModrinthLoaderCohort } from '@/hooks/modrinth/useLoaderTrends';
 import { type CreationRange } from '@/hooks/modrinth/useProjectTrends';
 import { useT } from '@/i18n/utils';
+import type { CsvExportConfig } from '@/lib/csv';
 import { formatCompactNumber, formatFullNumber, formatPercent } from '@/lib/format';
 import type { BaseProjectType } from '@/types/types';
 
@@ -69,6 +70,16 @@ export function LoaderTrendsSection() {
   }));
   const typeLabel = t(`categories.${selectedType}`).toLowerCase();
 
+  const exportCsv: CsvExportConfig = {
+    filename: `loader-trends-${selectedType}-${range}.csv`,
+    headers: ['period', 'total', ...cohort.loaders.map((loader) => loader.loader)],
+    rows: cohort.points.map((point) => [
+      point.label,
+      point.total ?? '',
+      ...cohort.loaders.map((loader) => point.counts[loader.loader] ?? ''),
+    ]),
+  };
+
   return (
     <section id="loader-trends" className="scroll-mt-20 space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -120,6 +131,7 @@ export function LoaderTrendsSection() {
         <ChartPanel
           isLoading={cohort.isLoading}
           skeletonClassName="h-[280px] w-full rounded-md"
+          exportCsv={exportCsv}
           footer={
             <Text variant="small" muted className="block text-xs">
               {t('insights.loaderTrends.note')}

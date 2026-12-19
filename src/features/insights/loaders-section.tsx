@@ -13,6 +13,7 @@ import { Text } from '@/components/typography/text';
 import { CHART_COLORS } from '@/constants/constants';
 import { useModrinthCategoryCounts, useModrinthLoaderTags } from '@/hooks/modrinth/useProjectCounts';
 import { useT } from '@/i18n/utils';
+import type { CsvExportConfig } from '@/lib/csv';
 import { formatCompactNumber, formatPercent } from '@/lib/format';
 import { getLoaderNamesForType } from '@/lib/loader-tags';
 import type { LoaderCountItem, LoaderProjectType } from '@/types/types';
@@ -94,6 +95,18 @@ export function LoadersSection() {
   const error = loaderTags.error ?? loaderCounts.error ?? (selectedType === 'plugin' ? platformCounts.error : null);
   const isLoaderLoading = loaderTags.isLoading || loaderCounts.isLoading;
 
+  const exportItems = selectedType === 'plugin' ? [...loaderCounts.items, ...platformCounts.items] : loaderCounts.items;
+  const exportCsv: CsvExportConfig = {
+    filename: `loaders-${selectedType}.csv`,
+    headers: ['loader', 'label', 'projects', 'share_percent'],
+    rows: exportItems.map((item) => [
+      item.loader,
+      getPlatformLabel(item.loader),
+      item.count ?? 0,
+      item.sharePercent !== null ? Number(item.sharePercent.toFixed(2)) : '',
+    ]),
+  };
+
   return (
     <section id="loaders" className="scroll-mt-20 space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -119,6 +132,7 @@ export function LoadersSection() {
         </Text>
       ) : (
         <ChartPanel
+          exportCsv={exportCsv}
           footer={
             <Text variant="small" muted className="block text-xs">
               {t('insights.loaders.overlapNote')}
