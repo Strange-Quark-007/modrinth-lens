@@ -1,9 +1,17 @@
-import { useQueries } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import type {
+  ApprovalDelayApiResponse,
+  BucketProjectRow,
+  BucketProjectsApiResponse,
+  PublicationSummaryProject,
+  PublicationTimesApiResponse,
+} from '@/db/types';
 import { getPositiveDiffMs } from '@/lib/utils';
 import type { Project, ProjectResult, SearchResults, Version } from '@/types/modrinth';
 import type {
+  BaseProjectType,
   ProjectTypeApprovalDelayItem,
   ProjectTypeFilter,
   PublicationDelayBuckets,
@@ -16,6 +24,15 @@ import { useModrinthEarliestVersions, useModrinthProjects } from './useProjects'
 
 const SEARCH_PAGE_SIZE = 100;
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+const EMPTY_BUCKETS: PublicationDelayBuckets = {
+  under1d: 0,
+  oneTo7d: 0,
+  sevenTo30d: 0,
+  thirtyTo90d: 0,
+  ninetyTo180d: 0,
+  over180d: 0,
+};
 
 function getPercentile(sorted: number[], p: number): number | null {
   if (sorted.length === 0) {
@@ -50,19 +67,10 @@ export function getDelayBucketKey(ms: number): keyof PublicationDelayBuckets {
 }
 
 function bucketDelays(delays: number[]): PublicationDelayBuckets {
-  const buckets: PublicationDelayBuckets = {
-    under1d: 0,
-    oneTo7d: 0,
-    sevenTo30d: 0,
-    thirtyTo90d: 0,
-    ninetyTo180d: 0,
-    over180d: 0,
-  };
-
+  const buckets: PublicationDelayBuckets = { ...EMPTY_BUCKETS };
   for (const ms of delays) {
     buckets[getDelayBucketKey(ms)] += 1;
   }
-
   return buckets;
 }
 
@@ -142,7 +150,7 @@ export function computePublicationTrackerMetrics(
 }
 
 /**
- * Sample recent projects and measure time from first upload to approval.
+ * Sample recent projects live from Modrinth and measure time from first upload to approval.
  *
  * @param limit - Number of recent projects to sample.
  * @param projectType - Project type filter, or `'all'`.
@@ -167,7 +175,6 @@ export function useModrinthPublicationTracker(limit = 20, projectType: ProjectTy
     }),
   });
 
-  // Search caps at 100 hits per request, so a 200 sample spans two pages.
   const hits = useMemo(() => {
     const seen = new Set<string>();
     const items: ProjectResult[] = [];
@@ -208,45 +215,135 @@ export function useModrinthPublicationTracker(limit = 20, projectType: ProjectTy
   };
 }
 
+async function fetchInsightsJson<T>(url: string): Promise<T> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(body?.error ?? `Request failed (${response.status})`);
+  }
+  return (await response.json()) as T;
+}
+
+function toTrackerItem(row: PublicationSummaryProject | BucketProjectRow): PublicationTrackerItem {
+  const projectType = ('project_type' in row ? row.project_type : 'mod') as BaseProjectType;
+  const projectTypes = 'project_types' in row ? (row.project_types as BaseProjectType[]) : [projectType];
+
+  return {
+    hit: {
+      project_id: row.project_id,
+      slug: row.slug,
+      title: row.title,
+      project_type: projectType,
+      all_project_types: projectTypes,
+    } as ProjectResult,
+    project: undefined,
+    approvalDelayMs: row.approval_delay_ms,
+  };
+}
+
 /**
- * Measure median and p90 approval delay for each downloadable project type.
+ * Sample recent projects from the Neon approval cache and measure time from first upload to approval.
+ *
+ * @param limit - Number of recent projects to sample.
+ * @param projectType - Project type filter, or `'all'`.
+ */
+export function useInsightsPublicationTimes(limit = 50, projectType: ProjectTypeFilter = 'all') {
+  const params = new URLSearchParams({
+    type: projectType,
+    limit: String(limit),
+  });
+
+  const query = useQuery<PublicationTimesApiResponse>({
+    queryKey: modrinthKeys.publicationTimes(projectType, limit),
+    queryFn: () => fetchInsightsJson<PublicationTimesApiResponse>(`/api/insights/publication-times?${params}`),
+    staleTime: CACHE_TTL.FIFTEEN_MINUTES,
+  });
+
+  const minItem = useMemo(() => (query.data?.minItem ? toTrackerItem(query.data.minItem) : null), [query.data]);
+  const maxItem = useMemo(() => (query.data?.maxItem ? toTrackerItem(query.data.maxItem) : null), [query.data]);
+
+  return {
+    medianMs: query.data?.medianMs ?? null,
+    p90Ms: query.data?.p90Ms ?? null,
+    minMs: query.data?.minMs ?? null,
+    maxMs: query.data?.maxMs ?? null,
+    minItem,
+    maxItem,
+    buckets: query.data?.buckets ?? EMPTY_BUCKETS,
+    bucketTypeCounts: query.data?.bucketTypeCounts ?? {},
+    sampleSize: query.data?.sampleSize ?? 0,
+    isLoading: query.isLoading,
+    error: query.error,
+    dataUpdatedAt: query.data?.dataUpdatedAt ?? query.dataUpdatedAt,
+  };
+}
+
+/**
+ * Lazily fetch individual projects inside a clicked publication-delay bucket.
+ */
+export function useInsightsPublicationBucket(
+  limit: number,
+  projectType: ProjectTypeFilter,
+  bucket: keyof PublicationDelayBuckets | null
+) {
+  const params = new URLSearchParams({
+    type: projectType,
+    limit: String(limit),
+    bucket: bucket ?? '',
+  });
+
+  const query = useQuery<BucketProjectsApiResponse>({
+    queryKey: modrinthKeys.publicationBucket(projectType, limit, bucket ?? ''),
+    queryFn: () => fetchInsightsJson<BucketProjectsApiResponse>(`/api/insights/publication-times/bucket?${params}`),
+    enabled: bucket !== null,
+    staleTime: CACHE_TTL.FIFTEEN_MINUTES,
+  });
+
+  const entries = useMemo(
+    () =>
+      (query.data?.items ?? []).map((row) => ({
+        item: toTrackerItem(row),
+        delayMs: row.approval_delay_ms,
+      })),
+    [query.data?.items]
+  );
+
+  return {
+    entries,
+    isLoading: query.isLoading,
+    error: query.error,
+  };
+}
+
+/**
+ * Measure median and p90 approval delay for each downloadable project type from the Neon cache.
  *
  * @param limit - Number of recent projects sampled per project type.
  */
-export function useModrinthApprovalDelayByType(limit = 50) {
-  const mod = useModrinthPublicationTracker(limit, 'mod');
-  const modpack = useModrinthPublicationTracker(limit, 'modpack');
-  const resourcepack = useModrinthPublicationTracker(limit, 'resourcepack');
-  const shader = useModrinthPublicationTracker(limit, 'shader');
-  const plugin = useModrinthPublicationTracker(limit, 'plugin');
-  const datapack = useModrinthPublicationTracker(limit, 'datapack');
+export function useInsightsApprovalDelayByType(limit = 50) {
+  const query = useQuery<ApprovalDelayApiResponse>({
+    queryKey: modrinthKeys.approvalDelay(limit),
+    queryFn: () => fetchInsightsJson<ApprovalDelayApiResponse>(`/api/insights/approval-delay?limit=${limit}`),
+    staleTime: CACHE_TTL.FIFTEEN_MINUTES,
+  });
 
-  const trackers = [
-    { type: 'mod', tracker: mod },
-    { type: 'modpack', tracker: modpack },
-    { type: 'resourcepack', tracker: resourcepack },
-    { type: 'shader', tracker: shader },
-    { type: 'plugin', tracker: plugin },
-    { type: 'datapack', tracker: datapack },
-  ] as const;
-
-  const items: ProjectTypeApprovalDelayItem[] = trackers.map(({ type, tracker }) => ({
-    type,
-    medianMs: tracker.medianMs,
-    p90Ms: tracker.p90Ms,
-    sampleSize: tracker.sampleSize,
-    requestedSampleSize: limit,
-    isLoading: tracker.isLoading,
-  }));
-
-  const isLoading = trackers.some(({ tracker }) => tracker.isLoading);
-  const error = trackers.find(({ tracker }) => tracker.error)?.tracker.error ?? null;
-  const dataUpdatedAt = Math.max(...trackers.map(({ tracker }) => tracker.dataUpdatedAt));
+  const items: ProjectTypeApprovalDelayItem[] = useMemo(
+    () =>
+      (query.data?.items ?? []).map((item) => ({
+        type: item.type as BaseProjectType,
+        medianMs: item.medianMs,
+        p90Ms: item.p90Ms,
+        sampleSize: item.sampleSize,
+        requestedSampleSize: item.requestedSampleSize,
+        isLoading: query.isLoading,
+      })),
+    [query.data?.items, query.isLoading]
+  );
 
   return {
     items,
-    isLoading,
-    error,
-    dataUpdatedAt,
+    isLoading: query.isLoading,
+    error: query.error,
+    dataUpdatedAt: query.data?.dataUpdatedAt ?? query.dataUpdatedAt,
   };
 }
