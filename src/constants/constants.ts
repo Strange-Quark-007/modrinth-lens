@@ -33,11 +33,14 @@ export const MODRINTH_API_DOCS_URL = 'https://docs.modrinth.com/api/';
 /** Application creator attribution. */
 export const CREATOR_NAME = 'Strange Quark';
 
+/** Creator GitHub Username. */
+export const GITHUB_USERNAME = 'Strange-Quark-007';
+
 /** Creator GitHub profile URL. */
-export const CREATOR_URL = 'https://github.com/Strange-Quark-007';
+export const CREATOR_URL = `https://github.com/${GITHUB_USERNAME}`;
 
 /** Source repository and issue tracker links. */
-export const GITHUB_URL = 'https://github.com/Strange-Quark-007/modrinth-lens';
+export const GITHUB_URL = `${CREATOR_URL}/modrinth-lens`;
 
 /** Issue tracker URL for the source repository. */
 export const ISSUES_URL = `${GITHUB_URL}/issues`;

@@ -1,9 +1,12 @@
 import { CHART_PALETTE } from '@/constants/constants';
 
+/** Shared sample sizes offered by approval-time and approval-delay charts. */
+const INSIGHTS_SAMPLE_SIZES = [50, 200, 500, 1000, 2000] as const;
+
 /** Sample sizes offered by publication-time charts. */
-export const PUBLICATION_SAMPLE_SIZES = [50, 100, 200, 500] as const;
+export const PUBLICATION_SAMPLE_SIZES = INSIGHTS_SAMPLE_SIZES;
 /** Sample sizes offered by approval-delay charts. */
-export const APPROVAL_DELAY_SAMPLE_SIZES = [50, 100] as const;
+export const APPROVAL_DELAY_SAMPLE_SIZES = INSIGHTS_SAMPLE_SIZES;
 
 /** Display colors and labels for publication delay buckets. */
 export const BUCKET_META = [

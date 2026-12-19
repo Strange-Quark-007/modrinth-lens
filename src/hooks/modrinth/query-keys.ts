@@ -31,6 +31,9 @@ export const modrinthKeys = {
   downloadTierProjects: (type: string, tier: string) => key('download-tier-projects', type, tier),
   projects: (ids: string[]) => key('projects', ids),
   earliestVersions: (ids: string[]) => key('earliest-versions', ids),
+  publicationTimes: (type: string, limit: number) => key('publication-times', type, limit),
+  publicationBucket: (type: string, limit: number, bucket: string) => key('publication-bucket', type, limit, bucket),
+  approvalDelay: (limit: number) => key('approval-delay', limit),
 
   project: (idOrSlug: string) => key('project', idOrSlug),
   organization: (idOrSlug: string) => key('organization', idOrSlug),

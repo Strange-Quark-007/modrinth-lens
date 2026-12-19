@@ -6,7 +6,7 @@ import { ChartPanel } from '@/components/charts/chart-panel';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useModrinthApprovalDelayByType } from '@/hooks/modrinth/usePublicationTimes';
+import { useInsightsApprovalDelayByType } from '@/hooks/modrinth/usePublicationTimes';
 import { useT } from '@/i18n/utils';
 import { formatDurationMs } from '@/lib/format';
 
@@ -18,7 +18,7 @@ import { ApprovalDelayChart, type ApprovalDelayDatum } from './approval-delay-ch
 export function ApprovalDelayByTypeSection() {
   const { t } = useT();
   const [sampleSize, setSampleSize] = useState<number>(50);
-  const tracker = useModrinthApprovalDelayByType(sampleSize);
+  const tracker = useInsightsApprovalDelayByType(sampleSize);
   const sampleOptions = APPROVAL_DELAY_SAMPLE_SIZES.map((value) => ({
     value: String(value),
     label: t('label.newestCount', { count: value }),

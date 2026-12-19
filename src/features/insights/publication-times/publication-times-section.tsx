@@ -7,11 +7,11 @@ import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PROJECT_TYPE_FILTERS } from '@/hooks/modrinth/client';
-import { getDelayBucketKey, useModrinthPublicationTracker } from '@/hooks/modrinth/usePublicationTimes';
+import { useInsightsPublicationBucket, useInsightsPublicationTimes } from '@/hooks/modrinth/usePublicationTimes';
 import { useT } from '@/i18n/utils';
 import type { ProjectTypeFilter, PublicationDelayBuckets } from '@/types/types';
 
-import { type BucketProjectEntry, BucketProjectsCard } from './bucket-projects-card';
+import { BucketProjectsCard } from './bucket-projects-card';
 import { BUCKET_META, PUBLICATION_SAMPLE_SIZES } from './constants';
 import { type BucketTypeCounts, PublicationDistributionChart } from './publication-distribution-chart';
 import { PublicationSummaryCards } from './publication-summary-cards';
@@ -22,7 +22,8 @@ export function PublicationTimesSection() {
   const [sampleSize, setSampleSize] = useState<number>(50);
   const [selectedBucket, setSelectedBucket] = useState<keyof PublicationDelayBuckets | null>(null);
 
-  const tracker = useModrinthPublicationTracker(sampleSize, selectedType);
+  const tracker = useInsightsPublicationTimes(sampleSize, selectedType);
+  const bucketQuery = useInsightsPublicationBucket(sampleSize, selectedType, selectedBucket);
   const sampleOptions = PUBLICATION_SAMPLE_SIZES.map((value) => ({
     value: String(value),
     label: t('label.newestCount', { count: value }),
@@ -35,36 +36,14 @@ export function PublicationTimesSection() {
 
   const bucketTypeCounts = useMemo<BucketTypeCounts>(() => {
     const counts = Object.fromEntries(BUCKET_META.map(({ key }) => [key, {}])) as BucketTypeCounts;
-
-    for (const item of tracker.items) {
-      const delayMs = item.approvalDelayMs;
-      if (delayMs === null) {
-        continue;
-      }
-
-      const bucket = getDelayBucketKey(delayMs);
-      const projectTypes =
-        selectedType === 'all'
-          ? item.hit.all_project_types?.length
-            ? item.hit.all_project_types
-            : [item.hit.project_type]
-          : [selectedType];
-
-      for (const type of projectTypes) {
-        counts[bucket][type] = (counts[bucket][type] ?? 0) + 1;
-      }
+    for (const { key } of BUCKET_META) {
+      counts[key] = tracker.bucketTypeCounts[key] ?? {};
     }
-
     return counts;
-  }, [tracker.items, selectedType]);
+  }, [tracker.bucketTypeCounts]);
 
   const selectedBucketMeta = selectedBucket ? BUCKET_META.find((b) => b.key === selectedBucket) : null;
-  const selectedBucketEntries: BucketProjectEntry[] = selectedBucket
-    ? tracker.items.flatMap((item) => {
-        const delayMs = item.approvalDelayMs;
-        return delayMs !== null && getDelayBucketKey(delayMs) === selectedBucket ? [{ item, delayMs }] : [];
-      })
-    : [];
+  const selectedBucketEntries = bucketQuery.entries;
 
   const handleSelectBucket = useCallback((key: keyof PublicationDelayBuckets) => {
     setSelectedBucket((prev) => (prev === key ? null : key));
