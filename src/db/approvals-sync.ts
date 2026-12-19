@@ -14,7 +14,8 @@ import { fetchProjectsByIds, fetchSearchHits, fetchVersionsByIds } from './modri
 import { approvalsSchema } from './neon';
 import type { ApprovalUpsertRow, SyncApprovalsOptions, SyncApprovalsResult } from './types';
 
-const BACKFILL_CURSOR_KEY = 'approvals_backfill_step';
+const BACKFILL_PAGE_KEY = 'backfill_page';
+const BACKFILL_TYPE_KEY = 'backfill_type_index';
 
 async function syncHitMap(
   hitById: Map<string, ProjectResult>,
@@ -124,12 +125,12 @@ export async function runBackfillStep(options: { maxPagesPerType?: number; delay
   const { maxPagesPerType = 20, delayMs = 100 } = options;
   await approvalsSchema();
 
-  const step = await getSyncCursor(BACKFILL_CURSOR_KEY);
-  const typeIndex = step % BASE_PROJECT_TYPES.length;
-  const page = Math.floor(step / BASE_PROJECT_TYPES.length) + 1;
+  const rawPage = await getSyncCursor(BACKFILL_PAGE_KEY);
+  const page = rawPage > 0 ? rawPage : 1;
+  const typeIndex = (await getSyncCursor(BACKFILL_TYPE_KEY)) % BASE_PROJECT_TYPES.length;
 
   if (page > maxPagesPerType) {
-    return { done: true, step, upserted: 0 };
+    return { done: true, page, upserted: 0 };
   }
 
   const projectType = BASE_PROJECT_TYPES[typeIndex];
@@ -139,7 +140,11 @@ export async function runBackfillStep(options: { maxPagesPerType?: number; delay
   }
 
   const result = await syncHitMap(hitById, false, delayMs);
-  await setSyncCursor(BACKFILL_CURSOR_KEY, step + 1);
 
-  return { done: false, step, projectType, page, ...result };
+  const nextTypeIndex = (typeIndex + 1) % BASE_PROJECT_TYPES.length;
+  const nextPage = nextTypeIndex === 0 ? page + 1 : page;
+  await setSyncCursor(BACKFILL_TYPE_KEY, nextTypeIndex);
+  await setSyncCursor(BACKFILL_PAGE_KEY, nextPage);
+
+  return { done: false, projectType, page, ...result };
 }
