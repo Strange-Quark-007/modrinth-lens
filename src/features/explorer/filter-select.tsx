@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, Sele
 export interface FilterSelectOption<T extends string> {
   value: T;
   label: string;
+  group?: string;
 }
 
 interface FilterSelectProps<T extends string> {

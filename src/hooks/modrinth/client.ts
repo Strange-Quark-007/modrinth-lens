@@ -80,7 +80,7 @@ export function buildModrinthSearchUrl({
   index,
   offset,
   limit,
-  loader,
+  loaders,
   categories,
   excludeCategories,
   gameVersions,
@@ -100,8 +100,8 @@ export function buildModrinthSearchUrl({
   }
 
   const facets = [getProjectTypeFacet(projectType)];
-  if (loader) {
-    facets.push([`categories:${loader}`]);
+  if (loaders && loaders.length > 0) {
+    facets.push(loaders.map((item) => `categories:${item}`));
   }
   if (categories && categories.length > 0) {
     facets.push(categories.map((cat) => `categories:${cat}`));
