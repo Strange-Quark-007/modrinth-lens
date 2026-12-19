@@ -26,7 +26,7 @@ import { PROJECT_TYPE_COLORS } from '../project-type-colors';
 
 type TrendMetric = 'approvedCount' | 'medianMs';
 
-const DAY_RANGE_OPTIONS = [7, 14, 30, 60, 90] as const;
+const DAY_RANGE_OPTIONS = [14, 30, 60, 90, 180, 365, 730] as const;
 
 const APPROVAL_TRENDS_CONFIG = {
   approvedCount: {
@@ -47,6 +47,7 @@ const APPROVAL_TRENDS_CONFIG = {
 
 interface ChartPoint extends DailyApprovalTrendPoint {
   label: string;
+  isCurrent: boolean;
   mod: number;
   modpack: number;
   resourcepack: number;
@@ -58,6 +59,11 @@ interface ChartPoint extends DailyApprovalTrendPoint {
 function formatShortDayLabel(isoDay: string): string {
   const date = new Date(`${isoDay}T00:00:00Z`);
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+}
+
+function formatFullDayLabel(isoDay: string): string {
+  const date = new Date(`${isoDay}T00:00:00Z`);
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
 
 export function ApprovalTrendsSection() {
@@ -74,17 +80,25 @@ export function ApprovalTrendsSection() {
 
   const chartPoints = useMemo<ChartPoint[]>(
     () =>
-      trends.points.map((point) => ({
-        ...point,
-        label: formatShortDayLabel(point.day),
-        mod: point.byType?.mod ?? 0,
-        modpack: point.byType?.modpack ?? 0,
-        resourcepack: point.byType?.resourcepack ?? 0,
-        shader: point.byType?.shader ?? 0,
-        plugin: point.byType?.plugin ?? 0,
-        datapack: point.byType?.datapack ?? 0,
-      })),
-    [trends.points]
+      trends.points.map((point, index) => {
+        const date = new Date(`${point.day}T00:00:00Z`);
+        const label =
+          trends.granularity === 'month'
+            ? date.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+            : formatShortDayLabel(point.day);
+        return {
+          ...point,
+          label,
+          isCurrent: index === trends.points.length - 1,
+          mod: point.byType?.mod ?? 0,
+          modpack: point.byType?.modpack ?? 0,
+          resourcepack: point.byType?.resourcepack ?? 0,
+          shader: point.byType?.shader ?? 0,
+          plugin: point.byType?.plugin ?? 0,
+          datapack: point.byType?.datapack ?? 0,
+        };
+      }),
+    [trends.points, trends.granularity]
   );
 
   const { chartWrapperRef, pinned, handleChartClick, clearPinned } = usePinnedChartPoint(chartPoints);
@@ -92,6 +106,10 @@ export function ApprovalTrendsSection() {
   const typeLabel = selectedType === 'all' ? t('label.projects') : t(`categories.${selectedType}`).toLowerCase();
   const isMedian = metric === 'medianMs';
   const showMultiTypeLines = selectedType === 'all' && metric === 'approvedCount';
+  const coveragePoint = trends.coverageBucket
+    ? (chartPoints.find((point) => point.day === trends.coverageBucket) ?? null)
+    : null;
+  const coverageDateLabel = trends.coverageStart ? formatFullDayLabel(trends.coverageStart) : null;
 
   const exportCsv = useMemo<CsvExportConfig>(() => {
     const filename = `daily-approvals-${selectedType}-${days}d.csv`;
@@ -126,22 +144,33 @@ export function ApprovalTrendsSection() {
       ? BASE_PROJECT_TYPES.filter((type) => point[type] > 0).sort((a, b) => point[b] - point[a])
       : [];
 
+    const title = `${point.label}${point.isCurrent ? ` (${t('insights.creation.inProgress')})` : ''}`;
+
     return (
-      <ChartTooltipCard title={point.label}>
+      <ChartTooltipCard title={title}>
         <ChartTooltipRow
           label={t('insights.approvalTrends.tooltip.median')}
           value={point.medianMs !== null ? formatDurationMs(point.medianMs, true) : '—'}
+          color={isMedian ? 'var(--color-medianMs)' : undefined}
           numeric
         />
         <div className="my-1 border-t border-border" />
         <ChartTooltipRow
           label={showMultiTypeLines ? t('categories.all') : t('insights.approvalTrends.tooltip.count')}
           value={formatFullNumber(point.approvedCount)}
+          color={showMultiTypeLines ? 'var(--foreground)' : isMedian ? undefined : 'var(--color-approvedCount)'}
+          dashed={showMultiTypeLines}
           numeric
         />
         {activeTypes.length > 0 && <div className="my-1 border-t border-border" />}
         {activeTypes.map((type) => (
-          <ChartTooltipRow key={type} label={t(`categories.${type}`)} value={formatFullNumber(point[type])} numeric />
+          <ChartTooltipRow
+            key={type}
+            label={t(`categories.${type}`)}
+            value={formatFullNumber(point[type])}
+            color={PROJECT_TYPE_COLORS[type]}
+            numeric
+          />
         ))}
       </ChartTooltipCard>
     );
@@ -248,9 +277,20 @@ export function ApprovalTrendsSection() {
                     <span>{t(`categories.${type}`)}</span>
                   </span>
                 ))}
+                {coveragePoint && coverageDateLabel && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className="inline-block w-3.5 border-t-2 border-dashed border-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <span>{t('insights.creationVsApproval.coverageLine', { date: coverageDateLabel })}</span>
+                  </span>
+                )}
               </div>
               <Text variant="small" muted className="block text-xs">
-                {t('insights.approvalTrends.note')}
+                {coveragePoint && coverageDateLabel
+                  ? t('insights.creationVsApproval.coverageNote', { date: coverageDateLabel, type: typeLabel })
+                  : t('insights.approvalTrends.note')}
               </Text>
             </div>
           }
@@ -277,6 +317,14 @@ export function ApprovalTrendsSection() {
                     tick={CHART_AXIS_TICK}
                     tickFormatter={(value) => formatCompactNumber(Number(value))}
                   />
+                  {coveragePoint && (
+                    <ReferenceLine
+                      x={coveragePoint.label}
+                      stroke="var(--muted-foreground)"
+                      strokeDasharray="4 4"
+                      strokeOpacity={0.75}
+                    />
+                  )}
                   {pinned && (
                     <ReferenceLine
                       x={pinned.label}
@@ -339,6 +387,14 @@ export function ApprovalTrendsSection() {
                       isMedian ? formatDurationMs(Number(value), true) : formatCompactNumber(Number(value))
                     }
                   />
+                  {coveragePoint && (
+                    <ReferenceLine
+                      x={coveragePoint.label}
+                      stroke="var(--muted-foreground)"
+                      strokeDasharray="4 4"
+                      strokeOpacity={0.75}
+                    />
+                  )}
                   {pinned && (
                     <ReferenceLine
                       x={pinned.label}

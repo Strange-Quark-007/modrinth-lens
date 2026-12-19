@@ -119,6 +119,7 @@ export function CreationTrendSection() {
                   <ChartTooltipRow
                     label={t('insights.creation.tooltip.count')}
                     value={formatFullNumber(pinned.point.count)}
+                    color="var(--color-count)"
                     numeric
                   />
                 </ChartTooltipCard>
@@ -171,6 +172,7 @@ export function CreationTrendSection() {
                         <ChartTooltipRow
                           label={t('insights.creation.tooltip.count')}
                           value={formatFullNumber(Number(payloadItem.value))}
+                          color="var(--color-count)"
                           numeric
                         />
                       </ChartTooltipCard>

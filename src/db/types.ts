@@ -92,6 +92,25 @@ export interface DailyApprovalTrendPoint {
 
 export interface ApprovalTrendsApiResponse {
   points: DailyApprovalTrendPoint[];
+  granularity: 'day' | 'month';
+  coverageStart: string | null;
+  coverageBucket: string | null;
+  totalApproved: number;
+  dataUpdatedAt: number;
+}
+
+export interface CreationVsApprovalPoint {
+  date: string;
+  createdCount: number;
+  approvedCount: number;
+}
+
+export interface CreationVsApprovalApiResponse {
+  points: CreationVsApprovalPoint[];
+  granularity: 'day' | 'month';
+  coverageStart: string | null;
+  coverageBucket: string | null;
+  totalCreated: number;
   totalApproved: number;
   dataUpdatedAt: number;
 }

@@ -8,6 +8,7 @@ import { ActivitySection } from './activity-section';
 import { ApprovalDelayByTypeSection } from './approval-delay/approval-delay-by-type-section';
 import { ApprovalTrendsSection } from './approval-trends/approval-trends-section';
 import { CreationTrendSection } from './creation-trend-section';
+import { CreationVsApprovalSection } from './creation-vs-approval/creation-vs-approval-section';
 import { DownloadTiersSection } from './download-tiers/download-tiers-section';
 import { LoaderCombinationsSection } from './loader-combinations-section';
 import { LoaderTrendsSection } from './loader-trends-section';
@@ -31,6 +32,7 @@ export function InsightsPage() {
     { id: 'approval-delay', label: t('insights.approvalDelay.heading') },
     { id: 'publication-times', label: t('insights.publication.heading') },
     { id: 'approval-trends', label: t('insights.approvalTrends.heading') },
+    { id: 'creation-vs-approval', label: t('insights.creationVsApproval.heading') },
   ];
 
   return (
@@ -70,6 +72,7 @@ export function InsightsPage() {
       <ApprovalDelayByTypeSection />
       <PublicationTimesSection />
       <ApprovalTrendsSection />
+      <CreationVsApprovalSection />
     </div>
   );
 }

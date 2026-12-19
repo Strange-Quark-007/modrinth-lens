@@ -28,13 +28,27 @@ export function ChartTooltipCard({ title, subtitle, children, className }: Chart
 interface ChartTooltipRowProps {
   label: string;
   value: ReactNode;
+  color?: string;
+  dashed?: boolean;
   numeric?: boolean;
 }
 
-export function ChartTooltipRow({ label, value, numeric = false }: ChartTooltipRowProps) {
+export function ChartTooltipRow({ label, value, color, dashed = false, numeric = false }: ChartTooltipRowProps) {
   return (
     <div className="flex items-baseline justify-between gap-4">
-      <span className="shrink-0 text-muted-foreground">{label}:</span>
+      <span className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground">
+        {color &&
+          (dashed ? (
+            <span
+              className="inline-block w-3 border-t-2 border-dashed"
+              style={{ borderColor: color }}
+              aria-hidden="true"
+            />
+          ) : (
+            <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
+          ))}
+        <span>{label}:</span>
+      </span>
       <span
         className={cn(
           'min-w-0 text-right break-words text-foreground',

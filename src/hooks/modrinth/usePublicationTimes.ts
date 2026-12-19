@@ -6,6 +6,7 @@ import type {
   ApprovalTrendsApiResponse,
   BucketProjectRow,
   BucketProjectsApiResponse,
+  CreationVsApprovalApiResponse,
   PublicationSummaryProject,
   PublicationTimesApiResponse,
 } from '@/db/types';
@@ -369,6 +370,40 @@ export function useInsightsApprovalTrends(projectType: ProjectTypeFilter = 'all'
 
   return {
     points: query.data?.points ?? [],
+    granularity: query.data?.granularity ?? 'day',
+    coverageStart: query.data?.coverageStart ?? null,
+    coverageBucket: query.data?.coverageBucket ?? null,
+    totalApproved: query.data?.totalApproved ?? 0,
+    isLoading: query.isLoading,
+    error: query.error,
+    dataUpdatedAt: query.data?.dataUpdatedAt ?? query.dataUpdatedAt,
+  };
+}
+
+/**
+ * Fetch daily/weekly created vs approved project counts and cache coverage cutoff from Neon.
+ *
+ * @param projectType - Project type filter, or `'all'`.
+ * @param days - Number of trailing UTC days (7–180).
+ */
+export function useInsightsCreationVsApproval(projectType: ProjectTypeFilter = 'all', days = 90) {
+  const params = new URLSearchParams({
+    type: projectType,
+    days: String(days),
+  });
+
+  const query = useQuery<CreationVsApprovalApiResponse>({
+    queryKey: modrinthKeys.creationVsApproval(projectType, days),
+    queryFn: () => fetchInsightsJson<CreationVsApprovalApiResponse>(`/api/insights/creation-vs-approval?${params}`),
+    staleTime: CACHE_TTL.FIFTEEN_MINUTES,
+  });
+
+  return {
+    points: query.data?.points ?? [],
+    granularity: query.data?.granularity ?? 'day',
+    coverageStart: query.data?.coverageStart ?? null,
+    coverageBucket: query.data?.coverageBucket ?? null,
+    totalCreated: query.data?.totalCreated ?? 0,
     totalApproved: query.data?.totalApproved ?? 0,
     isLoading: query.isLoading,
     error: query.error,

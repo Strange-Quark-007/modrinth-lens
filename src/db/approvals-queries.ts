@@ -6,6 +6,8 @@ import type {
   ApprovalDelayApiResponse,
   ApprovalTrendsApiResponse,
   BucketProjectRow,
+  CreationVsApprovalApiResponse,
+  CreationVsApprovalPoint,
   DailyApprovalTrendPoint,
   PublicationSummaryProject,
   PublicationTimesApiResponse,
@@ -279,28 +281,69 @@ export async function getApprovalDelayByType(limit: number): Promise<ApprovalDel
   return { items, dataUpdatedAt };
 }
 
-/** Aggregate daily approved project counts and median delay over the past `days` days. */
+/** Find earliest `published` date (`YYYY-MM-DD` UTC) with full cache coverage for `projectType`. */
+async function getCacheCoverageStart(
+  projectType: ProjectTypeFilter,
+  granularity: 'day' | 'month'
+): Promise<{ coverageStart: string | null; coverageBucket: string | null }> {
+  const sql = getDatabase();
+  const isAll = projectType === 'all';
+  const types = [...BASE_PROJECT_TYPES] as string[];
+
+  const rows = (await sql`
+    WITH per_type_min AS (
+      SELECT MIN(published) AS min_pub
+      FROM project_approvals, LATERAL unnest(${types}::text[]) AS t(ptype)
+      WHERE t.ptype = ANY(project_types)
+      GROUP BY t.ptype
+    ),
+    coverage AS (
+      SELECT
+        CASE
+          WHEN ${isAll}::boolean THEN (SELECT MAX(min_pub) FROM per_type_min)
+          ELSE (SELECT MIN(published) FROM project_approvals WHERE ${projectType}::text = ANY(project_types))
+        END AS coverage_start
+    )
+    SELECT
+      TO_CHAR(coverage_start AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS coverage_start,
+      TO_CHAR(DATE_TRUNC(${granularity}, coverage_start AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS coverage_bucket
+    FROM coverage
+  `) as Array<{ coverage_start: string | null; coverage_bucket: string | null }>;
+
+  return {
+    coverageStart: rows[0]?.coverage_start ?? null,
+    coverageBucket: rows[0]?.coverage_bucket ?? null,
+  };
+}
+
+/** Aggregate daily (<=90d) or monthly (>90d) approved project counts and median delay. */
 export async function getDailyApprovalTrends(
   projectType: ProjectTypeFilter,
   days: number
 ): Promise<ApprovalTrendsApiResponse> {
   const sql = getDatabase();
   const isAll = projectType === 'all';
-  const clampedDays = Math.max(1, Math.min(365, Math.floor(days)));
+  const clampedDays = Math.max(7, Math.min(730, Math.floor(days)));
+  const granularity: 'day' | 'month' = clampedDays <= 90 ? 'day' : 'month';
 
-  const rows = (await sql`
+  const [rawRows, coverage] = await Promise.all([
+    sql`
     WITH bounds AS (
       SELECT
-        (DATE_TRUNC('day', NOW() AT TIME ZONE 'UTC') - (${clampedDays - 1} * INTERVAL '1 day')) AS start_day,
-        DATE_TRUNC('day', NOW() AT TIME ZONE 'UTC') AS end_day
+        DATE_TRUNC(${granularity}, (NOW() AT TIME ZONE 'UTC') - (${clampedDays - 1} * INTERVAL '1 day')) AS start_bucket,
+        DATE_TRUNC(${granularity}, NOW() AT TIME ZONE 'UTC') AS end_bucket
     ),
     series AS (
-      SELECT generate_series(start_day, end_day, INTERVAL '1 day') AS day
+      SELECT generate_series(
+        start_bucket,
+        end_bucket,
+        CASE WHEN ${granularity} = 'day' THEN INTERVAL '1 day' ELSE INTERVAL '1 month' END
+      ) AS day
       FROM bounds
     ),
     daily AS (
       SELECT
-        DATE_TRUNC('day', approved AT TIME ZONE 'UTC') AS day,
+        DATE_TRUNC(${granularity}, approved AT TIME ZONE 'UTC') AS day,
         COUNT(*)::int AS approved_count,
         percentile_cont(0.5) WITHIN GROUP (ORDER BY approval_delay_ms)
           FILTER (WHERE approval_delay_ms IS NOT NULL) AS median_ms,
@@ -308,13 +351,13 @@ export async function getDailyApprovalTrends(
       FROM project_approvals, bounds
       WHERE is_final = true
         AND approved IS NOT NULL
-        AND approved >= (bounds.start_day AT TIME ZONE 'UTC')
+        AND approved >= (bounds.start_bucket AT TIME ZONE 'UTC')
         AND (${isAll}::boolean OR ${projectType}::text = ANY(project_types))
       GROUP BY 1
     ),
     daily_types AS (
       SELECT
-        DATE_TRUNC('day', pa.approved AT TIME ZONE 'UTC') AS day,
+        DATE_TRUNC(${granularity}, pa.approved AT TIME ZONE 'UTC') AS day,
         ptype,
         COUNT(*)::int AS cnt
       FROM project_approvals pa, bounds,
@@ -322,7 +365,7 @@ export async function getDailyApprovalTrends(
       WHERE ${isAll}::boolean
         AND pa.is_final = true
         AND pa.approved IS NOT NULL
-        AND pa.approved >= (bounds.start_day AT TIME ZONE 'UTC')
+        AND pa.approved >= (bounds.start_bucket AT TIME ZONE 'UTC')
       GROUP BY 1, 2
     ),
     daily_types_agg AS (
@@ -340,7 +383,11 @@ export async function getDailyApprovalTrends(
     LEFT JOIN daily d ON d.day = s.day
     LEFT JOIN daily_types_agg dt ON dt.day = s.day
     ORDER BY s.day ASC
-  `) as Array<{
+  `,
+    getCacheCoverageStart(projectType, granularity),
+  ]);
+
+  const rows = rawRows as Array<{
     day: string;
     approved_count: number;
     median_ms: number | null;
@@ -358,5 +405,119 @@ export async function getDailyApprovalTrends(
   const totalApproved = points.reduce((sum, point) => sum + point.approvedCount, 0);
   const dataUpdatedAt = rows.reduce((max, row) => Math.max(max, row.updated_at_ms ?? 0), 0) || Date.now();
 
-  return { points, totalApproved, dataUpdatedAt };
+  return {
+    points,
+    granularity,
+    coverageStart: coverage.coverageStart,
+    coverageBucket: coverage.coverageBucket,
+    totalApproved,
+    dataUpdatedAt,
+  };
+}
+
+/** Compare daily (<=90d) or monthly (>90d) project creations vs approvals. */
+export async function getCreationVsApproval(
+  projectType: ProjectTypeFilter,
+  days: number
+): Promise<CreationVsApprovalApiResponse> {
+  const sql = getDatabase();
+  const isAll = projectType === 'all';
+  const clampedDays = Math.max(7, Math.min(730, Math.floor(days)));
+  const granularity: 'day' | 'month' = clampedDays <= 90 ? 'day' : 'month';
+  const types = [...BASE_PROJECT_TYPES] as string[];
+
+  const rows = (await sql`
+    WITH bounds AS (
+      SELECT
+        DATE_TRUNC(${granularity}, (NOW() AT TIME ZONE 'UTC') - (${clampedDays - 1} * INTERVAL '1 day')) AS start_bucket,
+        DATE_TRUNC(${granularity}, NOW() AT TIME ZONE 'UTC') AS end_bucket
+    ),
+    series AS (
+      SELECT generate_series(
+        start_bucket,
+        end_bucket,
+        CASE WHEN ${granularity} = 'day' THEN INTERVAL '1 day' ELSE INTERVAL '1 month' END
+      ) AS bucket
+      FROM bounds
+    ),
+    created_buckets AS (
+      SELECT
+        DATE_TRUNC(${granularity}, published AT TIME ZONE 'UTC') AS bucket,
+        COUNT(*)::int AS created_count,
+        (EXTRACT(EPOCH FROM MAX(updated_at)) * 1000)::double precision AS updated_at_ms
+      FROM project_approvals, bounds
+      WHERE published >= (bounds.start_bucket AT TIME ZONE 'UTC')
+        AND (${isAll}::boolean OR ${projectType}::text = ANY(project_types))
+      GROUP BY 1
+    ),
+    approved_buckets AS (
+      SELECT
+        DATE_TRUNC(${granularity}, approved AT TIME ZONE 'UTC') AS bucket,
+        COUNT(*)::int AS approved_count
+      FROM project_approvals, bounds
+      WHERE approved IS NOT NULL
+        AND approved >= (bounds.start_bucket AT TIME ZONE 'UTC')
+        AND (${isAll}::boolean OR ${projectType}::text = ANY(project_types))
+      GROUP BY 1
+    ),
+    per_type_min AS (
+      SELECT MIN(published) AS min_pub
+      FROM project_approvals, LATERAL unnest(${types}::text[]) AS t(ptype)
+      WHERE t.ptype = ANY(project_types)
+      GROUP BY t.ptype
+    ),
+    coverage AS (
+      SELECT
+        CASE
+          WHEN ${isAll}::boolean THEN (SELECT MAX(min_pub) FROM per_type_min)
+          ELSE (SELECT MIN(published) FROM project_approvals WHERE ${projectType}::text = ANY(project_types))
+        END AS coverage_start
+    )
+    SELECT json_build_object(
+      'coverage_start', (SELECT TO_CHAR(coverage_start AT TIME ZONE 'UTC', 'YYYY-MM-DD') FROM coverage),
+      'coverage_bucket', (SELECT TO_CHAR(DATE_TRUNC(${granularity}, coverage_start AT TIME ZONE 'UTC'), 'YYYY-MM-DD') FROM coverage),
+      'points', COALESCE((
+        SELECT json_agg(
+          json_build_object(
+            'date', TO_CHAR(s.bucket, 'YYYY-MM-DD'),
+            'createdCount', COALESCE(c.created_count, 0),
+            'approvedCount', COALESCE(a.approved_count, 0),
+            'updatedAtMs', c.updated_at_ms
+          )
+          ORDER BY s.bucket ASC
+        )
+        FROM series s
+        LEFT JOIN created_buckets c ON c.bucket = s.bucket
+        LEFT JOIN approved_buckets a ON a.bucket = s.bucket
+      ), '[]'::json)
+    ) AS payload
+  `) as Array<{
+    payload: {
+      coverage_start: string | null;
+      coverage_bucket: string | null;
+      points: Array<CreationVsApprovalPoint & { updatedAtMs?: number | null }>;
+    };
+  }>;
+
+  const payload = rows[0]?.payload;
+  const rawPoints = payload?.points ?? [];
+  const points: CreationVsApprovalPoint[] = rawPoints.map(({ date, createdCount, approvedCount }) => ({
+    date,
+    createdCount,
+    approvedCount,
+  }));
+
+  const totalCreated = points.reduce((sum, p) => sum + p.createdCount, 0);
+  const totalApproved = points.reduce((sum, p) => sum + p.approvedCount, 0);
+  const dataUpdatedAt = rawPoints.reduce((max, p) => Math.max(max, p.updatedAtMs ?? 0), 0) || Date.now();
+
+  return {
+    points,
+    granularity,
+    coverageStart: payload?.coverage_start ?? null,
+    coverageBucket: payload?.coverage_bucket ?? null,
+    totalCreated,
+    totalApproved,
+    dataUpdatedAt,
+  };
 }
