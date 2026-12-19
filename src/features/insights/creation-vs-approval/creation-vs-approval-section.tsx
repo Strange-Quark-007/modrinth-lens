@@ -5,6 +5,7 @@ import { CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from 'rec
 
 import { CHART_AXIS_TICK, CHART_TOOLTIP_CURSOR, ChartPanel } from '@/components/charts/chart-panel';
 import { ChartTooltipCard, ChartTooltipRow } from '@/components/charts/chart-tooltip';
+import { MILESTONE_LINE_COLOR, MilestoneLabel } from '@/components/charts/milestone-label';
 import { PinnedChartTooltip, usePinnedChartPoint } from '@/components/charts/pinned-chart-tooltip';
 import { CategoryPills } from '@/components/filters/category-pills';
 import { Heading } from '@/components/typography/heading';
@@ -82,6 +83,10 @@ export function CreationVsApprovalSection() {
     ? (chartPoints.find((point) => point.date === query.coverageBucket) ?? null)
     : null;
   const coverageDateLabel = query.coverageStart ? formatFullDate(query.coverageStart) : null;
+  const aiPolicyPoint = useMemo(() => {
+    const targetDate = query.granularity === 'month' ? '2026-08-01' : '2026-08-13';
+    return chartPoints.find((point) => point.date === targetDate) ?? null;
+  }, [chartPoints, query.granularity]);
   const typeLabel = selectedType === 'all' ? t('label.projects') : t(`categories.${selectedType}`).toLowerCase();
 
   const exportCsv: CsvExportConfig = {
@@ -220,7 +225,7 @@ export function CreationVsApprovalSection() {
             <ChartContainer config={CHART_CONFIG} className="h-[240px] w-full">
               <LineChart
                 data={chartPoints}
-                margin={{ top: 12, right: 16, left: 4, bottom: 4 }}
+                margin={{ top: 22, right: 16, left: 4, bottom: 4 }}
                 onClick={handleChartClick}
               >
                 <CartesianGrid vertical={false} />
@@ -238,6 +243,24 @@ export function CreationVsApprovalSection() {
                     stroke="var(--muted-foreground)"
                     strokeDasharray="4 4"
                     strokeOpacity={0.75}
+                  />
+                )}
+                {aiPolicyPoint && (
+                  <ReferenceLine
+                    x={aiPolicyPoint.label}
+                    stroke={MILESTONE_LINE_COLOR}
+                    strokeDasharray="3 3"
+                    strokeOpacity={0.85}
+                    label={
+                      <MilestoneLabel
+                        title={t('insights.milestones.aiPolicy')}
+                        subtitle={t(
+                          query.granularity === 'day'
+                            ? 'insights.milestones.aiPolicyExactDate'
+                            : 'insights.milestones.aiPolicyDate'
+                        )}
+                      />
+                    }
                   />
                 )}
                 {pinned && (

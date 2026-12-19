@@ -6,6 +6,7 @@ import { Area, AreaChart, CartesianGrid, Line, LineChart, ReferenceLine, XAxis, 
 
 import { CHART_AXIS_TICK, CHART_TOOLTIP_CURSOR, ChartPanel } from '@/components/charts/chart-panel';
 import { ChartTooltipCard, ChartTooltipRow } from '@/components/charts/chart-tooltip';
+import { MILESTONE_LINE_COLOR, MilestoneLabel } from '@/components/charts/milestone-label';
 import { PinnedChartTooltip, usePinnedChartPoint } from '@/components/charts/pinned-chart-tooltip';
 import { CategoryPills } from '@/components/filters/category-pills';
 import { Heading } from '@/components/typography/heading';
@@ -110,6 +111,10 @@ export function ApprovalTrendsSection() {
     ? (chartPoints.find((point) => point.day === trends.coverageBucket) ?? null)
     : null;
   const coverageDateLabel = trends.coverageStart ? formatFullDayLabel(trends.coverageStart) : null;
+  const aiPolicyPoint = useMemo(() => {
+    const targetDay = trends.granularity === 'month' ? '2026-08-01' : '2026-08-13';
+    return chartPoints.find((point) => point.day === targetDay) ?? null;
+  }, [chartPoints, trends.granularity]);
 
   const exportCsv = useMemo<CsvExportConfig>(() => {
     const filename = `daily-approvals-${selectedType}-${days}d.csv`;
@@ -305,7 +310,7 @@ export function ApprovalTrendsSection() {
               {showMultiTypeLines ? (
                 <LineChart
                   data={chartPoints}
-                  margin={{ top: 12, right: 16, left: 4, bottom: 4 }}
+                  margin={{ top: 22, right: 16, left: 4, bottom: 4 }}
                   onClick={handleChartClick}
                 >
                   <CartesianGrid vertical={false} />
@@ -323,6 +328,24 @@ export function ApprovalTrendsSection() {
                       stroke="var(--muted-foreground)"
                       strokeDasharray="4 4"
                       strokeOpacity={0.75}
+                    />
+                  )}
+                  {aiPolicyPoint && (
+                    <ReferenceLine
+                      x={aiPolicyPoint.label}
+                      stroke={MILESTONE_LINE_COLOR}
+                      strokeDasharray="3 3"
+                      strokeOpacity={0.85}
+                      label={
+                        <MilestoneLabel
+                          title={t('insights.milestones.aiPolicy')}
+                          subtitle={t(
+                            trends.granularity === 'day'
+                              ? 'insights.milestones.aiPolicyExactDate'
+                              : 'insights.milestones.aiPolicyDate'
+                          )}
+                        />
+                      }
                     />
                   )}
                   {pinned && (
@@ -367,7 +390,7 @@ export function ApprovalTrendsSection() {
               ) : (
                 <AreaChart
                   data={chartPoints}
-                  margin={{ top: 12, right: 16, left: 4, bottom: 4 }}
+                  margin={{ top: 22, right: 16, left: 4, bottom: 4 }}
                   onClick={handleChartClick}
                 >
                   <defs>
@@ -393,6 +416,24 @@ export function ApprovalTrendsSection() {
                       stroke="var(--muted-foreground)"
                       strokeDasharray="4 4"
                       strokeOpacity={0.75}
+                    />
+                  )}
+                  {aiPolicyPoint && (
+                    <ReferenceLine
+                      x={aiPolicyPoint.label}
+                      stroke={MILESTONE_LINE_COLOR}
+                      strokeDasharray="3 3"
+                      strokeOpacity={0.85}
+                      label={
+                        <MilestoneLabel
+                          title={t('insights.milestones.aiPolicy')}
+                          subtitle={t(
+                            trends.granularity === 'day'
+                              ? 'insights.milestones.aiPolicyExactDate'
+                              : 'insights.milestones.aiPolicyDate'
+                          )}
+                        />
+                      }
                     />
                   )}
                   {pinned && (
