@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { useT } from '@/i18n/utils';
 
-import type { NumericFilter } from './custom-filters';
+import type { NumericFilter } from '../custom-filters';
 import {
   formatMetricRangeSummary,
   type SliderStop,
@@ -15,7 +15,7 @@ import {
   STOP_STEP,
   stopPositionToValue,
   valueToStopPosition,
-} from './range-slider-stops';
+} from '../range-slider-stops';
 
 export const DOWNLOADS_STOPS: readonly SliderStop[] = [
   { value: 0, label: 'Any' },

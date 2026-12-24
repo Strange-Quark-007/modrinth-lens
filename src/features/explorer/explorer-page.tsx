@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';
 
+import type { FilterSelectOption } from '@/components/filters/filter-select';
 import { getPlatformLabel } from '@/components/icons/platform-icons';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
@@ -13,9 +14,8 @@ import { getLoaderNamesForType } from '@/lib/loader-tags';
 import type { LoaderProjectType } from '@/types/types';
 
 import { buildExplorerUrl, type ExplorerFiltersState, parseExplorerFilters } from './explorer-filters';
-import type { FilterSelectOption } from './filter-select';
+import { SearchFilters } from './filters/search-filters';
 import { ProjectList } from './project-list';
-import { SearchFilters } from './search-filters';
 
 const MOD_LOADER_PRIORITY = ['fabric', 'forge', 'neoforge'] as const;
 const PLUGIN_SERVER_PLATFORMS = ['paper', 'spigot', 'bukkit', 'folia', 'purpur', 'sponge'] as const;
