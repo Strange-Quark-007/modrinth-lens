@@ -20,7 +20,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useT } from '@/i18n/utils';
 import type { CsvExportConfig } from '@/lib/csv';
 import { formatFullNumber } from '@/lib/format';
-import type { PublicationDelayBuckets } from '@/types/types';
+import type { ProjectTypeFilter, PublicationDelayBuckets } from '@/types/types';
+
+import { BucketTypeMatrixTable, type ChartViewMode } from '../shared/bucket-type-matrix-table';
 
 import { BUCKET_META } from './constants';
 
@@ -147,7 +149,9 @@ interface PublicationDistributionChartProps {
   activeSampleSize: number;
   requestedSampleSize: number;
   selectedBucket: keyof PublicationDelayBuckets | null;
-  onSelectBucket: (bucket: keyof PublicationDelayBuckets) => void;
+  selectedCellType?: ProjectTypeFilter;
+  onSelectBucket: (bucket: keyof PublicationDelayBuckets, cellType?: ProjectTypeFilter) => void;
+  viewMode?: ChartViewMode;
   exportCsv?: CsvExportConfig;
   isLoading: boolean;
 }
@@ -158,7 +162,9 @@ export function PublicationDistributionChart({
   activeSampleSize,
   requestedSampleSize,
   selectedBucket,
+  selectedCellType = 'all',
   onSelectBucket,
+  viewMode = 'chart',
   exportCsv,
   isLoading,
 }: PublicationDistributionChartProps) {
@@ -227,6 +233,24 @@ export function PublicationDistributionChart({
             {t('insights.publication.empty')}
           </Text>
         </div>
+      ) : viewMode === 'table' ? (
+        <BucketTypeMatrixTable
+          rows={BUCKET_META.map(({ key, fill, labelKey }) => {
+            const totalCount = buckets[key];
+            return {
+              key,
+              label: t(labelKey),
+              color: fill,
+              totalCount,
+              sharePercent: activeSampleSize > 0 ? (totalCount / activeSampleSize) * 100 : 0,
+              byType: bucketTypeCounts[key] ?? {},
+            };
+          })}
+          selectedKey={selectedBucket}
+          selectedType={selectedCellType}
+          onSelectCell={onSelectBucket}
+          ariaLabel={t('insights.publication.distributionHeading')}
+        />
       ) : (
         <ChartContainer
           config={HISTOGRAM_CONFIG}

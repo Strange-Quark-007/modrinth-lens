@@ -1,9 +1,10 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import type { ProjectTypeFilter } from '@/types/types';
+import type { BaseProjectType, ProjectTypeFilter } from '@/types/types';
 
 import {
+  BASE_PROJECT_TYPES,
   CACHE_TTL,
   fetchModrinthFacetCount,
   getHourlyUnixBucket,
@@ -131,6 +132,44 @@ export function useModrinthActivityBreakdown(projectType: ProjectTypeFilter) {
     totalCount,
     isLoading,
     error,
+  };
+}
+
+/**
+ * Lazily fetch activity-bucket counts broken down across every downloadable project type.
+ *
+ * @param enabled - Only runs when `true` (e.g., table view under `All`).
+ */
+export function useModrinthActivityMatrix(enabled: boolean) {
+  const { data: buckets } = useActivityBuckets();
+  const pairs = useMemo(
+    () => ACTIVITY_BUCKET_KEYS.flatMap((bucket) => BASE_PROJECT_TYPES.map((type) => ({ bucket, type }))),
+    []
+  );
+
+  const queries = useQueries({
+    queries: pairs.map(({ bucket, type }) => ({
+      queryKey: modrinthKeys.count.activity(type, bucket, buckets?.t30d ?? 0),
+      queryFn: () => fetchModrinthFacetCount([[`project_type:${type}`], ...getActivityBucketFacets(bucket, buckets!)]),
+      staleTime: CACHE_TTL.FIFTEEN_MINUTES,
+      enabled: enabled && Boolean(buckets),
+    })),
+  });
+
+  const byBucket = useMemo(() => {
+    const map = {} as Record<ActivityBucketKey, Partial<Record<BaseProjectType, number | null>>>;
+    for (const bucket of ACTIVITY_BUCKET_KEYS) {
+      map[bucket] = {};
+    }
+    pairs.forEach(({ bucket, type }, idx) => {
+      map[bucket][type] = queries[idx]?.data?.total_hits ?? null;
+    });
+    return map;
+  }, [pairs, queries]);
+
+  return {
+    byBucket,
+    isLoading: enabled && (!buckets || queries.some((q) => q.isLoading)),
   };
 }
 

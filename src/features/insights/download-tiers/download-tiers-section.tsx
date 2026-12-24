@@ -6,9 +6,10 @@ import { ChartPanel } from '@/components/charts/chart-panel';
 import { CategoryPills } from '@/components/filters/category-pills';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
-import { PROJECT_TYPE_FILTERS } from '@/hooks/modrinth/client';
+import { BASE_PROJECT_TYPES, PROJECT_TYPE_FILTERS } from '@/hooks/modrinth/client';
 import {
   type DownloadTierKey,
+  useModrinthDownloadTierMatrix,
   useModrinthDownloadTierProjects,
   useModrinthDownloadTiers,
 } from '@/hooks/modrinth/useDownloadTiers';
@@ -18,6 +19,7 @@ import { formatCompactNumber, formatPercent } from '@/lib/format';
 import type { ProjectTypeFilter } from '@/types/types';
 
 import { ProjectsBucketCard } from '../projects-bucket-card';
+import { BucketTypeMatrixTable, type ChartViewMode, ChartViewToggle } from '../shared/bucket-type-matrix-table';
 
 import { DOWNLOAD_TIER_COLORS, DownloadTierChart, type DownloadTierDatum } from './download-tier-chart';
 
@@ -25,7 +27,11 @@ export function DownloadTiersSection() {
   const { t } = useT();
   const [selectedType, setSelectedType] = useState<ProjectTypeFilter>('all');
   const [selectedTier, setSelectedTier] = useState<DownloadTierKey | null>(null);
+  const [selectedCellType, setSelectedCellType] = useState<ProjectTypeFilter>('all');
+  const [viewMode, setViewMode] = useState<ChartViewMode>('chart');
+  const isTableMode = selectedType === 'all' && viewMode === 'table';
   const tracker = useModrinthDownloadTiers(selectedType);
+  const matrix = useModrinthDownloadTierMatrix(isTableMode);
 
   const chartData: DownloadTierDatum[] = tracker.items
     .filter(
@@ -42,19 +48,58 @@ export function DownloadTiersSection() {
     }));
 
   const selectedTierDatum = selectedTier ? chartData.find((item) => item.key === selectedTier) : undefined;
-  const projectsQuery = useModrinthDownloadTierProjects(selectedType, selectedTierDatum?.key ?? null);
+  const activeBucketType = isTableMode ? selectedCellType : selectedType;
+  const projectsQuery = useModrinthDownloadTierProjects(activeBucketType, selectedTierDatum?.key ?? null);
   const projects = projectsQuery.data?.pages.flatMap((page) => page.hits) ?? [];
-  const projectsTotalCount = projectsQuery.data?.pages[0]?.total_hits ?? selectedTierDatum?.count ?? 0;
+  const selectedCellCount =
+    isTableMode && selectedTierDatum && selectedCellType !== 'all'
+      ? (matrix.byTier[selectedTierDatum.key]?.[selectedCellType] ?? selectedTierDatum.count)
+      : (selectedTierDatum?.count ?? 0);
+  const projectsTotalCount = projectsQuery.data?.pages[0]?.total_hits ?? selectedCellCount;
 
-  const exportCsv: CsvExportConfig = {
-    filename: `download-tiers-${selectedType}.csv`,
-    headers: ['tier', 'projects', 'share_percent'],
-    rows: chartData.map((item) => [item.label, item.count, Number(item.sharePercent.toFixed(2))]),
-  };
+  const matrixRows = chartData.map((item) => ({
+    key: item.key,
+    label: item.label,
+    color: item.fill,
+    totalCount: item.count,
+    sharePercent: item.sharePercent,
+    byType: matrix.byTier[item.key] ?? {},
+  }));
+
+  const exportCsv: CsvExportConfig = isTableMode
+    ? {
+        filename: 'download-tiers-all-by-type.csv',
+        headers: ['tier', 'projects', 'share_percent', ...BASE_PROJECT_TYPES],
+        rows: matrixRows.map((row) => [
+          row.label,
+          row.totalCount,
+          Number(row.sharePercent.toFixed(2)),
+          ...BASE_PROJECT_TYPES.map((type) => row.byType[type] ?? ''),
+        ]),
+      }
+    : {
+        filename: `download-tiers-${selectedType}.csv`,
+        headers: ['tier', 'projects', 'share_percent'],
+        rows: chartData.map((item) => [item.label, item.count, Number(item.sharePercent.toFixed(2))]),
+      };
 
   function handleTypeSelect(value: ProjectTypeFilter) {
     setSelectedType(value);
     setSelectedTier(null);
+    setSelectedCellType('all');
+    if (value !== 'all') {
+      setViewMode('chart');
+    }
+  }
+
+  function handleSelectCell(key: DownloadTierKey, type: ProjectTypeFilter) {
+    if (selectedTier === key && selectedCellType === type) {
+      setSelectedTier(null);
+      setSelectedCellType('all');
+      return;
+    }
+    setSelectedTier(key);
+    setSelectedCellType(type);
   }
 
   return (
@@ -75,7 +120,10 @@ export function DownloadTiersSection() {
         )}
       </div>
 
-      <CategoryPills options={PROJECT_TYPE_FILTERS} selected={selectedType} onSelect={handleTypeSelect} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <CategoryPills options={PROJECT_TYPE_FILTERS} selected={selectedType} onSelect={handleTypeSelect} />
+        {selectedType === 'all' && <ChartViewToggle value={viewMode} onChange={setViewMode} />}
+      </div>
 
       {tracker.error ? (
         <Text variant="small" className="text-destructive">
@@ -93,26 +141,47 @@ export function DownloadTiersSection() {
               </Text>
             }
           >
-            <DownloadTierChart
-              data={chartData}
-              onBarClick={(datum) => setSelectedTier((current) => (current === datum.key ? null : datum.key))}
-            />
+            {isTableMode ? (
+              <BucketTypeMatrixTable
+                rows={matrixRows}
+                selectedKey={selectedTier}
+                selectedType={selectedCellType}
+                onSelectCell={handleSelectCell}
+                isLoadingMatrix={matrix.isLoading}
+                ariaLabel={t('insights.downloadTiers.heading')}
+              />
+            ) : (
+              <DownloadTierChart
+                data={chartData}
+                onBarClick={(datum) => {
+                  setSelectedCellType('all');
+                  setSelectedTier((current) => (current === datum.key ? null : datum.key));
+                }}
+              />
+            )}
           </ChartPanel>
 
           {selectedTierDatum && (
             <ProjectsBucketCard
-              label={selectedTierDatum.label}
-              count={selectedTierDatum.count}
+              label={
+                activeBucketType === 'all'
+                  ? selectedTierDatum.label
+                  : `${selectedTierDatum.label} · ${t(`categories.${activeBucketType}`)}`
+              }
+              count={selectedCellCount}
               color={selectedTierDatum.fill}
               projects={projects}
               totalCount={projectsTotalCount}
-              showType={selectedType === 'all'}
+              showType={activeBucketType === 'all'}
               isLoading={projectsQuery.isLoading}
               error={projectsQuery.error}
               hasNextPage={projectsQuery.hasNextPage}
               isFetchingNextPage={projectsQuery.isFetchingNextPage}
               onLoadMore={() => void projectsQuery.fetchNextPage()}
-              onClose={() => setSelectedTier(null)}
+              onClose={() => {
+                setSelectedTier(null);
+                setSelectedCellType('all');
+              }}
             />
           )}
         </div>
