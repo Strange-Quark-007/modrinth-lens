@@ -9,9 +9,10 @@ import { getPlatformLabel } from '@/components/icons/platform-icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { PROJECT_TYPE_COLORS } from '@/features/insights/project-type-colors';
 import { useT } from '@/i18n/utils';
-import { formatDurationMs } from '@/lib/format';
-import type { PublicationTrackerItem } from '@/types/types';
+import { formatDurationMs, formatFullNumber } from '@/lib/format';
+import type { BaseProjectType, PublicationTrackerItem } from '@/types/types';
 
 /** One project entry shown inside a publication-delay bucket card. */
 export interface BucketProjectEntry {
@@ -19,9 +20,17 @@ export interface BucketProjectEntry {
   delayMs: number;
 }
 
+export interface BucketTypeBreakdownItem {
+  type: string;
+  count: number;
+}
+
 interface BucketProjectsCardProps {
   label: string;
   color: string;
+  totalCount: number;
+  sharePercent: number;
+  typeCounts?: BucketTypeBreakdownItem[];
   entries: BucketProjectEntry[];
   showType?: boolean;
   onClose: () => void;
@@ -47,7 +56,16 @@ function getTypeLabel(types: readonly string[] | undefined, fallback: string): s
   return list.map(getPlatformLabel).join(' · ');
 }
 
-export function BucketProjectsCard({ label, color, entries, showType = false, onClose }: BucketProjectsCardProps) {
+export function BucketProjectsCard({
+  label,
+  color,
+  totalCount,
+  sharePercent,
+  typeCounts = [],
+  entries,
+  showType = false,
+  onClose,
+}: BucketProjectsCardProps) {
   const { t } = useT();
   const [sort, setSort] = useState<SortState>({ key: 'delay', direction: 'asc' });
 
@@ -117,12 +135,40 @@ export function BucketProjectsCard({ label, color, entries, showType = false, on
         <div className="flex items-center gap-2 text-sm font-medium text-foreground">
           <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
           <span>{label}</span>
-          <span className="font-mono text-xs text-muted-foreground">({entries.length})</span>
+          <span className="font-mono text-xs text-muted-foreground">
+            ({formatFullNumber(totalCount)} · {sharePercent}%)
+          </span>
         </div>
         <Button type="button" variant="ghost" size="xs" onClick={onClose} aria-label={t('label.clearSelection')}>
           <X className="size-4" />
         </Button>
       </div>
+
+      {showType && typeCounts.length > 1 && (
+        <div className="flex shrink-0 flex-wrap gap-1.5">
+          {typeCounts.map((item) => {
+            const typeColor = PROJECT_TYPE_COLORS[item.type as BaseProjectType] ?? 'var(--muted-foreground)';
+            const typeShare = totalCount > 0 ? Math.round((item.count / totalCount) * 100) : 0;
+            return (
+              <span
+                key={item.type}
+                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2 py-0.5 text-xs"
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: typeColor }}
+                />
+                <span className="text-muted-foreground">{getPlatformLabel(item.type)}</span>
+                <span className="font-mono font-medium tabular-nums text-foreground">
+                  {formatFullNumber(item.count)}
+                </span>
+                <span className="font-mono text-[11px] tabular-nums text-muted-foreground">({typeShare}%)</span>
+              </span>
+            );
+          })}
+        </div>
+      )}
 
       <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto border-t border-border">
         <Table containerClassName="overflow-visible" className="table-fixed" aria-label={label}>

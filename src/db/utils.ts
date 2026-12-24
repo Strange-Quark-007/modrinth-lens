@@ -1,3 +1,4 @@
+import type { TrendGranularityParam } from '@/db/types';
 import { PROJECT_TYPE_FILTERS } from '@/hooks/modrinth/client';
 import type { ProjectTypeFilter } from '@/types/types';
 
@@ -12,7 +13,7 @@ export function parseProjectTypeFilter(raw: string | null): ProjectTypeFilter {
   return 'all';
 }
 
-export function parseSampleLimit(raw: string | null, fallback = 50, max = 10000): number {
+export function parseSampleLimit(raw: string | null, fallback = 500, max = 25000): number {
   const parsed = Number(raw);
   if (!Number.isFinite(parsed) || parsed <= 0) {
     return fallback;
@@ -29,6 +30,13 @@ export function parseWindowDays(raw: string | null): number | null {
     return null;
   }
   return Math.min(365, Math.floor(parsed));
+}
+
+export function parseTrendGranularity(raw: string | null): TrendGranularityParam {
+  if (raw === 'day' || raw === 'week' || raw === 'month') {
+    return raw;
+  }
+  return 'auto';
 }
 
 export function sleep(ms: number) {

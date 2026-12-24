@@ -20,7 +20,7 @@ import { PublicationSummaryCards } from './publication-summary-cards';
 export function PublicationTimesSection() {
   const { t } = useT();
   const [selectedType, setSelectedType] = useState<ProjectTypeFilter>('all');
-  const [sampleSize, setSampleSize] = useState<number>(50);
+  const [sampleSize, setSampleSize] = useState<number>(500);
   const [windowDays, setWindowDays] = useState<ApprovalWindow>('all');
   const [selectedBucket, setSelectedBucket] = useState<keyof PublicationDelayBuckets | null>(null);
 
@@ -52,6 +52,15 @@ export function PublicationTimesSection() {
 
   const selectedBucketMeta = selectedBucket ? BUCKET_META.find((b) => b.key === selectedBucket) : null;
   const selectedBucketEntries = bucketQuery.entries;
+  const selectedBucketTypeCounts = useMemo(
+    () =>
+      selectedBucket
+        ? Object.entries(bucketTypeCounts[selectedBucket])
+            .map(([type, count]) => ({ type, count }))
+            .sort((a, b) => b.count - a.count)
+        : [],
+    [bucketTypeCounts, selectedBucket]
+  );
 
   const handleSelectBucket = useCallback((key: keyof PublicationDelayBuckets) => {
     setSelectedBucket((prev) => (prev === key ? null : key));
@@ -192,6 +201,11 @@ export function PublicationTimesSection() {
               <BucketProjectsCard
                 label={t(selectedBucketMeta.labelKey)}
                 color={selectedBucketMeta.fill}
+                totalCount={activeBuckets[selectedBucket]}
+                sharePercent={
+                  activeSampleSize > 0 ? Math.round((activeBuckets[selectedBucket] / activeSampleSize) * 100) : 0
+                }
+                typeCounts={selectedBucketTypeCounts}
                 entries={selectedBucketEntries}
                 showType={selectedType === 'all'}
                 onClose={() => setSelectedBucket(null)}

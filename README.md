@@ -44,12 +44,12 @@ Open [http://localhost:3000](http://localhost:3000).
 
 See [`.env.example`](.env.example) for all options:
 
-| Variable                   | Description                                                      | Default                    |
-| -------------------------- | ---------------------------------------------------------------- | -------------------------- |
-| `NEXT_PUBLIC_API_BASE_URL` | Base URL for public Modrinth API requests                        | `https://api.modrinth.com` |
-| `NEXT_PUBLIC_SITE_URL`     | Public site origin for canonical/social URLs                     | —                          |
-| `DATABASE_URL`             | Neon Postgres connection string for cached approval insights     | —                          |
-| `CRON_SECRET`              | Bearer secret for scheduled approval sync                        | —                          |
+| Variable                   | Description                                                  | Default                    |
+| -------------------------- | ------------------------------------------------------------ | -------------------------- |
+| `NEXT_PUBLIC_API_BASE_URL` | Base URL for public Modrinth API requests                    | `https://api.modrinth.com` |
+| `NEXT_PUBLIC_SITE_URL`     | Public site origin for canonical/social URLs                 | —                          |
+| `DATABASE_URL`             | Neon Postgres connection string for cached approval insights | —                          |
+| `CRON_SECRET`              | Bearer secret for scheduled approval sync                    | —                          |
 
 ### Scripts
 

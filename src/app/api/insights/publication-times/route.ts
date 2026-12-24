@@ -6,7 +6,7 @@ import { INSIGHTS_CACHE_HEADERS, parseProjectTypeFilter, parseSampleLimit, parse
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const projectType = parseProjectTypeFilter(searchParams.get('type'));
-  const limit = parseSampleLimit(searchParams.get('limit'), 50);
+  const limit = parseSampleLimit(searchParams.get('limit'), 500);
   const windowDays = parseWindowDays(searchParams.get('days'));
 
   try {

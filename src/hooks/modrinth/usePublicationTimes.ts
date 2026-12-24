@@ -9,6 +9,7 @@ import type {
   CreationVsApprovalApiResponse,
   PublicationSummaryProject,
   PublicationTimesApiResponse,
+  TrendGranularityParam,
 } from '@/db/types';
 import { getPositiveDiffMs } from '@/lib/utils';
 import type { Project, ProjectResult, SearchResults, Version } from '@/types/modrinth';
@@ -250,7 +251,7 @@ function toTrackerItem(row: PublicationSummaryProject | BucketProjectRow): Publi
  * @param projectType - Project type filter, or `'all'`.
  */
 export function useInsightsPublicationTimes(
-  limit = 50,
+  limit = 500,
   projectType: ProjectTypeFilter = 'all',
   days: number | 'all' = 'all'
 ) {
@@ -329,7 +330,7 @@ export function useInsightsPublicationBucket(
  *
  * @param limit - Number of recent projects sampled per project type.
  */
-export function useInsightsApprovalDelayByType(limit = 50, days: number | 'all' = 'all') {
+export function useInsightsApprovalDelayByType(limit = 500, days: number | 'all' = 'all') {
   const params = new URLSearchParams({
     limit: String(limit),
     days: String(days),
@@ -368,14 +369,19 @@ export function useInsightsApprovalDelayByType(limit = 50, days: number | 'all' 
  * @param projectType - Project type filter, or `'all'`.
  * @param days - Number of trailing UTC days to aggregate.
  */
-export function useInsightsApprovalTrends(projectType: ProjectTypeFilter = 'all', days: number | 'all' = 30) {
+export function useInsightsApprovalTrends(
+  projectType: ProjectTypeFilter = 'all',
+  days: number | 'all' = 30,
+  granularity: TrendGranularityParam = 'auto'
+) {
   const params = new URLSearchParams({
     type: projectType,
     days: String(days),
+    granularity,
   });
 
   const query = useQuery<ApprovalTrendsApiResponse>({
-    queryKey: modrinthKeys.approvalTrends(projectType, days),
+    queryKey: modrinthKeys.approvalTrends(projectType, days, granularity),
     queryFn: () => fetchInsightsJson<ApprovalTrendsApiResponse>(`/api/insights/approval-trends?${params}`),
     staleTime: CACHE_TTL.FIFTEEN_MINUTES,
   });
@@ -398,14 +404,19 @@ export function useInsightsApprovalTrends(projectType: ProjectTypeFilter = 'all'
  * @param projectType - Project type filter, or `'all'`.
  * @param days - Number of trailing UTC days (7–180).
  */
-export function useInsightsCreationVsApproval(projectType: ProjectTypeFilter = 'all', days: number | 'all' = 30) {
+export function useInsightsCreationVsApproval(
+  projectType: ProjectTypeFilter = 'all',
+  days: number | 'all' = 30,
+  granularity: TrendGranularityParam = 'auto'
+) {
   const params = new URLSearchParams({
     type: projectType,
     days: String(days),
+    granularity,
   });
 
   const query = useQuery<CreationVsApprovalApiResponse>({
-    queryKey: modrinthKeys.creationVsApproval(projectType, days),
+    queryKey: modrinthKeys.creationVsApproval(projectType, days, granularity),
     queryFn: () => fetchInsightsJson<CreationVsApprovalApiResponse>(`/api/insights/creation-vs-approval?${params}`),
     staleTime: CACHE_TTL.FIFTEEN_MINUTES,
   });
