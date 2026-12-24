@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { getApprovalDelayByType } from '@/db/approvals-queries';
+import { getApprovalDelayByType } from '@/db/queries/approval-distributions';
 import { INSIGHTS_CACHE_HEADERS, parseSampleLimit, parseWindowDays } from '@/db/utils';
 
 export async function GET(request: Request) {

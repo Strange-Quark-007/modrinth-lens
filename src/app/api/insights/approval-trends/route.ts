@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { getDailyApprovalTrends } from '@/db/approvals-queries';
+import { getDailyApprovalTrends } from '@/db/queries/approval-trends';
 import { INSIGHTS_CACHE_HEADERS, parseProjectTypeFilter, parseSampleLimit, parseTrendGranularity } from '@/db/utils';
 
 export async function GET(request: Request) {

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { getPublicationTimesMetrics } from '@/db/approvals-queries';
+import { getPublicationTimesMetrics } from '@/db/queries/approval-distributions';
 import { INSIGHTS_CACHE_HEADERS, parseProjectTypeFilter, parseSampleLimit, parseWindowDays } from '@/db/utils';
 
 export async function GET(request: Request) {

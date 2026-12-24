@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
-import { useModrinthPublicationTracker } from '@/hooks/modrinth/usePublicationTimes';
+import { useModrinthPublicationTracker } from '@/hooks/modrinth/useLivePublicationTracker';
 import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
 
