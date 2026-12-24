@@ -1,8 +1,10 @@
 import { useQueries } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
-import type { ProjectTypeFilter } from '@/types/types';
+import type { BaseProjectType, ProjectTypeFilter } from '@/types/types';
 
 import {
+  BASE_PROJECT_TYPES,
   CACHE_TTL,
   fetchModrinthFacetCount,
   getProjectTypeFacet,
@@ -73,6 +75,40 @@ export function useModrinthDownloadTiers(projectType: ProjectTypeFilter) {
     items,
     isLoading,
     error,
+  };
+}
+
+/**
+ * Lazily fetch download-tier counts broken down across every downloadable project type.
+ *
+ * @param enabled - Only runs when `true` (e.g., table view under `All`).
+ */
+export function useModrinthDownloadTierMatrix(enabled: boolean) {
+  const pairs = useMemo(() => DOWNLOAD_TIERS.flatMap((tier) => BASE_PROJECT_TYPES.map((type) => ({ tier, type }))), []);
+
+  const queries = useQueries({
+    queries: pairs.map(({ tier, type }) => ({
+      queryKey: modrinthKeys.count.downloadTier(type, tier),
+      queryFn: () => fetchModrinthFacetCount([[`project_type:${type}`], ...DOWNLOAD_TIER_FACETS[tier]]),
+      staleTime: CACHE_TTL.FIFTEEN_MINUTES,
+      enabled,
+    })),
+  });
+
+  const byTier = useMemo(() => {
+    const map = {} as Record<DownloadTierKey, Partial<Record<BaseProjectType, number | null>>>;
+    for (const tier of DOWNLOAD_TIERS) {
+      map[tier] = {};
+    }
+    pairs.forEach(({ tier, type }, idx) => {
+      map[tier][type] = queries[idx]?.data?.total_hits ?? null;
+    });
+    return map;
+  }, [pairs, queries]);
+
+  return {
+    byTier,
+    isLoading: enabled && queries.some((q) => q.isLoading),
   };
 }
 

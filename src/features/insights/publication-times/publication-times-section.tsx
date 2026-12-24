@@ -12,6 +12,8 @@ import { useT } from '@/i18n/utils';
 import type { CsvExportConfig } from '@/lib/csv';
 import type { ProjectTypeFilter, PublicationDelayBuckets } from '@/types/types';
 
+import { type ChartViewMode, ChartViewToggle } from '../shared/bucket-type-matrix-table';
+
 import { BucketProjectsCard } from './bucket-projects-card';
 import { APPROVAL_WINDOW_OPTIONS, type ApprovalWindow, BUCKET_META, PUBLICATION_SAMPLE_SIZES } from './constants';
 import { type BucketTypeCounts, PublicationDistributionChart } from './publication-distribution-chart';
@@ -23,9 +25,13 @@ export function PublicationTimesSection() {
   const [sampleSize, setSampleSize] = useState<number>(500);
   const [windowDays, setWindowDays] = useState<ApprovalWindow>('all');
   const [selectedBucket, setSelectedBucket] = useState<keyof PublicationDelayBuckets | null>(null);
+  const [selectedCellType, setSelectedCellType] = useState<ProjectTypeFilter>('all');
+  const [viewMode, setViewMode] = useState<ChartViewMode>('chart');
+  const isTableMode = selectedType === 'all' && viewMode === 'table';
 
   const tracker = useInsightsPublicationTimes(sampleSize, selectedType, windowDays);
-  const bucketQuery = useInsightsPublicationBucket(sampleSize, selectedType, selectedBucket, windowDays);
+  const activeBucketType = isTableMode ? selectedCellType : selectedType;
+  const bucketQuery = useInsightsPublicationBucket(sampleSize, activeBucketType, selectedBucket, windowDays);
   const sampleOptions = PUBLICATION_SAMPLE_SIZES.map((value) => ({
     value: String(value),
     label: t('label.newestCount', { count: value }),
@@ -62,9 +68,18 @@ export function PublicationTimesSection() {
     [bucketTypeCounts, selectedBucket]
   );
 
-  const handleSelectBucket = useCallback((key: keyof PublicationDelayBuckets) => {
-    setSelectedBucket((prev) => (prev === key ? null : key));
-  }, []);
+  const handleSelectBucket = useCallback(
+    (key: keyof PublicationDelayBuckets, cellType: ProjectTypeFilter = 'all') => {
+      if (selectedBucket === key && selectedCellType === cellType) {
+        setSelectedBucket(null);
+        setSelectedCellType('all');
+        return;
+      }
+      setSelectedBucket(key);
+      setSelectedCellType(cellType);
+    },
+    [selectedBucket, selectedCellType]
+  );
 
   const exportCsv = useMemo<CsvExportConfig>(() => {
     const windowSlug = windowDays === 'all' ? 'all' : `${windowDays}d`;
@@ -109,10 +124,15 @@ export function PublicationTimesSection() {
           onSelect={(type) => {
             setSelectedType(type);
             setSelectedBucket(null);
+            setSelectedCellType('all');
+            if (type !== 'all') {
+              setViewMode('chart');
+            }
           }}
         />
 
         <div className="flex flex-wrap items-center gap-2">
+          {selectedType === 'all' && <ChartViewToggle value={viewMode} onChange={setViewMode} />}
           <Select
             modal={false}
             value={String(windowDays)}
@@ -192,23 +212,36 @@ export function PublicationTimesSection() {
               activeSampleSize={activeSampleSize}
               requestedSampleSize={sampleSize}
               selectedBucket={selectedBucket}
+              selectedCellType={selectedCellType}
               onSelectBucket={handleSelectBucket}
+              viewMode={isTableMode ? 'table' : 'chart'}
               exportCsv={exportCsv}
               isLoading={tracker.isLoading}
             />
 
             {selectedBucket && selectedBucketMeta && (
               <BucketProjectsCard
-                label={t(selectedBucketMeta.labelKey)}
+                label={
+                  activeBucketType === 'all'
+                    ? t(selectedBucketMeta.labelKey)
+                    : `${t(selectedBucketMeta.labelKey)} · ${t(`categories.${activeBucketType}`)}`
+                }
                 color={selectedBucketMeta.fill}
-                totalCount={activeBuckets[selectedBucket]}
+                totalCount={
+                  activeBucketType === 'all'
+                    ? activeBuckets[selectedBucket]
+                    : (bucketTypeCounts[selectedBucket][activeBucketType] ?? activeBuckets[selectedBucket])
+                }
                 sharePercent={
                   activeSampleSize > 0 ? Math.round((activeBuckets[selectedBucket] / activeSampleSize) * 100) : 0
                 }
                 typeCounts={selectedBucketTypeCounts}
                 entries={selectedBucketEntries}
-                showType={selectedType === 'all'}
-                onClose={() => setSelectedBucket(null)}
+                showType={activeBucketType === 'all'}
+                onClose={() => {
+                  setSelectedBucket(null);
+                  setSelectedCellType('all');
+                }}
               />
             )}
           </div>
