@@ -6,14 +6,14 @@ import { useState } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { useT } from '@/i18n/utils';
 
-import type { NumericFilter } from './custom-filters';
+import type { NumericFilter } from '../custom-filters';
 import {
   type SliderStop,
   snapNearestThumb,
   STOP_STEP,
   stopPositionToValue,
   valueToStopPosition,
-} from './range-slider-stops';
+} from '../range-slider-stops';
 
 const MAX_DAYS = 1_825;
 const UNBOUNDED_DAYS = 1_826;

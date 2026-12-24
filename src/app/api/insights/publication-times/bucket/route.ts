@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { getBucketProjects } from '@/db/approvals-queries';
+import { getBucketProjects } from '@/db/queries/approval-distributions';
 import { INSIGHTS_CACHE_HEADERS, parseProjectTypeFilter, parseSampleLimit, parseWindowDays } from '@/db/utils';
 import type { PublicationDelayBuckets } from '@/types/types';
 

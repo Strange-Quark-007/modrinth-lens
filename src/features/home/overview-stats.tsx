@@ -6,8 +6,8 @@ import { InsightCard } from '@/components/insights/insight-card';
 import { Heading } from '@/components/typography/heading';
 import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
-import { useModrinthLifecycleCounts } from '@/hooks/modrinth/useProjectCounts';
-import { useModrinthPublicationTracker } from '@/hooks/modrinth/usePublicationTimes';
+import { useModrinthPublicationTracker } from '@/hooks/modrinth/useLivePublicationTracker';
+import { useModrinthOverviewCounts } from '@/hooks/modrinth/useProjectCounts';
 import { useModrinthLatestReleaseSupport } from '@/hooks/modrinth/useVersionSupport';
 import { useNowMs } from '@/hooks/useNowMs';
 import { useT } from '@/i18n/utils';
@@ -30,7 +30,7 @@ interface OverviewStatItem {
 export function OverviewStats() {
   const { t, richT } = useT();
   const publicationTracker = useModrinthPublicationTracker(50);
-  const counts = useModrinthLifecycleCounts();
+  const counts = useModrinthOverviewCounts();
   const latestSupport = useModrinthLatestReleaseSupport();
   const nowMs = useNowMs();
 

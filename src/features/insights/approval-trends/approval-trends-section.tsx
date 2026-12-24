@@ -2,12 +2,10 @@
 
 import { cn } from 'cn';
 import { useMemo, useState } from 'react';
-import { Area, AreaChart, CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, XAxis, YAxis } from 'recharts';
 
-import { CHART_AXIS_TICK, CHART_TOOLTIP_CURSOR, ChartPanel } from '@/components/charts/chart-panel';
+import { ChartPanel } from '@/components/charts/chart-panel';
 import { ChartRangeSelectionBar, useChartRangeSelection } from '@/components/charts/chart-range-selection';
-import { ChartTooltipCard, ChartTooltipRow } from '@/components/charts/chart-tooltip';
-import { MILESTONE_LINE_COLOR, MilestoneLabel } from '@/components/charts/milestone-label';
+import { MILESTONE_LINE_COLOR } from '@/components/charts/milestone-label';
 import {
   type ChartClickState,
   PinnedChartTooltip,
@@ -18,11 +16,15 @@ import { Heading } from '@/components/typography/heading';
 import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
 import { Button } from '@/components/ui/button';
-import { type ChartConfig, ChartContainer, ChartTooltip } from '@/components/ui/chart';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { DailyApprovalTrendPoint, TrendGranularityParam } from '@/db/types';
+import {
+  formatFullUtcDate,
+  formatTrendBucketLabel,
+  getAiPolicyTargetDate,
+  TrendRangeControls,
+  useTrendRangeState,
+} from '@/features/insights/shared/trend-controls';
 import { BASE_PROJECT_TYPES, PROJECT_TYPE_FILTERS } from '@/hooks/modrinth/client';
-import { useInsightsApprovalTrends } from '@/hooks/modrinth/usePublicationTimes';
+import { useInsightsApprovalTrends } from '@/hooks/modrinth/useInsightsApi';
 import { useT } from '@/i18n/utils';
 import type { CsvExportConfig } from '@/lib/csv';
 import { formatCompactNumber, formatDurationMs, formatFullNumber } from '@/lib/format';
@@ -30,90 +32,34 @@ import type { ProjectTypeFilter } from '@/types/types';
 
 import { PROJECT_TYPE_COLORS } from '../project-type-colors';
 
-type TrendMetric = 'approvedCount' | 'medianMs';
-type TrendRange = (typeof DAY_RANGE_OPTIONS)[number];
-
-const DAY_RANGE_OPTIONS = [14, 30, 60, 90, 180, 365, 730, 'all'] as const;
-const GRANULARITY_OPTIONS: readonly TrendGranularityParam[] = ['auto', 'day', 'week', 'month'] as const;
-
-const APPROVAL_TRENDS_CONFIG = {
-  approvedCount: {
-    label: 'Total',
-    color: 'var(--foreground)',
-  },
-  medianMs: {
-    label: 'Median delay',
-    color: 'var(--chart-1)',
-  },
-  mod: { label: 'Mods', color: PROJECT_TYPE_COLORS.mod },
-  modpack: { label: 'Modpacks', color: PROJECT_TYPE_COLORS.modpack },
-  resourcepack: { label: 'Resource Packs', color: PROJECT_TYPE_COLORS.resourcepack },
-  shader: { label: 'Shaders', color: PROJECT_TYPE_COLORS.shader },
-  plugin: { label: 'Plugins', color: PROJECT_TYPE_COLORS.plugin },
-  datapack: { label: 'Data Packs', color: PROJECT_TYPE_COLORS.datapack },
-} satisfies ChartConfig;
-
-interface ChartPoint extends DailyApprovalTrendPoint {
-  label: string;
-  isCurrent: boolean;
-  mod: number;
-  modpack: number;
-  resourcepack: number;
-  shader: number;
-  plugin: number;
-  datapack: number;
-}
-
-function formatShortDayLabel(isoDay: string): string {
-  const date = new Date(`${isoDay}T00:00:00Z`);
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-}
-
-function formatFullDayLabel(isoDay: string): string {
-  const date = new Date(`${isoDay}T00:00:00Z`);
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-}
+import {
+  type ApprovalTrendChartPoint,
+  type ApprovalTrendMetric,
+  ApprovalTrendsChart,
+  ApprovalTrendTooltipCard,
+} from './approval-trends-chart';
 
 export function ApprovalTrendsSection() {
   const { t, richT } = useT();
   const [selectedType, setSelectedType] = useState<ProjectTypeFilter>('all');
-  const [days, setDays] = useState<TrendRange>(30);
-  const [granularity, setGranularity] = useState<TrendGranularityParam>('auto');
-  const [metric, setMetric] = useState<TrendMetric>('approvedCount');
+  const { days, granularity, updateDays, updateGranularity } = useTrendRangeState(30);
+  const [metric, setMetric] = useState<ApprovalTrendMetric>('approvedCount');
 
-  const isDailyAllowed = days !== 'all' && days <= 180;
-  const isWeeklyAllowed = days !== 'all' && days <= 365;
   const trends = useInsightsApprovalTrends(selectedType, days, granularity);
-  const rangeOptions = DAY_RANGE_OPTIONS.map((value) => ({
-    value: String(value),
-    label: value === 'all' ? t('insights.approvalTrends.range.all') : t(`insights.approvalTrends.range.${value}d`),
-  }));
-  const granularityOptions = GRANULARITY_OPTIONS.map((value) => ({
-    value,
-    label: t(`insights.approvalTrends.granularity.${value}`),
-    disabled: (value === 'day' && !isDailyAllowed) || (value === 'week' && !isWeeklyAllowed),
-  }));
 
-  const chartPoints = useMemo<ChartPoint[]>(
+  const chartPoints = useMemo<ApprovalTrendChartPoint[]>(
     () =>
-      trends.points.map((point, index) => {
-        const date = new Date(`${point.day}T00:00:00Z`);
-        const label =
-          trends.granularity === 'month'
-            ? date.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
-            : formatShortDayLabel(point.day);
-        return {
-          ...point,
-          label,
-          isCurrent: index === trends.points.length - 1,
-          mod: point.byType?.mod ?? 0,
-          modpack: point.byType?.modpack ?? 0,
-          resourcepack: point.byType?.resourcepack ?? 0,
-          shader: point.byType?.shader ?? 0,
-          plugin: point.byType?.plugin ?? 0,
-          datapack: point.byType?.datapack ?? 0,
-        };
-      }),
+      trends.points.map((point, index) => ({
+        ...point,
+        label: formatTrendBucketLabel(point.day, trends.granularity),
+        isCurrent: index === trends.points.length - 1,
+        mod: point.byType?.mod ?? 0,
+        modpack: point.byType?.modpack ?? 0,
+        resourcepack: point.byType?.resourcepack ?? 0,
+        shader: point.byType?.shader ?? 0,
+        plugin: point.byType?.plugin ?? 0,
+        datapack: point.byType?.datapack ?? 0,
+      })),
     [trends.points, trends.granularity]
   );
 
@@ -136,15 +82,13 @@ export function ApprovalTrendsSection() {
   };
 
   const typeLabel = selectedType === 'all' ? t('label.projects') : t(`categories.${selectedType}`).toLowerCase();
-  const isMedian = metric === 'medianMs';
   const showMultiTypeLines = selectedType === 'all' && metric === 'approvedCount';
   const coveragePoint = trends.coverageBucket
     ? (chartPoints.find((point) => point.day === trends.coverageBucket) ?? null)
     : null;
-  const coverageDateLabel = trends.coverageStart ? formatFullDayLabel(trends.coverageStart) : null;
+  const coverageDateLabel = trends.coverageStart ? formatFullUtcDate(trends.coverageStart) : null;
   const aiPolicyPoint = useMemo(() => {
-    const targetDay =
-      trends.granularity === 'month' ? '2026-08-01' : trends.granularity === 'week' ? '2026-08-10' : '2026-08-13';
+    const targetDay = getAiPolicyTargetDate(trends.granularity);
     return chartPoints.find((point) => point.day === targetDay) ?? null;
   }, [chartPoints, trends.granularity]);
 
@@ -161,7 +105,7 @@ export function ApprovalTrendsSection() {
     const rangeLabel =
       trends.granularity === 'month'
         ? `${first.label} – ${last.label}`
-        : `${formatFullDayLabel(first.day)} – ${formatFullDayLabel(last.day)}`;
+        : `${formatFullUtcDate(first.day)} – ${formatFullUtcDate(last.day)}`;
     const unitKey =
       trends.granularity === 'month'
         ? 'insights.trends.selection.unitMonth'
@@ -206,49 +150,6 @@ export function ApprovalTrendsSection() {
       ]),
     };
   }, [chartPoints, days, selectedType]);
-
-  function renderPointTooltipCard(point: ChartPoint) {
-    const activeTypes = showMultiTypeLines
-      ? BASE_PROJECT_TYPES.filter((type) => point[type] > 0).sort((a, b) => point[b] - point[a])
-      : [];
-
-    const baseTitle =
-      trends.granularity === 'week'
-        ? t('insights.trends.weekOf', { date: formatFullDayLabel(point.day) })
-        : trends.granularity === 'month'
-          ? point.label
-          : formatFullDayLabel(point.day);
-    const title = `${baseTitle}${point.isCurrent ? ` (${t('insights.creation.inProgress')})` : ''}`;
-
-    return (
-      <ChartTooltipCard title={title}>
-        <ChartTooltipRow
-          label={t('insights.approvalTrends.tooltip.median')}
-          value={point.medianMs !== null ? formatDurationMs(point.medianMs, true) : '—'}
-          color={isMedian ? 'var(--color-medianMs)' : undefined}
-          numeric
-        />
-        <div className="my-1 border-t border-border" />
-        <ChartTooltipRow
-          label={showMultiTypeLines ? t('categories.all') : t('insights.approvalTrends.tooltip.count')}
-          value={formatFullNumber(point.approvedCount)}
-          color={showMultiTypeLines ? 'var(--foreground)' : isMedian ? undefined : 'var(--color-approvedCount)'}
-          dashed={showMultiTypeLines}
-          numeric
-        />
-        {activeTypes.length > 0 && <div className="my-1 border-t border-border" />}
-        {activeTypes.map((type) => (
-          <ChartTooltipRow
-            key={type}
-            label={t(`categories.${type}`)}
-            value={formatFullNumber(point[type])}
-            color={PROJECT_TYPE_COLORS[type]}
-            numeric
-          />
-        ))}
-      </ChartTooltipCard>
-    );
-  }
 
   return (
     <section id="approval-trends" className="scroll-mt-20 space-y-4">
@@ -295,62 +196,18 @@ export function ApprovalTrendsSection() {
             </Button>
           </div>
 
-          <Select
-            modal={false}
-            value={granularity}
-            items={granularityOptions}
-            onValueChange={(value) => {
-              if (value) {
-                setGranularity(value as TrendGranularityParam);
-                clearSelection();
-              }
+          <TrendRangeControls
+            days={days}
+            granularity={granularity}
+            onDaysChange={(nextDays) => {
+              updateDays(nextDays);
+              clearSelection();
             }}
-          >
-            <SelectTrigger
-              aria-label={t('aria.trendGranularity')}
-              label={t('label.interval')}
-              className="w-full sm:w-40"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="start" alignItemWithTrigger={false}>
-              {granularityOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select
-            modal={false}
-            value={String(days)}
-            items={rangeOptions}
-            onValueChange={(value) => {
-              if (value) {
-                const nextDays = value === 'all' ? 'all' : (Number(value) as TrendRange);
-                setDays(nextDays);
-                if (
-                  (granularity === 'day' && (nextDays === 'all' || nextDays > 180)) ||
-                  (granularity === 'week' && (nextDays === 'all' || nextDays > 365))
-                ) {
-                  setGranularity('auto');
-                }
-                clearSelection();
-              }
+            onGranularityChange={(nextGranularity) => {
+              updateGranularity(nextGranularity);
+              clearSelection();
             }}
-          >
-            <SelectTrigger aria-label={t('aria.timeRange')} label={t('label.range')} className="w-full sm:w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="start" alignItemWithTrigger={false}>
-              {rangeOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          />
         </div>
       </div>
 
@@ -446,196 +303,27 @@ export function ApprovalTrendsSection() {
           <div ref={chartWrapperRef} className={cn('relative', isDragging && 'select-none')}>
             {pinned && (
               <PinnedChartTooltip left={pinned.left} top={pinned.top} onUnpin={clearPinned}>
-                {renderPointTooltipCard(pinned.point)}
+                <ApprovalTrendTooltipCard
+                  point={pinned.point}
+                  granularity={trends.granularity}
+                  metric={metric}
+                  showMultiTypeLines={showMultiTypeLines}
+                />
               </PinnedChartTooltip>
             )}
-            <ChartContainer config={APPROVAL_TRENDS_CONFIG} className="h-[260px] w-full">
-              {showMultiTypeLines ? (
-                <LineChart
-                  data={chartPoints}
-                  margin={{ top: 22, right: 16, left: 4, bottom: 4 }}
-                  onMouseDown={handleMouseDown}
-                  onMouseMove={handleMouseMove}
-                  onClick={onChartClick}
-                >
-                  <CartesianGrid vertical={false} />
-                  <XAxis dataKey="label" tickLine={false} axisLine={false} tick={CHART_AXIS_TICK} minTickGap={24} />
-                  <YAxis
-                    tickLine={false}
-                    axisLine={false}
-                    width={44}
-                    tick={CHART_AXIS_TICK}
-                    tickFormatter={(value) => formatCompactNumber(Number(value))}
-                  />
-                  {coveragePoint && (
-                    <ReferenceLine
-                      x={coveragePoint.label}
-                      stroke="var(--muted-foreground)"
-                      strokeDasharray="4 4"
-                      strokeOpacity={0.75}
-                    />
-                  )}
-                  {aiPolicyPoint && (
-                    <ReferenceLine
-                      x={aiPolicyPoint.label}
-                      stroke={MILESTONE_LINE_COLOR}
-                      strokeDasharray="3 3"
-                      strokeOpacity={0.85}
-                      label={
-                        <MilestoneLabel
-                          title={t('insights.milestones.aiPolicy')}
-                          subtitle={t(
-                            trends.granularity === 'day'
-                              ? 'insights.milestones.aiPolicyExactDate'
-                              : 'insights.milestones.aiPolicyDate'
-                          )}
-                        />
-                      }
-                    />
-                  )}
-                  {highlightBounds && (
-                    <ReferenceArea
-                      x1={highlightBounds.x1}
-                      x2={highlightBounds.x2}
-                      fill="var(--primary)"
-                      fillOpacity={0.12}
-                      stroke="var(--primary)"
-                      strokeOpacity={0.35}
-                      ifOverflow="extendDomain"
-                    />
-                  )}
-                  {pinned && (
-                    <ReferenceLine
-                      x={pinned.label}
-                      stroke="var(--foreground)"
-                      strokeDasharray="4 4"
-                      strokeOpacity={0.7}
-                    />
-                  )}
-                  <ChartTooltip
-                    cursor={CHART_TOOLTIP_CURSOR}
-                    content={({ active, payload }) => {
-                      if (!active || !payload?.length) {
-                        return null;
-                      }
-                      const point = payload[0]?.payload as ChartPoint | undefined;
-                      return point ? renderPointTooltipCard(point) : null;
-                    }}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="approvedCount"
-                    stroke="var(--foreground)"
-                    strokeWidth={2}
-                    strokeDasharray="4 4"
-                    dot={false}
-                    activeDot={{ r: 4 }}
-                  />
-                  {BASE_PROJECT_TYPES.map((type) => (
-                    <Line
-                      key={type}
-                      type="monotone"
-                      dataKey={type}
-                      stroke={PROJECT_TYPE_COLORS[type]}
-                      strokeWidth={1.75}
-                      dot={false}
-                      activeDot={{ r: 4 }}
-                    />
-                  ))}
-                </LineChart>
-              ) : (
-                <AreaChart
-                  data={chartPoints}
-                  margin={{ top: 22, right: 16, left: 4, bottom: 4 }}
-                  onMouseDown={handleMouseDown}
-                  onMouseMove={handleMouseMove}
-                  onClick={onChartClick}
-                >
-                  <defs>
-                    <linearGradient id="approvalTrendsFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={`var(--color-${metric})`} stopOpacity={0.3} />
-                      <stop offset="95%" stopColor={`var(--color-${metric})`} stopOpacity={0.02} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid vertical={false} />
-                  <XAxis dataKey="label" tickLine={false} axisLine={false} tick={CHART_AXIS_TICK} minTickGap={24} />
-                  <YAxis
-                    tickLine={false}
-                    axisLine={false}
-                    width={isMedian ? 56 : 44}
-                    tick={CHART_AXIS_TICK}
-                    tickFormatter={(value) =>
-                      isMedian ? formatDurationMs(Number(value), true) : formatCompactNumber(Number(value))
-                    }
-                  />
-                  {coveragePoint && (
-                    <ReferenceLine
-                      x={coveragePoint.label}
-                      stroke="var(--muted-foreground)"
-                      strokeDasharray="4 4"
-                      strokeOpacity={0.75}
-                    />
-                  )}
-                  {aiPolicyPoint && (
-                    <ReferenceLine
-                      x={aiPolicyPoint.label}
-                      stroke={MILESTONE_LINE_COLOR}
-                      strokeDasharray="3 3"
-                      strokeOpacity={0.85}
-                      label={
-                        <MilestoneLabel
-                          title={t('insights.milestones.aiPolicy')}
-                          subtitle={t(
-                            trends.granularity === 'day'
-                              ? 'insights.milestones.aiPolicyExactDate'
-                              : 'insights.milestones.aiPolicyDate'
-                          )}
-                        />
-                      }
-                    />
-                  )}
-                  {highlightBounds && (
-                    <ReferenceArea
-                      x1={highlightBounds.x1}
-                      x2={highlightBounds.x2}
-                      fill="var(--primary)"
-                      fillOpacity={0.12}
-                      stroke="var(--primary)"
-                      strokeOpacity={0.35}
-                      ifOverflow="extendDomain"
-                    />
-                  )}
-                  {pinned && (
-                    <ReferenceLine
-                      x={pinned.label}
-                      stroke="var(--foreground)"
-                      strokeDasharray="4 4"
-                      strokeOpacity={0.7}
-                    />
-                  )}
-                  <ChartTooltip
-                    cursor={CHART_TOOLTIP_CURSOR}
-                    content={({ active, payload }) => {
-                      if (!active || !payload?.length) {
-                        return null;
-                      }
-                      const point = payload[0]?.payload as ChartPoint | undefined;
-                      return point ? renderPointTooltipCard(point) : null;
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey={metric}
-                    stroke={`var(--color-${metric})`}
-                    strokeWidth={2}
-                    fill="url(#approvalTrendsFill)"
-                    connectNulls={isMedian}
-                    dot={false}
-                    activeDot={{ r: 5 }}
-                  />
-                </AreaChart>
-              )}
-            </ChartContainer>
+            <ApprovalTrendsChart
+              chartPoints={chartPoints}
+              granularity={trends.granularity}
+              metric={metric}
+              showMultiTypeLines={showMultiTypeLines}
+              coveragePoint={coveragePoint}
+              aiPolicyPoint={aiPolicyPoint}
+              highlightBounds={highlightBounds}
+              pinnedLabel={pinned?.label ?? null}
+              onMouseDown={handleMouseDown}
+              onMouseMove={handleMouseMove}
+              onClick={onChartClick}
+            />
           </div>
         </ChartPanel>
       )}

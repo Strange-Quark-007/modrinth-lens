@@ -6,7 +6,7 @@ import { ChartPanel } from '@/components/charts/chart-panel';
 import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useInsightsApprovalDelayByType } from '@/hooks/modrinth/usePublicationTimes';
+import { useInsightsApprovalDelayByType } from '@/hooks/modrinth/useInsightsApi';
 import { useT } from '@/i18n/utils';
 import type { CsvExportConfig } from '@/lib/csv';
 import { formatDurationMs } from '@/lib/format';
@@ -86,7 +86,7 @@ export function ApprovalDelayByTypeSection() {
               }
             }}
           >
-            <SelectTrigger aria-label={t('aria.approvalWindow')} label={t('label.window')} className="w-full sm:w-44">
+            <SelectTrigger aria-label={t('aria.approvalWindow')} label={t('label.window')} className="w-full sm:w-52">
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="start" alignItemWithTrigger={false}>

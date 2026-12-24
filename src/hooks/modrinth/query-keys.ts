@@ -52,7 +52,7 @@ export const modrinthKeys = {
   clientNowHourly: () => ['client-now-hourly'] as const,
 
   hourlyBucket: (offsetSeconds: number) => key('hourly-bucket', offsetSeconds),
-  lifecycleBuckets: () => key('lifecycle-buckets'),
+  overviewBuckets: () => key('overview-buckets'),
   activityBuckets: () => key('activity-buckets'),
   activityBucketProjects: (type: string, bucket: string) => key('activity-bucket-projects', type, bucket),
   currentUtc: () => key('current-utc-ym'),

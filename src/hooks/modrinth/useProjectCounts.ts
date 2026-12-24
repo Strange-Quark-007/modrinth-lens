@@ -15,7 +15,7 @@ import {
 } from './client';
 import { modrinthKeys } from './query-keys';
 
-interface LifecycleBuckets {
+interface OverviewTimeBuckets {
   sevenDaysAgo: number;
   fourteenDaysAgo: number;
   thirtyDaysAgo: number;
@@ -23,13 +23,13 @@ interface LifecycleBuckets {
 }
 
 /**
- * Query catalog lifecycle counts for the last week, month, and year.
+ * Query catalog overview counts for the last week, month, and year.
  *
  * Bucket timestamps are floored to the current hour so query keys stay stable.
  */
-export function useModrinthLifecycleCounts() {
-  const { data: buckets } = useQuery<LifecycleBuckets>({
-    queryKey: modrinthKeys.lifecycleBuckets(),
+export function useModrinthOverviewCounts() {
+  const { data: buckets } = useQuery<OverviewTimeBuckets>({
+    queryKey: modrinthKeys.overviewBuckets(),
     queryFn: () => {
       const now = Date.now();
       return {

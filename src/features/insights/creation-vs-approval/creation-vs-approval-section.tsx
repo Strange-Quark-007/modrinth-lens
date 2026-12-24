@@ -18,19 +18,20 @@ import { Heading } from '@/components/typography/heading';
 import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
 import { type ChartConfig, ChartContainer, ChartTooltip } from '@/components/ui/chart';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { CreationVsApprovalPoint, TrendGranularityParam } from '@/db/types';
+import type { CreationVsApprovalPoint } from '@/db/types';
+import {
+  formatFullUtcDate,
+  formatTrendBucketLabel,
+  getAiPolicyTargetDate,
+  TrendRangeControls,
+  useTrendRangeState,
+} from '@/features/insights/shared/trend-controls';
 import { PROJECT_TYPE_FILTERS } from '@/hooks/modrinth/client';
-import { useInsightsCreationVsApproval } from '@/hooks/modrinth/usePublicationTimes';
+import { useInsightsCreationVsApproval } from '@/hooks/modrinth/useInsightsApi';
 import { useT } from '@/i18n/utils';
 import type { CsvExportConfig } from '@/lib/csv';
 import { formatCompactNumber, formatFullNumber } from '@/lib/format';
 import type { ProjectTypeFilter } from '@/types/types';
-
-type TrendRange = (typeof DAY_RANGE_OPTIONS)[number];
-
-const DAY_RANGE_OPTIONS = [14, 30, 60, 90, 180, 365, 730, 'all'] as const;
-const GRANULARITY_OPTIONS: readonly TrendGranularityParam[] = ['auto', 'day', 'week', 'month'] as const;
 
 const CHART_CONFIG = {
   createdCount: {
@@ -48,49 +49,20 @@ interface ChartPoint extends CreationVsApprovalPoint {
   isCurrent: boolean;
 }
 
-function formatShortDate(isoDate: string): string {
-  const date = new Date(`${isoDate}T00:00:00Z`);
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-}
-
-function formatFullDate(isoDate: string): string {
-  const date = new Date(`${isoDate}T00:00:00Z`);
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-}
-
 export function CreationVsApprovalSection() {
   const { t, richT } = useT();
   const [selectedType, setSelectedType] = useState<ProjectTypeFilter>('all');
-  const [days, setDays] = useState<TrendRange>(30);
-  const [granularity, setGranularity] = useState<TrendGranularityParam>('auto');
+  const { days, granularity, updateDays, updateGranularity } = useTrendRangeState(30);
 
-  const isDailyAllowed = days !== 'all' && days <= 180;
-  const isWeeklyAllowed = days !== 'all' && days <= 365;
   const query = useInsightsCreationVsApproval(selectedType, days, granularity);
-  const rangeOptions = DAY_RANGE_OPTIONS.map((value) => ({
-    value: String(value),
-    label: value === 'all' ? t('insights.approvalTrends.range.all') : t(`insights.approvalTrends.range.${value}d`),
-  }));
-  const granularityOptions = GRANULARITY_OPTIONS.map((value) => ({
-    value,
-    label: t(`insights.approvalTrends.granularity.${value}`),
-    disabled: (value === 'day' && !isDailyAllowed) || (value === 'week' && !isWeeklyAllowed),
-  }));
 
   const chartPoints = useMemo<ChartPoint[]>(
     () =>
-      query.points.map((point, index) => {
-        const date = new Date(`${point.date}T00:00:00Z`);
-        const label =
-          query.granularity === 'month'
-            ? date.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
-            : formatShortDate(point.date);
-        return {
-          ...point,
-          label,
-          isCurrent: index === query.points.length - 1,
-        };
-      }),
+      query.points.map((point, index) => ({
+        ...point,
+        label: formatTrendBucketLabel(point.date, query.granularity),
+        isCurrent: index === query.points.length - 1,
+      })),
     [query.points, query.granularity]
   );
 
@@ -115,10 +87,9 @@ export function CreationVsApprovalSection() {
   const coveragePoint = query.coverageBucket
     ? (chartPoints.find((point) => point.date === query.coverageBucket) ?? null)
     : null;
-  const coverageDateLabel = query.coverageStart ? formatFullDate(query.coverageStart) : null;
+  const coverageDateLabel = query.coverageStart ? formatFullUtcDate(query.coverageStart) : null;
   const aiPolicyPoint = useMemo(() => {
-    const targetDate =
-      query.granularity === 'month' ? '2026-08-01' : query.granularity === 'week' ? '2026-08-10' : '2026-08-13';
+    const targetDate = getAiPolicyTargetDate(query.granularity);
     return chartPoints.find((point) => point.date === targetDate) ?? null;
   }, [chartPoints, query.granularity]);
   const typeLabel = selectedType === 'all' ? t('label.projects') : t(`categories.${selectedType}`).toLowerCase();
@@ -134,7 +105,7 @@ export function CreationVsApprovalSection() {
     const rangeLabel =
       query.granularity === 'month'
         ? `${first.label} – ${last.label}`
-        : `${formatFullDate(first.date)} – ${formatFullDate(last.date)}`;
+        : `${formatFullUtcDate(first.date)} – ${formatFullUtcDate(last.date)}`;
     const unitKey =
       query.granularity === 'month'
         ? 'insights.trends.selection.unitMonth'
@@ -165,10 +136,10 @@ export function CreationVsApprovalSection() {
   function renderPointTooltipCard(point: ChartPoint) {
     const baseTitle =
       query.granularity === 'week'
-        ? t('insights.trends.weekOf', { date: formatFullDate(point.date) })
+        ? t('insights.trends.weekOf', { date: formatFullUtcDate(point.date) })
         : query.granularity === 'month'
           ? point.label
-          : formatFullDate(point.date);
+          : formatFullUtcDate(point.date);
     const title = `${baseTitle}${point.isCurrent ? ` (${t('insights.creation.inProgress')})` : ''}`;
     return (
       <ChartTooltipCard title={title}>
@@ -215,62 +186,18 @@ export function CreationVsApprovalSection() {
         <CategoryPills options={PROJECT_TYPE_FILTERS} selected={selectedType} onSelect={setSelectedType} />
 
         <div className="flex flex-wrap items-center gap-2">
-          <Select
-            modal={false}
-            value={granularity}
-            items={granularityOptions}
-            onValueChange={(value) => {
-              if (value) {
-                setGranularity(value as TrendGranularityParam);
-                clearSelection();
-              }
+          <TrendRangeControls
+            days={days}
+            granularity={granularity}
+            onDaysChange={(nextDays) => {
+              updateDays(nextDays);
+              clearSelection();
             }}
-          >
-            <SelectTrigger
-              aria-label={t('aria.trendGranularity')}
-              label={t('label.interval')}
-              className="w-full sm:w-40"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="start" alignItemWithTrigger={false}>
-              {granularityOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select
-            modal={false}
-            value={String(days)}
-            items={rangeOptions}
-            onValueChange={(value) => {
-              if (value) {
-                const nextDays = value === 'all' ? 'all' : (Number(value) as TrendRange);
-                setDays(nextDays);
-                if (
-                  (granularity === 'day' && (nextDays === 'all' || nextDays > 180)) ||
-                  (granularity === 'week' && (nextDays === 'all' || nextDays > 365))
-                ) {
-                  setGranularity('auto');
-                }
-                clearSelection();
-              }
+            onGranularityChange={(nextGranularity) => {
+              updateGranularity(nextGranularity);
+              clearSelection();
             }}
-          >
-            <SelectTrigger aria-label={t('aria.timeRange')} label={t('label.range')} className="w-full sm:w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="start" alignItemWithTrigger={false}>
-              {rangeOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          />
         </div>
       </div>
 

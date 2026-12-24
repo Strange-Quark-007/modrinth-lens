@@ -7,7 +7,7 @@ import { Heading } from '@/components/typography/heading';
 import { Text } from '@/components/typography/text';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { BASE_PROJECT_TYPES, PROJECT_TYPE_FILTERS } from '@/hooks/modrinth/client';
-import { useInsightsPublicationBucket, useInsightsPublicationTimes } from '@/hooks/modrinth/usePublicationTimes';
+import { useInsightsPublicationBucket, useInsightsPublicationTimes } from '@/hooks/modrinth/useInsightsApi';
 import { useT } from '@/i18n/utils';
 import type { CsvExportConfig } from '@/lib/csv';
 import type { ProjectTypeFilter, PublicationDelayBuckets } from '@/types/types';
