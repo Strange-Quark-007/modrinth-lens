@@ -1,19 +1,25 @@
 'use client';
 
+import { cn } from 'cn';
 import { useMemo, useState } from 'react';
-import { CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from 'recharts';
+import { CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, XAxis, YAxis } from 'recharts';
 
 import { CHART_AXIS_TICK, CHART_TOOLTIP_CURSOR, ChartPanel } from '@/components/charts/chart-panel';
+import { ChartRangeSelectionBar, useChartRangeSelection } from '@/components/charts/chart-range-selection';
 import { ChartTooltipCard, ChartTooltipRow } from '@/components/charts/chart-tooltip';
 import { MILESTONE_LINE_COLOR, MilestoneLabel } from '@/components/charts/milestone-label';
-import { PinnedChartTooltip, usePinnedChartPoint } from '@/components/charts/pinned-chart-tooltip';
+import {
+  type ChartClickState,
+  PinnedChartTooltip,
+  usePinnedChartPoint,
+} from '@/components/charts/pinned-chart-tooltip';
 import { CategoryPills } from '@/components/filters/category-pills';
 import { Heading } from '@/components/typography/heading';
 import { NumberTooltip } from '@/components/typography/number-tooltip';
 import { Text } from '@/components/typography/text';
 import { type ChartConfig, ChartContainer, ChartTooltip } from '@/components/ui/chart';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { CreationVsApprovalPoint } from '@/db/types';
+import type { CreationVsApprovalPoint, TrendGranularityParam } from '@/db/types';
 import { PROJECT_TYPE_FILTERS } from '@/hooks/modrinth/client';
 import { useInsightsCreationVsApproval } from '@/hooks/modrinth/usePublicationTimes';
 import { useT } from '@/i18n/utils';
@@ -24,6 +30,7 @@ import type { ProjectTypeFilter } from '@/types/types';
 type TrendRange = (typeof DAY_RANGE_OPTIONS)[number];
 
 const DAY_RANGE_OPTIONS = [14, 30, 60, 90, 180, 365, 730, 'all'] as const;
+const GRANULARITY_OPTIONS: readonly TrendGranularityParam[] = ['auto', 'day', 'week', 'month'] as const;
 
 const CHART_CONFIG = {
   createdCount: {
@@ -55,11 +62,19 @@ export function CreationVsApprovalSection() {
   const { t, richT } = useT();
   const [selectedType, setSelectedType] = useState<ProjectTypeFilter>('all');
   const [days, setDays] = useState<TrendRange>(30);
+  const [granularity, setGranularity] = useState<TrendGranularityParam>('auto');
 
-  const query = useInsightsCreationVsApproval(selectedType, days);
+  const isDailyAllowed = days !== 'all' && days <= 180;
+  const isWeeklyAllowed = days !== 'all' && days <= 365;
+  const query = useInsightsCreationVsApproval(selectedType, days, granularity);
   const rangeOptions = DAY_RANGE_OPTIONS.map((value) => ({
     value: String(value),
     label: value === 'all' ? t('insights.approvalTrends.range.all') : t(`insights.approvalTrends.range.${value}d`),
+  }));
+  const granularityOptions = GRANULARITY_OPTIONS.map((value) => ({
+    value,
+    label: t(`insights.approvalTrends.granularity.${value}`),
+    disabled: (value === 'day' && !isDailyAllowed) || (value === 'week' && !isWeeklyAllowed),
   }));
 
   const chartPoints = useMemo<ChartPoint[]>(
@@ -80,16 +95,60 @@ export function CreationVsApprovalSection() {
   );
 
   const { chartWrapperRef, pinned, handleChartClick, clearPinned } = usePinnedChartPoint(chartPoints);
+  const {
+    isDragging,
+    highlightBounds,
+    selectedSlice,
+    handleMouseDown,
+    handleMouseMove,
+    consumeSuppressedClick,
+    clearSelection,
+  } = useChartRangeSelection(chartPoints, clearPinned);
+
+  const onChartClick = (state: ChartClickState | null) => {
+    if (consumeSuppressedClick()) {
+      return;
+    }
+    handleChartClick(state);
+  };
 
   const coveragePoint = query.coverageBucket
     ? (chartPoints.find((point) => point.date === query.coverageBucket) ?? null)
     : null;
   const coverageDateLabel = query.coverageStart ? formatFullDate(query.coverageStart) : null;
   const aiPolicyPoint = useMemo(() => {
-    const targetDate = query.granularity === 'month' ? '2026-08-01' : '2026-08-13';
+    const targetDate =
+      query.granularity === 'month' ? '2026-08-01' : query.granularity === 'week' ? '2026-08-10' : '2026-08-13';
     return chartPoints.find((point) => point.date === targetDate) ?? null;
   }, [chartPoints, query.granularity]);
   const typeLabel = selectedType === 'all' ? t('label.projects') : t(`categories.${selectedType}`).toLowerCase();
+
+  const selectionSummary = useMemo(() => {
+    if (!selectedSlice || selectedSlice.points.length === 0) {
+      return null;
+    }
+    const first = selectedSlice.points[0]!;
+    const last = selectedSlice.points[selectedSlice.points.length - 1]!;
+    const createdSum = selectedSlice.points.reduce((sum, p) => sum + p.createdCount, 0);
+    const approvedSum = selectedSlice.points.reduce((sum, p) => sum + p.approvedCount, 0);
+    const rangeLabel =
+      query.granularity === 'month'
+        ? `${first.label} – ${last.label}`
+        : `${formatFullDate(first.date)} – ${formatFullDate(last.date)}`;
+    const unitKey =
+      query.granularity === 'month'
+        ? 'insights.trends.selection.unitMonth'
+        : query.granularity === 'week'
+          ? 'insights.trends.selection.unitWeek'
+          : 'insights.trends.selection.unitDay';
+    const count = selectedSlice.points.length;
+    return {
+      rangeLabel,
+      bucketLabel: t('insights.trends.selection.buckets', { count, unit: t(unitKey, { count }) }),
+      createdSum,
+      approvedSum,
+    };
+  }, [query.granularity, selectedSlice, t]);
 
   const exportCsv: CsvExportConfig = {
     filename: `created-vs-approved-${selectedType}-${days === 'all' ? 'all' : `${days}d`}.csv`,
@@ -104,7 +163,13 @@ export function CreationVsApprovalSection() {
   };
 
   function renderPointTooltipCard(point: ChartPoint) {
-    const title = `${point.label}${point.isCurrent ? ` (${t('insights.creation.inProgress')})` : ''}`;
+    const baseTitle =
+      query.granularity === 'week'
+        ? t('insights.trends.weekOf', { date: formatFullDate(point.date) })
+        : query.granularity === 'month'
+          ? point.label
+          : formatFullDate(point.date);
+    const title = `${baseTitle}${point.isCurrent ? ` (${t('insights.creation.inProgress')})` : ''}`;
     return (
       <ChartTooltipCard title={title}>
         <ChartTooltipRow
@@ -149,27 +214,64 @@ export function CreationVsApprovalSection() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <CategoryPills options={PROJECT_TYPE_FILTERS} selected={selectedType} onSelect={setSelectedType} />
 
-        <Select
-          modal={false}
-          value={String(days)}
-          items={rangeOptions}
-          onValueChange={(value) => {
-            if (value) {
-              setDays(value === 'all' ? 'all' : (Number(value) as TrendRange));
-            }
-          }}
-        >
-          <SelectTrigger aria-label={t('aria.timeRange')} label={t('label.range')} className="w-full sm:w-48">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent align="start" alignItemWithTrigger={false}>
-            {rangeOptions.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            modal={false}
+            value={granularity}
+            items={granularityOptions}
+            onValueChange={(value) => {
+              if (value) {
+                setGranularity(value as TrendGranularityParam);
+                clearSelection();
+              }
+            }}
+          >
+            <SelectTrigger
+              aria-label={t('aria.trendGranularity')}
+              label={t('label.interval')}
+              className="w-full sm:w-40"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="start" alignItemWithTrigger={false}>
+              {granularityOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select
+            modal={false}
+            value={String(days)}
+            items={rangeOptions}
+            onValueChange={(value) => {
+              if (value) {
+                const nextDays = value === 'all' ? 'all' : (Number(value) as TrendRange);
+                setDays(nextDays);
+                if (
+                  (granularity === 'day' && (nextDays === 'all' || nextDays > 180)) ||
+                  (granularity === 'week' && (nextDays === 'all' || nextDays > 365))
+                ) {
+                  setGranularity('auto');
+                }
+                clearSelection();
+              }
+            }}
+          >
+            <SelectTrigger aria-label={t('aria.timeRange')} label={t('label.range')} className="w-full sm:w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="start" alignItemWithTrigger={false}>
+              {rangeOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {query.error ? (
@@ -220,15 +322,32 @@ export function CreationVsApprovalSection() {
                   </span>
                 )}
               </div>
-              {coveragePoint && coverageDateLabel && (
-                <Text variant="small" muted className="block text-xs">
-                  {t('insights.creationVsApproval.coverageNote', { date: coverageDateLabel, type: typeLabel })}
-                </Text>
-              )}
+              <Text variant="small" muted className="block text-xs">
+                {coveragePoint && coverageDateLabel
+                  ? `${t('insights.creationVsApproval.coverageNote', { date: coverageDateLabel, type: typeLabel })} `
+                  : ''}
+                {t('insights.trends.interactionHint')}
+              </Text>
             </div>
           }
         >
-          <div ref={chartWrapperRef} className="relative">
+          {selectionSummary && (
+            <ChartRangeSelectionBar
+              rangeLabel={selectionSummary.rangeLabel}
+              bucketLabel={selectionSummary.bucketLabel}
+              onClear={clearSelection}
+            >
+              <span>
+                <span className="text-muted-foreground">{t('insights.trends.selection.created')}: </span>
+                <span className="font-semibold text-foreground">{formatFullNumber(selectionSummary.createdSum)}</span>
+              </span>
+              <span>
+                <span className="text-muted-foreground">{t('insights.trends.selection.approved')}: </span>
+                <span className="font-semibold text-foreground">{formatFullNumber(selectionSummary.approvedSum)}</span>
+              </span>
+            </ChartRangeSelectionBar>
+          )}
+          <div ref={chartWrapperRef} className={cn('relative', isDragging && 'select-none')}>
             {pinned && (
               <PinnedChartTooltip left={pinned.left} top={pinned.top} onUnpin={clearPinned}>
                 {renderPointTooltipCard(pinned.point)}
@@ -238,7 +357,9 @@ export function CreationVsApprovalSection() {
               <LineChart
                 data={chartPoints}
                 margin={{ top: 22, right: 16, left: 4, bottom: 4 }}
-                onClick={handleChartClick}
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onClick={onChartClick}
               >
                 <CartesianGrid vertical={false} />
                 <XAxis dataKey="label" tickLine={false} axisLine={false} tick={CHART_AXIS_TICK} minTickGap={24} />
@@ -273,6 +394,17 @@ export function CreationVsApprovalSection() {
                         )}
                       />
                     }
+                  />
+                )}
+                {highlightBounds && (
+                  <ReferenceArea
+                    x1={highlightBounds.x1}
+                    x2={highlightBounds.x2}
+                    fill="var(--primary)"
+                    fillOpacity={0.12}
+                    stroke="var(--primary)"
+                    strokeOpacity={0.35}
+                    ifOverflow="extendDomain"
                   />
                 )}
                 {pinned && (

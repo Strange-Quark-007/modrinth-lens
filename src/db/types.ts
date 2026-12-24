@@ -90,9 +90,12 @@ export interface DailyApprovalTrendPoint {
   byType?: Record<string, number>;
 }
 
+export type TrendGranularity = 'day' | 'week' | 'month';
+export type TrendGranularityParam = 'auto' | TrendGranularity;
+
 export interface ApprovalTrendsApiResponse {
   points: DailyApprovalTrendPoint[];
-  granularity: 'day' | 'month';
+  granularity: TrendGranularity;
   coverageStart: string | null;
   coverageBucket: string | null;
   totalApproved: number;
@@ -107,7 +110,7 @@ export interface CreationVsApprovalPoint {
 
 export interface CreationVsApprovalApiResponse {
   points: CreationVsApprovalPoint[];
-  granularity: 'day' | 'month';
+  granularity: TrendGranularity;
   coverageStart: string | null;
   coverageBucket: string | null;
   totalCreated: number;

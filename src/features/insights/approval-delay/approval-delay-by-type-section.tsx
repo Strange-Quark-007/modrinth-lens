@@ -22,7 +22,7 @@ import { ApprovalDelayChart, type ApprovalDelayDatum } from './approval-delay-ch
 
 export function ApprovalDelayByTypeSection() {
   const { t } = useT();
-  const [sampleSize, setSampleSize] = useState<number>(50);
+  const [sampleSize, setSampleSize] = useState<number>(500);
   const [windowDays, setWindowDays] = useState<ApprovalWindow>('all');
   const tracker = useInsightsApprovalDelayByType(sampleSize, windowDays);
   const sampleOptions = APPROVAL_DELAY_SAMPLE_SIZES.map((value) => ({

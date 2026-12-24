@@ -11,6 +11,8 @@ import type {
   DailyApprovalTrendPoint,
   PublicationSummaryProject,
   PublicationTimesApiResponse,
+  TrendGranularity,
+  TrendGranularityParam,
 } from './types';
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
@@ -289,10 +291,36 @@ export async function getApprovalDelayByType(
   return { items, dataUpdatedAt };
 }
 
+/** Resolve automatic or requested trend granularity with safe bounds for daily series. */
+function resolveTrendGranularity(
+  clampedDays: number | null,
+  requested: TrendGranularityParam = 'auto'
+): TrendGranularity {
+  if (requested === 'day') {
+    if (clampedDays !== null && clampedDays <= 180) {
+      return 'day';
+    }
+    return clampedDays !== null && clampedDays <= 365 ? 'week' : 'month';
+  }
+  if (requested === 'week') {
+    return clampedDays !== null && clampedDays <= 365 ? 'week' : 'month';
+  }
+  if (requested === 'month') {
+    return 'month';
+  }
+  if (clampedDays !== null && clampedDays <= 90) {
+    return 'day';
+  }
+  if (clampedDays !== null && clampedDays <= 365) {
+    return 'week';
+  }
+  return 'month';
+}
+
 /** Find earliest `published` date (`YYYY-MM-DD` UTC) with full cache coverage for `projectType`. */
 async function getCacheCoverageStart(
   projectType: ProjectTypeFilter,
-  granularity: 'day' | 'month'
+  granularity: TrendGranularity
 ): Promise<{ coverageStart: string | null; coverageBucket: string | null }> {
   const sql = getDatabase();
   const isAll = projectType === 'all';
@@ -324,15 +352,17 @@ async function getCacheCoverageStart(
   };
 }
 
-/** Aggregate daily (<=90d) or monthly (>90d / all) approved project counts and median delay. */
+/** Aggregate daily, weekly, or monthly approved project counts and median delay. */
 export async function getDailyApprovalTrends(
   projectType: ProjectTypeFilter,
-  days: number | null
+  days: number | null,
+  requestedGranularity: TrendGranularityParam = 'auto'
 ): Promise<ApprovalTrendsApiResponse> {
   const sql = getDatabase();
   const isAll = projectType === 'all';
   const clampedDays = days === null ? null : Math.max(7, Math.min(730, Math.floor(days)));
-  const granularity: 'day' | 'month' = clampedDays !== null && clampedDays <= 90 ? 'day' : 'month';
+  const granularity = resolveTrendGranularity(clampedDays, requestedGranularity);
+  const stepInterval = granularity === 'day' ? '1 day' : granularity === 'week' ? '1 week' : '1 month';
 
   const [rawRows, coverage] = await Promise.all([
     sql`
@@ -357,7 +387,7 @@ export async function getDailyApprovalTrends(
       SELECT generate_series(
         start_bucket,
         end_bucket,
-        CASE WHEN ${granularity} = 'day' THEN INTERVAL '1 day' ELSE INTERVAL '1 month' END
+        ${stepInterval}::interval
       ) AS day
       FROM bounds
     ),
@@ -435,15 +465,17 @@ export async function getDailyApprovalTrends(
   };
 }
 
-/** Compare daily (<=90d) or monthly (>90d / all) project creations vs approvals. */
+/** Compare daily, weekly, or monthly project creations vs approvals. */
 export async function getCreationVsApproval(
   projectType: ProjectTypeFilter,
-  days: number | null
+  days: number | null,
+  requestedGranularity: TrendGranularityParam = 'auto'
 ): Promise<CreationVsApprovalApiResponse> {
   const sql = getDatabase();
   const isAll = projectType === 'all';
   const clampedDays = days === null ? null : Math.max(7, Math.min(730, Math.floor(days)));
-  const granularity: 'day' | 'month' = clampedDays !== null && clampedDays <= 90 ? 'day' : 'month';
+  const granularity = resolveTrendGranularity(clampedDays, requestedGranularity);
+  const stepInterval = granularity === 'day' ? '1 day' : granularity === 'week' ? '1 week' : '1 month';
   const types = [...BASE_PROJECT_TYPES] as string[];
 
   const rows = (await sql`
@@ -466,7 +498,7 @@ export async function getCreationVsApproval(
       SELECT generate_series(
         start_bucket,
         end_bucket,
-        CASE WHEN ${granularity} = 'day' THEN INTERVAL '1 day' ELSE INTERVAL '1 month' END
+        ${stepInterval}::interval
       ) AS bucket
       FROM bounds
     ),

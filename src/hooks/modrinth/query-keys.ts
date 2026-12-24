@@ -35,8 +35,10 @@ export const modrinthKeys = {
   publicationBucket: (type: string, limit: number, days: number | 'all', bucket: string) =>
     key('publication-bucket', type, limit, days, bucket),
   approvalDelay: (limit: number, days: number | 'all') => key('approval-delay', limit, days),
-  approvalTrends: (type: string, days: number | 'all') => key('approval-trends', type, days),
-  creationVsApproval: (type: string, days: number | 'all') => key('creation-vs-approval', type, days),
+  approvalTrends: (type: string, days: number | 'all', granularity = 'auto') =>
+    key('approval-trends', type, days, granularity),
+  creationVsApproval: (type: string, days: number | 'all', granularity = 'auto') =>
+    key('creation-vs-approval', type, days, granularity),
 
   project: (idOrSlug: string) => key('project', idOrSlug),
   organization: (idOrSlug: string) => key('organization', idOrSlug),
