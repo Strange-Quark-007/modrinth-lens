@@ -36,6 +36,8 @@ export function PublicationTimesSection() {
   }));
 
   const typeLabel = selectedType === 'all' ? t('label.projects') : t(`categories.${selectedType}`).toLowerCase();
+  const windowLabel =
+    windowDays === 'all' ? t('insights.approvalTrends.range.all') : t(`insights.approvalTrends.range.${windowDays}d`);
 
   const activeBuckets = tracker.buckets;
   const activeSampleSize = tracker.sampleSize;
@@ -77,12 +79,17 @@ export function PublicationTimesSection() {
 
   return (
     <section id="publication-times" className="scroll-mt-20 space-y-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <Heading level={2} className="border-b-0 pb-0 text-2xl font-semibold">
-          {t('insights.publication.heading')}
-        </Heading>
-        <Text variant="small" muted className="text-sm">
-          {t('insights.publication.subtitle', { count: sampleSize, type: typeLabel })}
+      <div className="space-y-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <Heading level={2} className="border-b-0 pb-0 text-2xl font-semibold">
+            {t('insights.publication.heading')}
+          </Heading>
+          <Text variant="small" muted className="text-sm">
+            {t('insights.publication.subtitle', { count: sampleSize, type: typeLabel, window: windowLabel })}
+          </Text>
+        </div>
+        <Text variant="small" muted className="block text-xs leading-relaxed">
+          {t('insights.publication.windowSampleNote')}
         </Text>
       </div>
 
@@ -108,7 +115,7 @@ export function PublicationTimesSection() {
               }
             }}
           >
-            <SelectTrigger aria-label={t('aria.approvalWindow')} label={t('label.window')} className="w-full sm:w-44">
+            <SelectTrigger aria-label={t('aria.approvalWindow')} label={t('label.window')} className="w-full sm:w-52">
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="start" alignItemWithTrigger={false}>

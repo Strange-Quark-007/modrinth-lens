@@ -206,7 +206,9 @@ export function PublicationDistributionChart({
         <span />
       )}
       <Text variant="small" muted className="shrink-0 font-mono text-xs">
-        {t('insights.publication.measured', { count: activeSampleSize, total: requestedSampleSize })}
+        {activeSampleSize < requestedSampleSize
+          ? t('insights.publication.measuredCount', { count: activeSampleSize })
+          : t('insights.publication.measured', { count: activeSampleSize, total: requestedSampleSize })}
       </Text>
     </div>
   );

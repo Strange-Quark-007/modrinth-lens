@@ -71,7 +71,11 @@ export function ApprovalDelayChart({ data }: ApprovalDelayChartProps) {
                 ) : null}
                 <ChartTooltipRow
                   label={t('insights.approvalDelay.tooltip.measured')}
-                  value={`${formatFullNumber(datum.sampleSize)} / ${formatFullNumber(datum.requestedSampleSize)}`}
+                  value={
+                    datum.sampleSize < datum.requestedSampleSize
+                      ? formatFullNumber(datum.sampleSize)
+                      : `${formatFullNumber(datum.sampleSize)} / ${formatFullNumber(datum.requestedSampleSize)}`
+                  }
                   numeric
                 />
               </ChartTooltipCard>

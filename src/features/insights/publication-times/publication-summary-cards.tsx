@@ -57,12 +57,17 @@ export function PublicationSummaryCards({
       '—'
     );
 
+  const measuredLabel =
+    sampleSize < requestedSampleSize
+      ? t('insights.publication.measuredCount', { count: sampleSize })
+      : t('insights.publication.measured', { count: sampleSize, total: requestedSampleSize });
+
   return (
     <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <InsightCard
         label={t('label.medianUploadToApproval')}
         value={formatDurationMs(medianMs)}
-        sublabel={t('insights.publication.measured', { count: sampleSize, total: requestedSampleSize })}
+        sublabel={measuredLabel}
         isLoading={isLoading}
       />
       <InsightCard
